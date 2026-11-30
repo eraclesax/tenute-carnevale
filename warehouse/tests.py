@@ -22,8 +22,16 @@ class WarehouseAdminTests(TestCase):
 
     def test_staff_can_only_manage_permitted_inventory(self):
         self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertNotContains(self.client.get(reverse("admin:index")), self.url)
         self.allow_changes("change_product")
-        self.assertContains(self.client.get(reverse("admin:index")), self.url)
+        home = self.client.get(reverse("admin:index"))
+        apps = home.context["app_list"]
+        self.assertContains(home, 'class="app-warehouse module"')
+        self.assertEqual([app["name"].lower() for app in apps], sorted(app["name"].lower() for app in apps))
+        listing = self.client.get(reverse("admin:shop_product_changelist"))
+        self.assertContains(listing, 'id="nav-sidebar"')
+        self.assertContains(listing, 'id="warehouse-stock"')
+        self.assertContains(listing, self.url)
         page = self.client.get(self.url)
         self.assertContains(page, f"product_{self.product.pk}")
         self.assertNotContains(page, f"package_{self.package.pk}")
