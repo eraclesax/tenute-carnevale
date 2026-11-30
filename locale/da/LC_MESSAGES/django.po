@@ -1,0 +1,783 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tenute Carnevale\n"
+"Language: da\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+", per organizzare una visita guidata nella nostra cantina o una passeggiata "
+"tra i nostri vigneti ed oliveti."
+msgstr ""
+" for at arrangere en rundvisning i vores vinkælder eller en tur gennem vores"
+" vinmarker og olivenlunde."
+
+msgid "AZIENDA AGRICOLA ANDREA CARNEVALE"
+msgstr "ANDREA CARNEVALES LANDBRUG"
+
+msgid "Accedi"
+msgstr "Log ind"
+
+msgid "Acquisto verificato"
+msgstr "Bekræftet køb"
+
+msgid "Aggiorna"
+msgstr "Opdater"
+
+msgid "Aggiungi al carrello"
+msgstr "Læg i kurven"
+
+msgid "Al momento non disponibile."
+msgstr "Ikke tilgængelig i øjeblikket."
+
+msgid "Azienda Agricola Andrea Carnevale"
+msgstr "Andrea Carnevales landbrug"
+
+msgid "CONTATTI"
+msgstr "KONTAKT"
+
+msgid "CONTATTI RAPIDI"
+msgstr "KONTAKTOPLYSNINGER"
+
+msgid "Caratteristiche"
+msgstr "Oplysninger"
+
+msgid "Carrello"
+msgstr "Indkøbskurv"
+
+msgid "Categorie"
+msgstr "Kategorier"
+
+msgid "Cerca"
+msgstr "Søg"
+
+msgid "Cerca prodotti"
+msgstr "Søg efter produkter"
+
+msgid "Chi siamo"
+msgstr "Om os"
+
+msgid "Ciao,"
+msgstr "Hej,"
+
+msgid "Commenti"
+msgstr "Kommentarer"
+
+msgid "Commento"
+msgstr "Kommentar"
+
+msgid "Commento ricevuto e in attesa di moderazione."
+msgstr "Din kommentar er modtaget og afventer godkendelse."
+
+msgid ""
+"Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei "
+"nostri canali social."
+msgstr ""
+"Skriv dine kontaktoplysninger i formularen, eller kontakt os på sociale "
+"medier."
+
+msgid "Contatti"
+msgstr "Kontakt"
+
+msgid "Continua gli acquisti"
+msgstr "Fortsæt med at handle"
+
+msgid ""
+"Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti "
+"genuini e di qualità."
+msgstr ""
+"Fra Monte Vultures skråninger, hvor vores passion skaber autentiske "
+"produkter af høj kvalitet."
+
+msgid "Descrizione"
+msgstr "Beskrivelse"
+
+msgid "Dolce ma con Personalità"
+msgstr "Sød med karakter"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Esci"
+msgstr "Log ud"
+
+msgid "Fai Clic Qui!"
+msgstr "Gå til butikken"
+
+msgid "Fondatore"
+msgstr "Grundlægger"
+
+msgid "Foto"
+msgstr "Foto"
+
+msgid "Foto allegata al commento"
+msgstr "Foto vedhæftet kommentaren"
+
+msgid "Foto allegata alla recensione"
+msgstr "Foto vedhæftet anmeldelsen"
+
+msgid "Grazie per averci scritto."
+msgstr "Tak for din henvendelse."
+
+msgid "Hai dimenticato la password?"
+msgstr "Har du glemt din adgangskode?"
+
+msgid "I NOSTRI PRODOTTI"
+msgstr "VORES PRODUKTER"
+
+msgid "I nostri Vini"
+msgstr "Vores vine"
+
+msgid "Il Territorio"
+msgstr "Området"
+
+msgid ""
+"Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e "
+"secoli di tradizione enologica ed olearia conferiscono ai nostri prodotti un"
+" equilibro raro ed un sapore unico."
+msgstr ""
+"Middelhavsklimaet, højden, den vulkanske jord og århundreders tradition for "
+"vin og olivenolie giver vores produkter deres særlige balance og smag."
+
+msgid "Il link è scaduto o è già stato usato."
+msgstr "Linket er udløbet eller er allerede brugt."
+
+msgid "Il mio account"
+msgstr "Min konto"
+
+msgid "Il territorio del Vulture"
+msgstr "Vulture-området"
+
+msgid "Il tuo carrello è vuoto."
+msgstr "Din indkøbskurv er tom."
+
+msgid "Imposta una nuova password"
+msgstr "Vælg en ny adgangskode"
+
+msgid "Inserisci una quantità da 1 a 999."
+msgstr "Indtast et antal mellem 1 og 999."
+
+msgid "Invia"
+msgstr "Send"
+
+msgid "Invia commento"
+msgstr "Send kommentar"
+
+msgid "Invia il link"
+msgstr "Send link"
+
+msgid "Invia recensione"
+msgstr "Send anmeldelse"
+
+msgid "Invio non riuscito. Riprova o contattaci via email."
+msgstr "Beskeden kunne ikke sendes. Prøv igen, eller skriv direkte til os."
+
+msgid "LA NOSTRA FILOSOFIA"
+msgstr "VORES FILOSOFI"
+
+msgid "La Luce dell’Alba"
+msgstr "Morgenlyset"
+
+msgid "La conferma degli ordini è attualmente disattivata."
+msgstr "Ordrebekræftelse er midlertidigt deaktiveret."
+
+msgid "La foto non è valida."
+msgstr "Fotoet er ugyldigt."
+
+msgid "La foto può avere al massimo 24 megapixel."
+msgstr "Fotoet må højst være på 24 megapixel."
+
+msgid "La foto può pesare al massimo 5 MB."
+msgstr "Fotoet må højst fylde 5 MB."
+
+msgid "La nostra Azienda BIO"
+msgstr "Vores økologiske landbrug"
+
+msgid ""
+"Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo "
+"esperti da 3 generazioni. Malvasia e Moscato per i vini bianchi e spumanti."
+msgstr ""
+"Vi har dyrket Aglianico del Vulture i tre generationer. Vi bruger Malvasia "
+"og Moscato til vores hvide og mousserende vine."
+
+msgid "L’Azienda"
+msgstr "Landbruget"
+
+msgid "L’indirizzo email non sarà pubblicato."
+msgstr "Din e-mailadresse offentliggøres ikke."
+
+msgid "Menu principale"
+msgstr "Hovednavigation"
+
+msgid "Messaggio"
+msgstr "Besked"
+
+msgid "Modifica password"
+msgstr "Skift adgangskode"
+
+msgid "Nessun prodotto trovato."
+msgstr "Ingen produkter fundet."
+
+msgid "Nome"
+msgstr "Navn"
+
+msgid "Nome utente"
+msgstr "Brugernavn"
+
+msgid "Non ci sono ancora articoli pubblicati."
+msgstr "Der er endnu ingen offentliggjorte artikler."
+
+msgid "Non ci sono ancora commenti."
+msgstr "Der er endnu ingen kommentarer."
+
+msgid "Non ci sono ancora recensioni."
+msgstr "Der er endnu ingen anmeldelser."
+
+msgid "OLIO EXTRA VERGINE DI OLIVA BIOLOGICO"
+msgstr "ØKOLOGISK EKSTRA JOMFRUOLIVENOLIE"
+
+msgid "Olio Extra Vergine di Oliva BIologico"
+msgstr "Økologisk ekstra jomfruolivenolie"
+
+msgid "Olio Extra Vergine “don Felice”"
+msgstr "Ekstra jomfruolivenolie »Don Felice«"
+
+msgid "Paginazione"
+msgstr "Sidenavigation"
+
+msgid "Password aggiornata"
+msgstr "Adgangskoden er opdateret"
+
+msgid ""
+"Per reimpostare la password del tuo account Tenute Carnevale, apri questo "
+"collegamento:"
+msgstr ""
+"Åbn dette link for at nulstille adgangskoden til din Tenute Carnevale-konto:"
+
+msgid ""
+"Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, "
+"situata nel cuore della Basilicata, sulle pendici laviche dell’antico "
+"vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed "
+"uliveti storici di rara bellezza."
+msgstr ""
+"Vores lille landbrug blev grundlagt i 1962 og har været økologisk siden "
+"2001. Det ligger i hjertet af Basilicata på Monte Vultures vulkanske "
+"skråninger blandt historiske vinmarker og olivenlunde."
+
+msgid "Precedente"
+msgstr "Forrige"
+
+msgid "Prodotti"
+msgstr "Produkter"
+
+msgid "Prodotti correlati"
+msgstr "Relaterede produkter"
+
+msgid "Puoi aggiungere al massimo 999 unità per prodotto."
+msgstr "Du kan tilføje op til 999 enheder pr. produkt."
+
+msgid "Quantità"
+msgstr "Antal"
+
+msgid "Recensione ricevuta e in attesa di moderazione."
+msgstr "Din anmeldelse er modtaget og afventer godkendelse."
+
+msgid "Recensioni"
+msgstr "Anmeldelser"
+
+msgid "Registrati"
+msgstr "Opret en konto"
+
+msgid "Registrazione"
+msgstr "Opret en konto"
+
+msgid "Reimposta la password"
+msgstr "Nulstil din adgangskode"
+
+msgid "Reimposta la password di Tenute Carnevale"
+msgstr "Nulstil din adgangskode til Tenute Carnevale"
+
+msgid "Richiedi un nuovo link"
+msgstr "Bed om et nyt link"
+
+msgid "Richiesta ricevuta"
+msgstr "Anmodning modtaget"
+
+msgid "Riepilogo acquisto"
+msgstr "Ordreoversigt"
+
+msgid "Rimuovi"
+msgstr "Fjern"
+
+msgid "Salva"
+msgstr "Gem"
+
+msgid "Scheda tecnica"
+msgstr "Tekniske oplysninger"
+
+msgid "Scrivi un commento"
+msgstr "Skriv en kommentar"
+
+msgid "Scrivi una recensione"
+msgstr "Skriv en anmeldelse"
+
+msgid "Scrivici"
+msgstr "Skriv til os"
+
+msgid ""
+"Se l’indirizzo è associato a un account, riceverai un link per reimpostare "
+"la password."
+msgstr ""
+"Hvis adressen er knyttet til en konto, modtager du et link til at nulstille "
+"din adgangskode."
+
+msgid "Se non hai richiesto il ripristino, ignora questa email."
+msgstr ""
+"Se bort fra denne e-mail, hvis du ikke har bedt om at nulstille din "
+"adgangskode."
+
+msgid "Siamo a Barile, piccola comunità ai piedi del Monte Vulture"
+msgstr "Vi ligger i Barile, et lille samfund ved foden af Monte Vulture"
+
+msgid "Subtotale prodotti"
+msgstr "Subtotal for produkter"
+
+msgid "Successiva"
+msgstr "Næste"
+
+msgid "TERRITORI DEL MONTE VULTURE"
+msgstr "OMRÅDET OMKRING MONTE VULTURE"
+
+msgid "TERRITORIO"
+msgstr "OMRÅDET"
+
+msgid "Torna al carrello"
+msgstr "Tilbage til indkøbskurven"
+
+msgid "Torna al tuo account"
+msgstr "Tilbage til din konto"
+
+msgid ""
+"Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con "
+"cura e passione oliveti che danno origine a questo Olio E.V.O. Biologico e "
+"rigorosamente estratto a freddo."
+msgstr ""
+"I bakkerne omkring Barile dyrker Andrea Carnevales landbrug de oliven, der "
+"bliver til denne økologiske, koldudvundne ekstra jomfruolivenolie."
+
+msgid "Tutti i prodotti"
+msgstr "Alle produkter"
+
+msgid "VUOI CONOSCERE I NOSTRI PRODOTTI?"
+msgstr "OPLEV VORES PRODUKTER"
+
+msgid "VUOI ESPLORARE I NOSTRI PRODOTTI?"
+msgstr "UDFORSK VORES PRODUKTER"
+
+msgid "VUOI PROVARE I NOSTRI VINI?"
+msgstr "SMAG VORES VINE"
+
+msgid "Vai al contenuto"
+msgstr "Gå til indhold"
+
+msgid "Vai al riepilogo"
+msgstr "Se ordreoversigten"
+
+msgid "Valutazione"
+msgstr "Bedømmelse"
+
+msgid "Vieni a trovarci! Compila il modulo di contatto in basso, o"
+msgstr "Kom og besøg os! Udfyld formularen nedenfor, eller"
+
+msgid ""
+"Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi "
+"nostri prodotti?"
+msgstr "Vil du vide mere om vores landbrug og produkter?"
+
+msgid "contattaci via WhatsApp"
+msgstr "kontakt os på WhatsApp"
+
+#, python-format
+msgid "Pagina %(page)s di %(total)s"
+msgstr "Side %(page)s af %(total)s"
+
+msgid ""
+"<em>“Et pero credo che molta felicità sia agli homini che nascono dove si "
+"trovano i vini buoni”</em><br/>(Leonardo da Vinci 1452-1519)"
+msgstr ""
+"<em>»Jeg tror, at de mennesker er heldige, som fødes, hvor der findes gode "
+"vine.«</em><br/>(Leonardo da Vinci, 1452–1519)"
+
+msgid ""
+"L’<em><strong>Azienda Agricola  Andrea Carnevale </strong></em>è situata a "
+"Barile, un piccolo paese dell’Italia meridionale dove la vita, scandita da "
+"ritmi secolari, scorre lenta sulle pendici del monte Vulture, un antico "
+"vulcano ormai estinto."
+msgstr ""
+"Andrea Carnevales landbrug ligger i Barile, en lille by i Syditalien, hvor "
+"livet følger gamle rytmer på skråningerne af den udslukte vulkan Monte "
+"Vulture."
+
+msgid ""
+"Il clima mediterraneo ed il suolo vulcanico hanno favorito la coltivazione "
+"della vite e dell’ulivo sin dall’epoca romana. "
+msgstr ""
+"Middelhavsklimaet og den vulkanske jord har fremmet dyrkning af druer og "
+"oliven siden romertiden."
+
+msgid ""
+"I nostri vigneti ed uliveti sono baciati dal sole per gran parte dell’anno. "
+"Immersi nella natura incontaminata del Vulture, sorgono su delle colline che"
+" vantano terreni tufacei-vulcanici ed una ventilazione costante ad "
+"un’altitudine compresa tra i 400 e 550 metri sul livello del mare."
+msgstr ""
+"Vinmarkerne og olivenlundene får sol det meste af året. De ligger på Monte "
+"Vultures uspolerede, luftige skråninger med vulkansk tufjord i 400 til 550 "
+"meters højde."
+
+msgid ""
+"Il clima mediterraneo, l’altitudine e la natura vulcanica dei terreni "
+"conferiscono ai nostri prodotti un equilibrio unico e un sapore raro e "
+"prezioso."
+msgstr ""
+"Middelhavsklimaet, højden og den vulkanske jord giver vores produkter deres "
+"særlige balance og smag."
+
+msgid ""
+"AZIENDA AGRICOLA<br/>\n"
+"ANDREA CARNEVALE "
+msgstr "ANDREA CARNEVALES<br/>LANDBRUG"
+
+msgid ""
+"L’azienda è gestita da Andrea Carnevale che la fondò nel 1997 a coronamento "
+"della sua passione per la terra ed i suoi frutti."
+msgstr ""
+"Andrea Carnevale driver landbruget, som han grundlagde i 1997 for at følge "
+"sin passion for jorden og dens afgrøder."
+
+msgid ""
+"Andrea ha saputo proseguire con impegno certosino e scrupolosa dedizione "
+"l’attività di famiglia tramandata da generazioni, abbracciando sapientemente"
+" i più antichi valori della tradizione contadina ed integrandoli con i "
+"metodi produttivi più innovativi."
+msgstr ""
+"Andrea har videreført en familietradition gennem generationer og forener "
+"gamle landbrugsværdier med moderne produktionsmetoder."
+
+msgid ""
+"L’<em><strong>Azienda Agricola Andrea Carnevale </strong></em>è una piccola "
+"azienda agricola sita a <strong>Barile</strong>, nel cuore della Basilicata,"
+" sulle pendici dell’antico vulcano Vulture. "
+msgstr ""
+"Andrea Carnevales lille landbrug ligger i Barile, i hjertet af Basilicata, "
+"på skråningerne af den gamle vulkan Monte Vulture."
+
+#, python-format
+msgid ""
+"Premiata da una clientela sempre più esperta ed intenditrice, alla ricerca "
+"di prodotti nostrani e di alta qualità, l’azienda è cresciuta ed in pochi "
+"anni ha raggiunto risultati notevoli, passando dalla sola produzione e "
+"vendita di <strong>uva</strong> ed <strong>olive</strong> alla "
+"<strong>lavorazione</strong> e, successivamente, "
+"all’<strong>imbottigliamento</strong> e vendita di <a "
+"href=\"%(wine)s\"><strong>vino di Aglianico del Vulture</strong></a> e di <a"
+" href=\"%(oil)s\"><strong>olio extravergine di oliva</strong>.</a>"
+msgstr ""
+"Med støtte fra kunder, der søgte lokale kvalitetsprodukter, gik landbruget "
+"fra at sælge druer og oliven til selv at fremstille og aftappe <a "
+"href=\"%(wine)s\"><strong>Aglianico del Vulture-vin</strong></a> og <a "
+"href=\"%(oil)s\"><strong>ekstra jomfruolivenolie</strong></a>."
+
+msgid ""
+"Inoltre con la sua attività l’azienda <strong>si propone di mantenere vive "
+"le tradizioni della Basilicata</strong>, una delle regioni più "
+"<strong>belle</strong> ed <strong>incontaminate d’Italia</strong> "
+"storicamente dedita all’agricoltura."
+msgstr ""
+"Landbruget ønsker også at holde traditionerne levende i Basilicata, en af "
+"Italiens smukkeste og mest uspolerede landbrugsregioner."
+
+msgid ""
+"Il <strong>nostro impegno</strong> è volto a ridimensionare la filiera e "
+"<strong>ristabilire un legame diretto tra produttore e consumatore</strong> "
+"al fine di <strong>tutelare</strong> quest’ultimo dalle mistificazioni che "
+"ledono l’industria agroalimentare ed in particolare il settore olivicolo e "
+"vitivinicolo."
+msgstr ""
+"Vi vil forkorte forsyningskæden og genoprette den direkte forbindelse mellem"
+" producent og kunde for at beskytte forbrugerne mod vildledning, især inden "
+"for vin og olivenolie."
+
+msgid ""
+"I <strong>nostri principi morali</strong> e la nostra filosofia di mercato "
+"ci consentono inoltre di <strong>offrire un prodotto genuino</strong> e di "
+"<strong>alta qualità</strong> ad un <strong>prezzo onesto e "
+"concorrenziale.</strong>"
+msgstr ""
+"Vores principper er grundlaget for autentiske kvalitetsprodukter til en "
+"rimelig og konkurrencedygtig pris."
+
+msgid ""
+"La <strong>nostra ambizione è di promuovere</strong> e "
+"<strong>tutelare</strong> attraverso il nostro vino ed olio extravergine di "
+"oliva, <strong>prodotti antichi come il mondo</strong>, l’intero "
+"<strong>patrimonio di gusti e sapori</strong> apprezzati in tutto il mondo e"
+" di cui l’Italia è sinonimo e standard di eccellenza da secoli."
+msgstr ""
+"Med vores vine og ekstra jomfruolivenolie vil vi bevare og fremme den "
+"smagstradition, Italien har været kendt for i århundreder."
+
+msgid ""
+"<em>“Non bisogna essere italiani per poter gustare del buon olio d’oliva ma "
+"bisogna essere italiani per riconoscerne la caratura”</em>"
+msgstr ""
+"»Man behøver ikke være italiener for at nyde god olivenolie, men man skal "
+"være italiener for at genkende dens kvalitet.«"
+
+msgid ""
+"Olio extravergine<strong> 100 %% Biologico</strong> certificato Codex, "
+"<strong>estratto a freddo</strong>, direttamente dalle olive "
+"ed unicamente mediante procedimenti meccanici. "
+msgstr ""
+"Ekstra jomfruolivenolie, <strong>100%% økologisk</strong> og certificeret af"
+" Codex, koldudvundet af oliven udelukkende ved mekaniske metoder."
+
+msgid ""
+"L’Olio E.V.O. dell’Az. Agr. Andrea Carnevale è prodotto da "
+"<strong>olive </strong><strong>coltivate nell’azienda</strong>. La molitura "
+"delle olive avviene con <strong>molazze in granito</strong> a temperature "
+"basse, per <strong>ridurre l’emulsione </strong>e garantire "
+"il <strong>massimo livello qualitativo</strong>. "
+msgstr ""
+"Andrea Carnevales landbrug fremstiller ekstra jomfruolivenolie af egne "
+"oliven. De males med granithjul ved lav temperatur for at begrænse "
+"emulgering og bevare kvaliteten."
+
+msgid ""
+"L’<strong><em>olio extravergine di oliva</em></strong> è ottenuto "
+"principalmente da uno degli uliveti storici dell’Azienda Agricola Andrea "
+"Carnevale: il “<em><strong>don Felice” </strong></em>situato sulle colline "
+"del Monte Vulture, a Barile nel cuore della Basilicata."
+msgstr ""
+"Olien stammer især fra Don Felice, en af gårdens historiske olivenlunde på "
+"Monte Vultures skråninger i Barile, Basilicata."
+
+msgid ""
+"Tra gli impianti il più antico, è stato fonte di infinita "
+"<strong>gioia</strong> e <strong>soddisfazione</strong> ed è proprio per "
+"questo che abbiamo voluto dedicargli il nome di quest’olio."
+msgstr ""
+"Vores ældste olivenlund har givet os stor glæde og tilfredshed, og derfor "
+"har vi opkaldt olien efter den."
+
+msgid ""
+"<em><strong>Don Felice</strong></em> è prodotto in quantità limitate ed è "
+"disponibile sia al dettaglio che alle aziende che si occupano di "
+"ristorazione."
+msgstr ""
+"Don Felice produceres i begrænset mængde og sælges til både private og "
+"professionelle køkkener."
+
+msgid ""
+"Don Felice non è filtrato, dunque mantiene integre tutte le sue qualità "
+"organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione."
+msgstr ""
+"Don Felice er ufiltreret og bevarer sine sensoriske, ernæringsmæssige og "
+"aromatiske egenskaber i 18 måneder efter produktionen."
+
+msgid "È disponibile in diversi formati: "
+msgstr "Den fås i flere størrelser:"
+
+msgid "Anfora in vetro 0,25 l;"
+msgstr "250 ml glasamfora"
+
+msgid "Bottiglia da 0,25 l;"
+msgstr "250 ml flaske"
+
+msgid "Bottiglia da 0,50 l;"
+msgstr "500 ml flaske"
+
+msgid "Bottiglia da 0,75 l;"
+msgstr "750 ml flaske"
+
+msgid "Lattina da 3 l"
+msgstr "3 l dåse"
+
+msgid "Lattina da 5 l"
+msgstr "5 l dåse"
+
+msgid "CARATTERISTICHE DELL'OLIO EXTRAVERGINE \"don Felice\""
+msgstr "SMAGSNOTER FOR EKSTRA JOMFRUOLIVENOLIE »DON FELICE«"
+
+msgid ""
+"All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde "
+"ulivo</b>.<br/>All’olfatto è fruttato ed il suo profumo è gradevole e "
+"rievoca la <b>fragranza delle olive appena spremute</b>."
+msgstr ""
+"Den er dybt gylden med olivengrønne skær. Den frugtige duft minder om "
+"friskpressede oliven."
+
+msgid ""
+"Il gusto è generalmente armonico e ben equilibrato. Il sapore è <b>intenso "
+"</b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina "
+"al palato con una punta di <b>piccante</b>. È consigliato anche per le "
+"<b>fritture </b>grazie al suo punto di fumo elevato (circa 210°C)"
+msgstr ""
+"Smagen er afbalanceret, intens og vedvarende med middel frugtighed, let "
+"bitterhed og en pebret afslutning. Røgpunktet på omkring 210 °C gør den også"
+" egnet til stegning."
+
+msgid ""
+"Vuoi acquistare l'Olio Extravergine Biologico dell' Az. Agr. Andrea "
+"Carnevale?"
+msgstr ""
+"Vil du købe økologisk ekstra jomfruolivenolie fra Andrea Carnevales "
+"landbrug?"
+
+msgid ""
+"VINI\n"
+"AZ. AGR.\n"
+"ANDREA CARNEVALE"
+msgstr "VINE FRA<br/>ANDREA CARNEVALES LANDBRUG"
+
+msgid ""
+"I vini dell’<em><strong>Azienda Agricola Andrea Carnevale</strong></em> e "
+"nascono nel cuore della Basilicata, sulle pendici laviche dell’antico "
+"vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed "
+"uliveti storici di rara bellezza."
+msgstr ""
+"Andrea Carnevales vine kommer fra Basilicata, fra Monte Vultures vulkanske "
+"skråninger med historiske vinmarker og olivenlunde."
+
+msgid ""
+"Aglianico Del vulture doc\n"
+"\"Anima Mundi\" "
+msgstr "Aglianico del Vulture DOC<br/>»Anima Mundi«"
+
+msgid "Lo Spirito tenace dei contadini del Vulcano "
+msgstr "Den ukuelige ånd hos Monte Vultures landmænd"
+
+msgid "Aglianico igt \"Prometheus\""
+msgstr "Aglianico IGT »Prometheus«"
+
+msgid "Il suo fuoco riscaldò gli uomini, il suo vino I loro cuori"
+msgstr "Hans ild varmede mennesker. Hans vin varmede deres hjerter."
+
+msgid ""
+"Vino giovane ma di carattere, ottenuto da uve Aglianico coltivate sul "
+"Vulture. Vanta una personalità unica, frutto delle sue origini vulcaniche, "
+"della raritá del vitigno e della maestria dei popoli che lo hanno "
+"perfezionato nei secoli. Caldo e fruttato, è l’ideale per consolidare "
+"un’amicizia o celebrare un amore."
+msgstr ""
+"Denne unge vin med karakter er lavet af Aglianico-druer fra Monte Vulture. "
+"Dens præg kommer fra den vulkanske jord, druesorten og århundreders "
+"vintradition. En varm, frugtig vin til at fejre venskab eller kærlighed."
+
+msgid ""
+"Di colore rosso rubino, dalla buona sapidità, con un concentrato ed "
+"avvolgente bouquet di ciliegie e frutti rossi. I tannini carezzano palato e "
+"contribuiscono alla piacevole e persistente sensazione di calore."
+msgstr ""
+"Rubinrød og krydret med en fyldig duft af kirsebær og røde frugter. Bløde "
+"tanniner og en vedvarende varme afrunder smagen."
+
+msgid "IGT Rosato <br/>\"Artemis\" "
+msgstr "IGT rosé<br/>»Artemis«"
+
+msgid ""
+"Personificazione dello spirito femminile guerriero ed indipendente, "
+"protettrice delle giovani donne. Ed è a loro che questo vino rosato vuole "
+"rendere omaggio. "
+msgstr ""
+"Artemis står for mod og selvstændighed og beskytter unge kvinder. Denne rosé"
+" er en hyldest til dem."
+
+msgid ""
+"Fresco, lievemente frizzante, dall’elegante vivacità e delicate note "
+"floreali, è l’ideale per aperitivi e desserts."
+msgstr ""
+"Frisk og let perlende med fine blomsternoter. Nyd den som aperitif eller til"
+" dessert."
+
+msgid "IGT MOSCATO \"KAIROS\"\n"
+msgstr "IGT MOSCATO »KAIROS«"
+
+msgid "Il Vino per il momento Perfetto"
+msgstr "Vinen til det perfekte øjeblik"
+
+msgid ""
+"Oggi a differenza del passato abbiamo la possibilità di percorrere "
+"chilometri in pochi minuti, di comunicare mille parole in un secondo, di "
+"compiere in un giorno quello che prima si faceva in un anno. Il nostro tempo"
+" si è dilatato e in una vita di ora viviamo cento vite di allora. Ma se "
+"abbiamo guadagnato il tempo, abbiamo tuttavia perso i momenti."
+msgstr ""
+"I dag kan vi rejse langt på få minutter, sende tusind ord på et sekund og på"
+" en dag gøre det, der før tog et år. Vi når mere, men har mistet nogle af de"
+" øjeblikke, der giver tiden mening."
+
+msgid ""
+"Kairos è un vino bianco Moscato, dalle tonalità giallo paglierino "
+"impreziosite da riflessi dorati. Stupisce con un profumo intenso ed "
+"avvolgente di fiori bianchi e miele, e cattura con un sapore dolce ed "
+"aromatico. Un vino che non può mancare nei nostri momenti… perfetti."
+msgstr ""
+"Kairos er en strågul hvid Moscato med gyldne skær. Hvide blomster og honning"
+" giver den en fyldig duft, som følges af en sød og aromatisk smag. En vin "
+"til de perfekte øjeblikke."
+
+msgid " IGT Bianco<br/>\"EOS\" "
+msgstr "IGT hvidvin<br/>»EOS«"
+
+msgid ""
+" Le nostre uve sono baciate dal sole durante l’estate, accarezzate dalla "
+"neve d’inverno. Danno origine a questo vino giovane, fresco, dal sapore "
+"caratteristico ed avvolgente."
+msgstr ""
+"Vores vinstokke får sol om sommeren og sne om vinteren. De giver en ung, "
+"frisk vin med en karakteristisk, rund smag."
+
+msgid ""
+"Di colore giallo paglierino brillante, con riflessi dorati che richiamano la"
+" freschezza e la vivacità del blend. Al naso è intenso e aromatico, con note"
+" floreali di fiori bianchi, come il gelsomino e il biancospino, tipiche "
+"della Malvasia. Il Moscato aggiunge sentori di frutta esotica e agrumi, come"
+" pesca bianca, litchi e scorza di limone, completati da una leggera "
+"sfumatura mielata. Al palato è fresco e fragrante, con una dolcezza "
+"equilibrata. La Malvasia apporta una struttura morbida e avvolgente, mentre "
+"il Moscato dona vivacità e un tocco di aromaticità zuccherina che si "
+"bilancia con la freschezza. Finale persistente, con un leggero retrogusto di"
+" frutta matura e fiori."
+msgstr ""
+"Lys strågul med gyldne skær. Malvasia bidrager med jasmin, tjørn og en blød "
+"struktur. Moscato giver hvid fersken, litchi, citronskal og et strejf af "
+"honning. Frisk og duftende med afbalanceret sødme og en vedvarende "
+"afslutning af moden frugt og blomster."
+
+msgid ""
+"Vino corposo ed elegante evoca il temperamento tenace tipico del luogo "
+"d’origine e rende omaggio alla natura, principio unificante ed equilibrio da"
+" cui prendono vita e dipendono tutte le cose.<br/><br/>Rosso porpora con "
+"riflessi violacei. Denso, profondo, con note di mora, prugna e terra, uniti "
+"in un sottile gioco di fruttato e mineralità. La buona struttura e "
+"l’eleganza dei tannini rendono questo vino complesso armonioso e facile da "
+"degustare."
+msgstr ""
+"En fyldig, elegant vin, der afspejler hjemegnens seje karakter og hylder "
+"naturen. Purpurrød med violette skær og noter af brombær, blomme og jord med"
+" diskret mineralitet. God struktur og fine tanniner giver kompleksitet og "
+"balance."
+
+msgid "Territori Del Monte Vulture"
+msgstr "Området omkring Monte Vulture"
+
+msgid "Olio Extra Vergine Di Oliva Biologico"
+msgstr "Økologisk ekstra jomfruolivenolie"
+
+msgid "Lingua"
+msgstr "Sprog"
+
+msgid "Cambia lingua"
+msgstr "Skift sprog"

@@ -123,3 +123,13 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
   color: var(--wine);
   text-decoration: underline;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

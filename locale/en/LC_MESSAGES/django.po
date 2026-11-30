@@ -774,3 +774,9 @@ msgstr "The Mount Vulture region"
 
 msgid "Olio Extra Vergine Di Oliva Biologico"
 msgstr "Organic extra virgin olive oil"
+
+msgid "Lingua"
+msgstr "Language"
+
+msgid "Cambia lingua"
+msgstr "Change language"

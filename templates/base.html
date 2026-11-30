@@ -31,13 +31,14 @@
       <form class="language-switch" method="post" action="{% url 'set_language' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        {% if current_language == "it" %}
-          <span lang="it" aria-current="true">Italiano</span>
-          <button type="submit" name="language" value="en" lang="en">English</button>
-        {% else %}
-          <button type="submit" name="language" value="it" lang="it">Italiano</button>
-          <span lang="en" aria-current="true">English</span>
-        {% endif %}
+        {% get_available_languages as available_languages %}
+        <label class="visually-hidden" for="site-language">{% translate "Lingua" %}</label>
+        <select id="site-language" name="language">
+          {% for code, label in available_languages %}
+            <option value="{{ code }}" lang="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">{% translate "Cambia lingua" %}</button>
       </form>
     </nav>
   </div>

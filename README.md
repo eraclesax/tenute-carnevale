@@ -109,14 +109,17 @@ raccolti con `collectstatic` e conservare separatamente i file caricati in
 
 ## Lingue e traduzioni
 
-L'italiano rimane la lingua predefinita, con gli URL esistenti. Le pagine inglesi
-usano il prefisso `/en/`. Il selettore conserva la pagina corrente e i
+L'italiano rimane la lingua predefinita, con gli URL esistenti. Le pagine in
+altre lingue usano i prefissi `/en/`, `/da/` e `/de/`. Il selettore conserva la pagina corrente e i
 parametri di ricerca e salva la preferenza in un cookie. Il paese di spedizione è indipendente dalla lingua.
 
-I testi dell'interfaccia si trovano in `locale/en/LC_MESSAGES/django.po`.
-Con GNU gettext installato, usa `python manage.py makemessages -l en` per
-aggiornare il catalogo e `python manage.py compilemessages -l en` per compilarlo.
-I contenuti di prodotti, categorie, schede e articoli si traducono dai campi
-inglesi nell'admin. Dove manca una traduzione, il sito mostra il testo italiano.
+I testi dell'interfaccia e delle pagine istituzionali si trovano nei cataloghi
+`locale/<lingua>/LC_MESSAGES/django.po`. Con GNU gettext installato, usa
+`python manage.py makemessages -l en -l da -l de` per aggiornare i cataloghi e
+`python manage.py compilemessages` per compilarli. Nel pannello admin, il
+selettore **Lingua dei contenuti** mostra una lingua alla volta nei campi
+traducibili di prodotti, categorie, schede e articoli. Dove manca una
+traduzione, il sito mostra il testo italiano. Per le altre lingue i visitatori
+possono usare la traduzione integrata nel loro browser, se disponibile.
 Per popolare i campi italiani in un database di sviluppo già caricato, esegui
 `python manage.py update_translation_fields it` dopo le migrazioni.

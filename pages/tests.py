@@ -30,3 +30,31 @@ class SiteLanguageTests(TestCase):
         self.assertNotContains(self.client.get("/prodotto/eos/"), product.name_en)
         self.assertContains(self.client.get("/en/olio-extravergine-oliva-don-felice/"), "100% organic")
         self.assertContains(self.client.get("/en/olio-extravergine-oliva-don-felice-2/"), 'href="/en/aglianico-del-vulture/"')
+
+    def test_danish_and_german_site_and_editorial_translations(self):
+        for code, search, headline in (
+            ("da", "Søg efter produkter", "ANDREA CARNEVALES LANDBRUG"),
+            ("de", "Produkte suchen", "LANDWIRTSCHAFTSBETRIEB ANDREA CARNEVALE"),
+        ):
+            with self.subTest(language=code):
+                response = self.client.post(reverse("set_language"), {
+                    "language": code, "next": "/en/shop/?q=eos",
+                })
+                self.assertRedirects(response, f"/{code}/shop/?q=eos")
+                self.assertContains(self.client.get(f"/{code}/shop/"), search)
+                self.assertContains(self.client.get(f"/{code}/"), headline)
+                self.assertContains(
+                    self.client.get(f"/{code}/olio-extravergine-oliva-don-felice-2/"),
+                    f'href="/{code}/aglianico-del-vulture/"',
+                )
+
+    def test_admin_loads_the_language_selector_and_localized_inline_fields(self):
+        from django.contrib.auth import get_user_model
+
+        self.client.force_login(get_user_model().objects.create_superuser("staff"))
+        product = Product.objects.get(slug="eos")
+        response = self.client.get(reverse("admin:shop_product_change", args=[product.pk]))
+        self.assertContains(response, "site/admin-languages.js")
+        self.assertContains(response, "mt-field-name-da")
+        self.assertContains(response, "mt-field-name-de")
+        self.assertContains(response, "column-valore_de")

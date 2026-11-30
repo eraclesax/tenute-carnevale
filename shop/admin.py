@@ -1,5 +1,7 @@
 from django.contrib import admin
-from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
+from modeltranslation.admin import TranslationTabularInline
+
+from config.translation_admin import LocalizedContentAdmin
 
 from .models import (
     CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo,
@@ -8,7 +10,7 @@ from .models import (
 
 
 @admin.register(Category)
-class CategoryAdmin(TranslationAdmin):
+class CategoryAdmin(LocalizedContentAdmin):
     prepopulated_fields = {"slug": ("name",)}
 
 
@@ -28,7 +30,7 @@ class ValoreCaratteristicaProdottoInline(TranslationTabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(TranslationAdmin):
+class ProductAdmin(LocalizedContentAdmin):
     list_display = ("name", "price", "active", "available")
     list_filter = ("active", "available", "categories")
     search_fields = ("name", "sku")
@@ -48,7 +50,7 @@ class FasciaPrezzoAdmin(admin.ModelAdmin):
     inlines = (PaeseFasciaPrezzoInline,)
 
 
-admin.site.register(CaratteristicaProdotto, TranslationAdmin)
+admin.site.register(CaratteristicaProdotto, LocalizedContentAdmin)
 
 
 @admin.register(Recensione)

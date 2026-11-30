@@ -92,7 +92,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = 'it'
-LANGUAGES = [('it', 'Italiano'), ('en', 'English')]
+LANGUAGES = [('it', 'Italiano'), ('en', 'English'), ('da', 'Dansk'), ('de', 'Deutsch')]
 LOCALE_PATHS = [BASE_DIR / 'locale']
 MODELTRANSLATION_DEFAULT_LANGUAGE = 'it'
 MODELTRANSLATION_FALLBACK_LANGUAGES = ('it',)

@@ -1,0 +1,793 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tenute Carnevale\n"
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+", per organizzare una visita guidata nella nostra cantina o una passeggiata "
+"tra i nostri vigneti ed oliveti."
+msgstr ""
+" um eine Führung durch unseren Weinkeller oder einen Spaziergang durch "
+"unsere Weinberge und Olivenhaine zu vereinbaren."
+
+msgid "AZIENDA AGRICOLA ANDREA CARNEVALE"
+msgstr "LANDWIRTSCHAFTSBETRIEB ANDREA CARNEVALE"
+
+msgid "Accedi"
+msgstr "Anmelden"
+
+msgid "Acquisto verificato"
+msgstr "Verifizierter Kauf"
+
+msgid "Aggiorna"
+msgstr "Aktualisieren"
+
+msgid "Aggiungi al carrello"
+msgstr "In den Warenkorb"
+
+msgid "Al momento non disponibile."
+msgstr "Derzeit nicht verfügbar."
+
+msgid "Azienda Agricola Andrea Carnevale"
+msgstr "Landwirtschaftsbetrieb Andrea Carnevale"
+
+msgid "CONTATTI"
+msgstr "KONTAKT"
+
+msgid "CONTATTI RAPIDI"
+msgstr "KONTAKTDATEN"
+
+msgid "Caratteristiche"
+msgstr "Details"
+
+msgid "Carrello"
+msgstr "Warenkorb"
+
+msgid "Categorie"
+msgstr "Kategorien"
+
+msgid "Cerca"
+msgstr "Suchen"
+
+msgid "Cerca prodotti"
+msgstr "Produkte suchen"
+
+msgid "Chi siamo"
+msgstr "Über uns"
+
+msgid "Ciao,"
+msgstr "Hallo,"
+
+msgid "Commenti"
+msgstr "Kommentare"
+
+msgid "Commento"
+msgstr "Kommentar"
+
+msgid "Commento ricevuto e in attesa di moderazione."
+msgstr "Ihr Kommentar wurde eingereicht und wartet auf Freigabe."
+
+msgid ""
+"Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei "
+"nostri canali social."
+msgstr ""
+"Hinterlassen Sie Ihre Kontaktdaten im Formular oder kontaktieren Sie uns "
+"über soziale Medien."
+
+msgid "Contatti"
+msgstr "Kontakt"
+
+msgid "Continua gli acquisti"
+msgstr "Weiter einkaufen"
+
+msgid ""
+"Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti "
+"genuini e di qualità."
+msgstr ""
+"Von den Hängen des Monte Vulture, wo unsere Leidenschaft authentische "
+"Produkte von hoher Qualität hervorbringt."
+
+msgid "Descrizione"
+msgstr "Beschreibung"
+
+msgid "Dolce ma con Personalità"
+msgstr "Süß mit Charakter"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Esci"
+msgstr "Abmelden"
+
+msgid "Fai Clic Qui!"
+msgstr "Zum Shop"
+
+msgid "Fondatore"
+msgstr "Gründer"
+
+msgid "Foto"
+msgstr "Foto"
+
+msgid "Foto allegata al commento"
+msgstr "Foto zum Kommentar"
+
+msgid "Foto allegata alla recensione"
+msgstr "Foto zur Bewertung"
+
+msgid "Grazie per averci scritto."
+msgstr "Vielen Dank für Ihre Nachricht."
+
+msgid "Hai dimenticato la password?"
+msgstr "Passwort vergessen?"
+
+msgid "I NOSTRI PRODOTTI"
+msgstr "UNSERE PRODUKTE"
+
+msgid "I nostri Vini"
+msgstr "Unsere Weine"
+
+msgid "Il Territorio"
+msgstr "Die Region"
+
+msgid ""
+"Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e "
+"secoli di tradizione enologica ed olearia conferiscono ai nostri prodotti un"
+" equilibro raro ed un sapore unico."
+msgstr ""
+"Das mediterrane Klima, die Höhenlage, die Vulkanböden und jahrhundertelange "
+"Wein- und Olivenöltradition verleihen unseren Produkten ihre besondere "
+"Ausgewogenheit und ihren Geschmack."
+
+msgid "Il link è scaduto o è già stato usato."
+msgstr "Der Link ist abgelaufen oder wurde bereits verwendet."
+
+msgid "Il mio account"
+msgstr "Mein Konto"
+
+msgid "Il territorio del Vulture"
+msgstr "Die Vulture-Region"
+
+msgid "Il tuo carrello è vuoto."
+msgstr "Ihr Warenkorb ist leer."
+
+msgid "Imposta una nuova password"
+msgstr "Neues Passwort festlegen"
+
+msgid "Inserisci una quantità da 1 a 999."
+msgstr "Geben Sie eine Menge zwischen 1 und 999 ein."
+
+msgid "Invia"
+msgstr "Senden"
+
+msgid "Invia commento"
+msgstr "Kommentar senden"
+
+msgid "Invia il link"
+msgstr "Link senden"
+
+msgid "Invia recensione"
+msgstr "Bewertung senden"
+
+msgid "Invio non riuscito. Riprova o contattaci via email."
+msgstr ""
+"Ihre Nachricht konnte nicht gesendet werden. Versuchen Sie es erneut oder "
+"schreiben Sie uns direkt per E-Mail."
+
+msgid "LA NOSTRA FILOSOFIA"
+msgstr "UNSERE PHILOSOPHIE"
+
+msgid "La Luce dell’Alba"
+msgstr "Das Licht der Morgendämmerung"
+
+msgid "La conferma degli ordini è attualmente disattivata."
+msgstr "Die Bestellbestätigung ist derzeit deaktiviert."
+
+msgid "La foto non è valida."
+msgstr "Das Foto ist ungültig."
+
+msgid "La foto può avere al massimo 24 megapixel."
+msgstr "Das Foto darf höchstens 24 Megapixel haben."
+
+msgid "La foto può pesare al massimo 5 MB."
+msgstr "Das Foto darf höchstens 5 MB groß sein."
+
+msgid "La nostra Azienda BIO"
+msgstr "Unser Bio-Betrieb"
+
+msgid ""
+"Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo "
+"esperti da 3 generazioni. Malvasia e Moscato per i vini bianchi e spumanti."
+msgstr ""
+"Seit drei Generationen bauen wir Aglianico del Vulture an. Für unsere Weiß- "
+"und Schaumweine verwenden wir Malvasia und Moscato."
+
+msgid "L’Azienda"
+msgstr "Der Betrieb"
+
+msgid "L’indirizzo email non sarà pubblicato."
+msgstr "Ihre E-Mail-Adresse wird nicht veröffentlicht."
+
+msgid "Menu principale"
+msgstr "Hauptnavigation"
+
+msgid "Messaggio"
+msgstr "Nachricht"
+
+msgid "Modifica password"
+msgstr "Passwort ändern"
+
+msgid "Nessun prodotto trovato."
+msgstr "Keine Produkte gefunden."
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Nome utente"
+msgstr "Benutzername"
+
+msgid "Non ci sono ancora articoli pubblicati."
+msgstr "Es sind noch keine Beiträge veröffentlicht."
+
+msgid "Non ci sono ancora commenti."
+msgstr "Es gibt noch keine Kommentare."
+
+msgid "Non ci sono ancora recensioni."
+msgstr "Es gibt noch keine Bewertungen."
+
+msgid "OLIO EXTRA VERGINE DI OLIVA BIOLOGICO"
+msgstr "NATIVES BIO-OLIVENÖL EXTRA"
+
+msgid "Olio Extra Vergine di Oliva BIologico"
+msgstr "Natives Bio-Olivenöl extra"
+
+msgid "Olio Extra Vergine “don Felice”"
+msgstr "Natives Olivenöl extra „Don Felice“"
+
+msgid "Paginazione"
+msgstr "Seitennavigation"
+
+msgid "Password aggiornata"
+msgstr "Passwort aktualisiert"
+
+msgid ""
+"Per reimpostare la password del tuo account Tenute Carnevale, apri questo "
+"collegamento:"
+msgstr ""
+"Öffnen Sie diesen Link, um das Passwort Ihres Tenute-Carnevale-Kontos "
+"zurückzusetzen:"
+
+msgid ""
+"Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, "
+"situata nel cuore della Basilicata, sulle pendici laviche dell’antico "
+"vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed "
+"uliveti storici di rara bellezza."
+msgstr ""
+"Unser kleiner Betrieb wurde 1962 gegründet und arbeitet seit 2001 "
+"ökologisch. Er liegt im Herzen der Basilikata an den vulkanischen Hängen des"
+" Monte Vulture, umgeben von historischen Weinbergen und Olivenhainen."
+
+msgid "Precedente"
+msgstr "Zurück"
+
+msgid "Prodotti"
+msgstr "Produkte"
+
+msgid "Prodotti correlati"
+msgstr "Ähnliche Produkte"
+
+msgid "Puoi aggiungere al massimo 999 unità per prodotto."
+msgstr "Sie können bis zu 999 Stück pro Produkt hinzufügen."
+
+msgid "Quantità"
+msgstr "Menge"
+
+msgid "Recensione ricevuta e in attesa di moderazione."
+msgstr "Ihre Bewertung wurde eingereicht und wartet auf Freigabe."
+
+msgid "Recensioni"
+msgstr "Bewertungen"
+
+msgid "Registrati"
+msgstr "Konto erstellen"
+
+msgid "Registrazione"
+msgstr "Konto erstellen"
+
+msgid "Reimposta la password"
+msgstr "Passwort zurücksetzen"
+
+msgid "Reimposta la password di Tenute Carnevale"
+msgstr "Tenute-Carnevale-Passwort zurücksetzen"
+
+msgid "Richiedi un nuovo link"
+msgstr "Neuen Link anfordern"
+
+msgid "Richiesta ricevuta"
+msgstr "Anfrage erhalten"
+
+msgid "Riepilogo acquisto"
+msgstr "Bestellübersicht"
+
+msgid "Rimuovi"
+msgstr "Entfernen"
+
+msgid "Salva"
+msgstr "Speichern"
+
+msgid "Scheda tecnica"
+msgstr "Technische Daten"
+
+msgid "Scrivi un commento"
+msgstr "Kommentar schreiben"
+
+msgid "Scrivi una recensione"
+msgstr "Bewertung schreiben"
+
+msgid "Scrivici"
+msgstr "Schreiben Sie uns"
+
+msgid ""
+"Se l’indirizzo è associato a un account, riceverai un link per reimpostare "
+"la password."
+msgstr ""
+"Wenn die Adresse mit einem Konto verknüpft ist, erhalten Sie einen Link zum "
+"Zurücksetzen Ihres Passworts."
+
+msgid "Se non hai richiesto il ripristino, ignora questa email."
+msgstr ""
+"Falls Sie keine Passwortzurücksetzung angefordert haben, ignorieren Sie "
+"diese E-Mail."
+
+msgid "Siamo a Barile, piccola comunità ai piedi del Monte Vulture"
+msgstr "Wir sind in Barile, einer kleinen Gemeinde am Fuß des Monte Vulture"
+
+msgid "Subtotale prodotti"
+msgstr "Zwischensumme der Produkte"
+
+msgid "Successiva"
+msgstr "Weiter"
+
+msgid "TERRITORI DEL MONTE VULTURE"
+msgstr "DIE REGION UM DEN MONTE VULTURE"
+
+msgid "TERRITORIO"
+msgstr "DIE REGION"
+
+msgid "Torna al carrello"
+msgstr "Zurück zum Warenkorb"
+
+msgid "Torna al tuo account"
+msgstr "Zurück zu Ihrem Konto"
+
+msgid ""
+"Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con "
+"cura e passione oliveti che danno origine a questo Olio E.V.O. Biologico e "
+"rigorosamente estratto a freddo."
+msgstr ""
+"In den Hügeln um Barile pflegt der Betrieb Andrea Carnevale die Olivenhaine,"
+" aus denen dieses kalt extrahierte native Bio-Olivenöl extra stammt."
+
+msgid "Tutti i prodotti"
+msgstr "Alle Produkte"
+
+msgid "VUOI CONOSCERE I NOSTRI PRODOTTI?"
+msgstr "ENTDECKEN SIE UNSERE PRODUKTE"
+
+msgid "VUOI ESPLORARE I NOSTRI PRODOTTI?"
+msgstr "LERNEN SIE UNSERE PRODUKTE KENNEN"
+
+msgid "VUOI PROVARE I NOSTRI VINI?"
+msgstr "PROBIEREN SIE UNSERE WEINE"
+
+msgid "Vai al contenuto"
+msgstr "Zum Inhalt springen"
+
+msgid "Vai al riepilogo"
+msgstr "Bestellübersicht ansehen"
+
+msgid "Valutazione"
+msgstr "Bewertung"
+
+msgid "Vieni a trovarci! Compila il modulo di contatto in basso, o"
+msgstr "Besuchen Sie uns! Füllen Sie das Formular unten aus oder"
+
+msgid ""
+"Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi "
+"nostri prodotti?"
+msgstr "Möchten Sie mehr über unseren Betrieb und unsere Produkte erfahren?"
+
+msgid "contattaci via WhatsApp"
+msgstr "kontaktieren Sie uns über WhatsApp"
+
+#, python-format
+msgid "Pagina %(page)s di %(total)s"
+msgstr "Seite %(page)s von %(total)s"
+
+msgid ""
+"<em>“Et pero credo che molta felicità sia agli homini che nascono dove si "
+"trovano i vini buoni”</em><br/>(Leonardo da Vinci 1452-1519)"
+msgstr ""
+"<em>„Ich glaube, dass Menschen glücklich sind, die dort geboren werden, wo "
+"es gute Weine gibt.“</em><br/>(Leonardo da Vinci, 1452–1519)"
+
+msgid ""
+"L’<em><strong>Azienda Agricola  Andrea Carnevale </strong></em>è situata a "
+"Barile, un piccolo paese dell’Italia meridionale dove la vita, scandita da "
+"ritmi secolari, scorre lenta sulle pendici del monte Vulture, un antico "
+"vulcano ormai estinto."
+msgstr ""
+"Der Betrieb Andrea Carnevale liegt in Barile, einem kleinen Ort in "
+"Süditalien, wo das Leben am Hang des erloschenen Vulkans Monte Vulture "
+"seinen traditionellen Rhythmus bewahrt."
+
+msgid ""
+"Il clima mediterraneo ed il suolo vulcanico hanno favorito la coltivazione "
+"della vite e dell’ulivo sin dall’epoca romana. "
+msgstr ""
+"Das mediterrane Klima und die Vulkanböden begünstigen den Anbau von "
+"Weinreben und Oliven seit der Römerzeit."
+
+msgid ""
+"I nostri vigneti ed uliveti sono baciati dal sole per gran parte dell’anno. "
+"Immersi nella natura incontaminata del Vulture, sorgono su delle colline che"
+" vantano terreni tufacei-vulcanici ed una ventilazione costante ad "
+"un’altitudine compresa tra i 400 e 550 metri sul livello del mare."
+msgstr ""
+"Die Weinberge und Olivenhaine genießen einen Großteil des Jahres Sonne. Sie "
+"liegen an den unberührten, windigen Vulkanhängen des Monte Vulture auf "
+"Tuffböden in 400 bis 550 Metern Höhe."
+
+msgid ""
+"Il clima mediterraneo, l’altitudine e la natura vulcanica dei terreni "
+"conferiscono ai nostri prodotti un equilibrio unico e un sapore raro e "
+"prezioso."
+msgstr ""
+"Mediterranes Klima, Höhenlage und vulkanischer Boden verleihen unseren "
+"Produkten ihre besondere Ausgewogenheit und ihren Geschmack."
+
+msgid ""
+"AZIENDA AGRICOLA<br/>\n"
+"ANDREA CARNEVALE "
+msgstr "LANDWIRTSCHAFTSBETRIEB<br/>ANDREA CARNEVALE"
+
+msgid ""
+"L’azienda è gestita da Andrea Carnevale che la fondò nel 1997 a coronamento "
+"della sua passione per la terra ed i suoi frutti."
+msgstr ""
+"Andrea Carnevale führt den Betrieb, den er 1997 aus Leidenschaft für das "
+"Land und seine Erzeugnisse gründete."
+
+msgid ""
+"Andrea ha saputo proseguire con impegno certosino e scrupolosa dedizione "
+"l’attività di famiglia tramandata da generazioni, abbracciando sapientemente"
+" i più antichi valori della tradizione contadina ed integrandoli con i "
+"metodi produttivi più innovativi."
+msgstr ""
+"Andrea führt die Familientradition über Generationen fort und verbindet "
+"bewährte landwirtschaftliche Werte mit modernen Produktionsmethoden."
+
+msgid ""
+"L’<em><strong>Azienda Agricola Andrea Carnevale </strong></em>è una piccola "
+"azienda agricola sita a <strong>Barile</strong>, nel cuore della Basilicata,"
+" sulle pendici dell’antico vulcano Vulture. "
+msgstr ""
+"Der kleine Betrieb Andrea Carnevale liegt in Barile, im Herzen der "
+"Basilikata, an den Hängen des alten Vulkans Monte Vulture."
+
+#, python-format
+msgid ""
+"Premiata da una clientela sempre più esperta ed intenditrice, alla ricerca "
+"di prodotti nostrani e di alta qualità, l’azienda è cresciuta ed in pochi "
+"anni ha raggiunto risultati notevoli, passando dalla sola produzione e "
+"vendita di <strong>uva</strong> ed <strong>olive</strong> alla "
+"<strong>lavorazione</strong> e, successivamente, "
+"all’<strong>imbottigliamento</strong> e vendita di <a "
+"href=\"%(wine)s\"><strong>vino di Aglianico del Vulture</strong></a> e di <a"
+" href=\"%(oil)s\"><strong>olio extravergine di oliva</strong>.</a>"
+msgstr ""
+"Dank Kunden, die hochwertige regionale Produkte suchten, entwickelte sich "
+"der Betrieb vom Verkauf von Trauben und Oliven zur eigenen Herstellung und "
+"Abfüllung von <a href=\"%(wine)s\"><strong>Aglianico del "
+"Vulture</strong></a> und <a href=\"%(oil)s\"><strong>nativem Olivenöl "
+"extra</strong></a>."
+
+msgid ""
+"Inoltre con la sua attività l’azienda <strong>si propone di mantenere vive "
+"le tradizioni della Basilicata</strong>, una delle regioni più "
+"<strong>belle</strong> ed <strong>incontaminate d’Italia</strong> "
+"storicamente dedita all’agricoltura."
+msgstr ""
+"Der Betrieb möchte außerdem die Traditionen der Basilikata, einer der "
+"schönsten und ursprünglichsten Agrarregionen Italiens, lebendig halten."
+
+msgid ""
+"Il <strong>nostro impegno</strong> è volto a ridimensionare la filiera e "
+"<strong>ristabilire un legame diretto tra produttore e consumatore</strong> "
+"al fine di <strong>tutelare</strong> quest’ultimo dalle mistificazioni che "
+"ledono l’industria agroalimentare ed in particolare il settore olivicolo e "
+"vitivinicolo."
+msgstr ""
+"Wir wollen die Lieferkette verkürzen und den direkten Kontakt zwischen "
+"Erzeugern und Kunden wiederherstellen, um Verbraucher besonders bei Wein und"
+" Olivenöl vor Täuschung zu schützen."
+
+msgid ""
+"I <strong>nostri principi morali</strong> e la nostra filosofia di mercato "
+"ci consentono inoltre di <strong>offrire un prodotto genuino</strong> e di "
+"<strong>alta qualità</strong> ad un <strong>prezzo onesto e "
+"concorrenziale.</strong>"
+msgstr ""
+"Unsere Grundsätze leiten uns dabei, authentische Qualitätsprodukte zu einem "
+"fairen und wettbewerbsfähigen Preis anzubieten."
+
+msgid ""
+"La <strong>nostra ambizione è di promuovere</strong> e "
+"<strong>tutelare</strong> attraverso il nostro vino ed olio extravergine di "
+"oliva, <strong>prodotti antichi come il mondo</strong>, l’intero "
+"<strong>patrimonio di gusti e sapori</strong> apprezzati in tutto il mondo e"
+" di cui l’Italia è sinonimo e standard di eccellenza da secoli."
+msgstr ""
+"Mit unseren Weinen und unserem nativen Olivenöl extra möchten wir das "
+"kulinarische Erbe bewahren und fördern, für das Italien seit Jahrhunderten "
+"bekannt ist."
+
+msgid ""
+"<em>“Non bisogna essere italiani per poter gustare del buon olio d’oliva ma "
+"bisogna essere italiani per riconoscerne la caratura”</em>"
+msgstr ""
+"„Man muss kein Italiener sein, um gutes Olivenöl zu genießen, aber man muss "
+"Italiener sein, um seine Qualität zu erkennen.“"
+
+msgid ""
+"Olio extravergine<strong> 100 %% Biologico</strong> certificato Codex, "
+"<strong>estratto a freddo</strong>, direttamente dalle olive "
+"ed unicamente mediante procedimenti meccanici. "
+msgstr ""
+"Natives Olivenöl extra, <strong>zu 100 %% aus ökologischem Anbau</strong> "
+"und von Codex zertifiziert, ausschließlich mechanisch und kalt aus Oliven "
+"gewonnen."
+
+msgid ""
+"L’Olio E.V.O. dell’Az. Agr. Andrea Carnevale è prodotto da "
+"<strong>olive </strong><strong>coltivate nell’azienda</strong>. La molitura "
+"delle olive avviene con <strong>molazze in granito</strong> a temperature "
+"basse, per <strong>ridurre l’emulsione </strong>e garantire "
+"il <strong>massimo livello qualitativo</strong>. "
+msgstr ""
+"Der Betrieb Andrea Carnevale gewinnt natives Olivenöl extra aus eigenen "
+"Oliven. Sie werden bei niedrigen Temperaturen mit Granitmahlsteinen "
+"gemahlen, um Emulsionen zu verringern und die Qualität zu erhalten."
+
+msgid ""
+"L’<strong><em>olio extravergine di oliva</em></strong> è ottenuto "
+"principalmente da uno degli uliveti storici dell’Azienda Agricola Andrea "
+"Carnevale: il “<em><strong>don Felice” </strong></em>situato sulle colline "
+"del Monte Vulture, a Barile nel cuore della Basilicata."
+msgstr ""
+"Das Öl stammt vor allem aus Don Felice, einem der historischen Olivenhaine "
+"des Betriebs an den Hängen des Monte Vulture in Barile, Basilikata."
+
+msgid ""
+"Tra gli impianti il più antico, è stato fonte di infinita "
+"<strong>gioia</strong> e <strong>soddisfazione</strong> ed è proprio per "
+"questo che abbiamo voluto dedicargli il nome di quest’olio."
+msgstr ""
+"Unser ältester Olivenhain hat uns große Freude bereitet. Deshalb haben wir "
+"dieses Öl nach ihm benannt."
+
+msgid ""
+"<em><strong>Don Felice</strong></em> è prodotto in quantità limitate ed è "
+"disponibile sia al dettaglio che alle aziende che si occupano di "
+"ristorazione."
+msgstr ""
+"Don Felice wird in begrenzter Menge hergestellt und ist für Privatkunden und"
+" die Gastronomie erhältlich."
+
+msgid ""
+"Don Felice non è filtrato, dunque mantiene integre tutte le sue qualità "
+"organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione."
+msgstr ""
+"Don Felice ist ungefiltert und behält seine sensorischen, "
+"ernährungsphysiologischen und aromatischen Eigenschaften 18 Monate nach der "
+"Herstellung."
+
+msgid "È disponibile in diversi formati: "
+msgstr "Es ist in mehreren Größen erhältlich:"
+
+msgid "Anfora in vetro 0,25 l;"
+msgstr "250-ml-Glasamphore"
+
+msgid "Bottiglia da 0,25 l;"
+msgstr "250-ml-Flasche"
+
+msgid "Bottiglia da 0,50 l;"
+msgstr "500-ml-Flasche"
+
+msgid "Bottiglia da 0,75 l;"
+msgstr "750-ml-Flasche"
+
+msgid "Lattina da 3 l"
+msgstr "3-Liter-Kanister"
+
+msgid "Lattina da 5 l"
+msgstr "5-Liter-Kanister"
+
+msgid "CARATTERISTICHE DELL'OLIO EXTRAVERGINE \"don Felice\""
+msgstr "VERKOSTUNGSNOTIZEN ZUM NATIVEN OLIVENÖL EXTRA „DON FELICE“"
+
+msgid ""
+"All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde "
+"ulivo</b>.<br/>All’olfatto è fruttato ed il suo profumo è gradevole e "
+"rievoca la <b>fragranza delle olive appena spremute</b>."
+msgstr ""
+"Das Öl ist tiefgolden mit olivgrünen Reflexen. Sein fruchtiger Duft erinnert"
+" an frisch gepresste Oliven."
+
+msgid ""
+"Il gusto è generalmente armonico e ben equilibrato. Il sapore è <b>intenso "
+"</b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina "
+"al palato con una punta di <b>piccante</b>. È consigliato anche per le "
+"<b>fritture </b>grazie al suo punto di fumo elevato (circa 210°C)"
+msgstr ""
+"Am Gaumen ausgewogen, intensiv und anhaltend mit mittlerer Fruchtigkeit, "
+"leichter Bitterkeit und pfeffrigem Abgang. Der Rauchpunkt von rund 210 °C "
+"macht es auch zum Braten geeignet."
+
+msgid ""
+"Vuoi acquistare l'Olio Extravergine Biologico dell' Az. Agr. Andrea "
+"Carnevale?"
+msgstr ""
+"Möchten Sie natives Bio-Olivenöl extra vom Betrieb Andrea Carnevale kaufen?"
+
+msgid ""
+"VINI\n"
+"AZ. AGR.\n"
+"ANDREA CARNEVALE"
+msgstr "WEINE VOM<br/>LANDWIRTSCHAFTSBETRIEB ANDREA CARNEVALE"
+
+msgid ""
+"I vini dell’<em><strong>Azienda Agricola Andrea Carnevale</strong></em> e "
+"nascono nel cuore della Basilicata, sulle pendici laviche dell’antico "
+"vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed "
+"uliveti storici di rara bellezza."
+msgstr ""
+"Die Weine des Betriebs Andrea Carnevale stammen aus der Basilikata, von den "
+"vulkanischen Hängen des Monte Vulture mit historischen Weinbergen und "
+"Olivenhainen."
+
+msgid ""
+"Aglianico Del vulture doc\n"
+"\"Anima Mundi\" "
+msgstr "Aglianico del Vulture DOC<br/>„Anima Mundi“"
+
+msgid "Lo Spirito tenace dei contadini del Vulcano "
+msgstr "Der unbeugsame Geist der Bauern am Monte Vulture"
+
+msgid "Aglianico igt \"Prometheus\""
+msgstr "Aglianico IGT „Prometheus“"
+
+msgid "Il suo fuoco riscaldò gli uomini, il suo vino I loro cuori"
+msgstr "Sein Feuer wärmte die Menschen. Sein Wein wärmte ihre Herzen."
+
+msgid ""
+"Vino giovane ma di carattere, ottenuto da uve Aglianico coltivate sul "
+"Vulture. Vanta una personalità unica, frutto delle sue origini vulcaniche, "
+"della raritá del vitigno e della maestria dei popoli che lo hanno "
+"perfezionato nei secoli. Caldo e fruttato, è l’ideale per consolidare "
+"un’amicizia o celebrare un amore."
+msgstr ""
+"Dieser junge, charaktervolle Wein entsteht aus Aglianico-Trauben vom Monte "
+"Vulture. Vulkanböden, Rebsorte und jahrhundertelange Erfahrung prägen ihn. "
+"Warm und fruchtig, ein Wein, um Freundschaft oder Liebe zu feiern."
+
+msgid ""
+"Di colore rosso rubino, dalla buona sapidità, con un concentrato ed "
+"avvolgente bouquet di ciliegie e frutti rossi. I tannini carezzano palato e "
+"contribuiscono alla piacevole e persistente sensazione di calore."
+msgstr ""
+"Rubinrot und würzig mit einem vollen Duft nach Kirschen und roten Früchten. "
+"Sanfte Tannine und anhaltende Wärme runden den Geschmack ab."
+
+msgid "IGT Rosato <br/>\"Artemis\" "
+msgstr "IGT Rosé<br/>„Artemis“"
+
+msgid ""
+"Personificazione dello spirito femminile guerriero ed indipendente, "
+"protettrice delle giovani donne. Ed è a loro che questo vino rosato vuole "
+"rendere omaggio. "
+msgstr ""
+"Artemis verkörpert Mut und Unabhängigkeit und beschützt junge Frauen. Dieser"
+" Rosé ist ihnen gewidmet."
+
+msgid ""
+"Fresco, lievemente frizzante, dall’elegante vivacità e delicate note "
+"floreali, è l’ideale per aperitivi e desserts."
+msgstr ""
+"Frisch und leicht perlend mit feinen Blütennoten. Ideal als Aperitif oder "
+"zum Dessert."
+
+msgid "IGT MOSCATO \"KAIROS\"\n"
+msgstr "IGT MOSCATO „KAIROS“"
+
+msgid "Il Vino per il momento Perfetto"
+msgstr "Der Wein für den perfekten Moment"
+
+msgid ""
+"Oggi a differenza del passato abbiamo la possibilità di percorrere "
+"chilometri in pochi minuti, di comunicare mille parole in un secondo, di "
+"compiere in un giorno quello che prima si faceva in un anno. Il nostro tempo"
+" si è dilatato e in una vita di ora viviamo cento vite di allora. Ma se "
+"abbiamo guadagnato il tempo, abbiamo tuttavia perso i momenti."
+msgstr ""
+"Heute legen wir in Minuten weite Strecken zurück, senden tausend Worte in "
+"einer Sekunde und schaffen an einem Tag, wofür man früher ein Jahr brauchte."
+" Wir gewinnen Zeit, verlieren dabei aber manche der Momente, die ihr "
+"Bedeutung geben."
+
+msgid ""
+"Kairos è un vino bianco Moscato, dalle tonalità giallo paglierino "
+"impreziosite da riflessi dorati. Stupisce con un profumo intenso ed "
+"avvolgente di fiori bianchi e miele, e cattura con un sapore dolce ed "
+"aromatico. Un vino che non può mancare nei nostri momenti… perfetti."
+msgstr ""
+"Kairos ist ein strohgelber weißer Moscato mit goldenen Reflexen. Weiße "
+"Blüten und Honig prägen das ausdrucksstarke Bouquet, gefolgt von einem "
+"süßen, aromatischen Geschmack. Ein Wein für die perfekten Momente."
+
+msgid " IGT Bianco<br/>\"EOS\" "
+msgstr "IGT Weißwein<br/>„EOS“"
+
+msgid ""
+" Le nostre uve sono baciate dal sole durante l’estate, accarezzate dalla "
+"neve d’inverno. Danno origine a questo vino giovane, fresco, dal sapore "
+"caratteristico ed avvolgente."
+msgstr ""
+"Unsere Reben genießen die Sommersonne und erleben den Winterschnee. Sie "
+"bringen einen jungen, frischen Wein mit charaktervollem, rundem Geschmack "
+"hervor."
+
+msgid ""
+"Di colore giallo paglierino brillante, con riflessi dorati che richiamano la"
+" freschezza e la vivacità del blend. Al naso è intenso e aromatico, con note"
+" floreali di fiori bianchi, come il gelsomino e il biancospino, tipiche "
+"della Malvasia. Il Moscato aggiunge sentori di frutta esotica e agrumi, come"
+" pesca bianca, litchi e scorza di limone, completati da una leggera "
+"sfumatura mielata. Al palato è fresco e fragrante, con una dolcezza "
+"equilibrata. La Malvasia apporta una struttura morbida e avvolgente, mentre "
+"il Moscato dona vivacità e un tocco di aromaticità zuccherina che si "
+"bilancia con la freschezza. Finale persistente, con un leggero retrogusto di"
+" frutta matura e fiori."
+msgstr ""
+"Leuchtendes Strohgelb mit goldenen Reflexen. Malvasia bringt Jasmin, "
+"Weißdorn und eine weiche Struktur. Moscato ergänzt weißen Pfirsich, Litschi,"
+" Zitronenschale und einen Hauch Honig. Frisch und duftig mit ausgewogener "
+"Süße und langem Abgang nach reifen Früchten und Blüten."
+
+msgid ""
+"Vino corposo ed elegante evoca il temperamento tenace tipico del luogo "
+"d’origine e rende omaggio alla natura, principio unificante ed equilibrio da"
+" cui prendono vita e dipendono tutte le cose.<br/><br/>Rosso porpora con "
+"riflessi violacei. Denso, profondo, con note di mora, prugna e terra, uniti "
+"in un sottile gioco di fruttato e mineralità. La buona struttura e "
+"l’eleganza dei tannini rendono questo vino complesso armonioso e facile da "
+"degustare."
+msgstr ""
+"Ein vollmundiger, eleganter Wein, der den unbeugsamen Charakter seiner "
+"Herkunft widerspiegelt und die Natur würdigt. Purpurrot mit violetten "
+"Reflexen, Brombeere, Pflaume und erdigen Noten sowie feiner Mineralität. "
+"Struktur und feine Tannine machen ihn komplex und ausgewogen."
+
+msgid "Territori Del Monte Vulture"
+msgstr "Die Region um den Monte Vulture"
+
+msgid "Olio Extra Vergine Di Oliva Biologico"
+msgstr "Natives Bio-Olivenöl extra"
+
+msgid "Lingua"
+msgstr "Sprache"
+
+msgid "Cambia lingua"
+msgstr "Sprache wechseln"

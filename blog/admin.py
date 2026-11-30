@@ -1,5 +1,7 @@
 from django.contrib import admin
-from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
+from modeltranslation.admin import TranslationTabularInline
+
+from config.translation_admin import LocalizedContentAdmin
 
 from .models import CaratteristicaPost, Commento, Post, ValoreCaratteristicaPost
 
@@ -10,14 +12,14 @@ class ValoreCaratteristicaPostInline(TranslationTabularInline):
 
 
 @admin.register(Post)
-class PostAdmin(TranslationAdmin):
+class PostAdmin(LocalizedContentAdmin):
     list_display = ("title", "author", "published_at")
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "body")
     inlines = (ValoreCaratteristicaPostInline,)
 
 
-admin.site.register(CaratteristicaPost, TranslationAdmin)
+admin.site.register(CaratteristicaPost, LocalizedContentAdmin)
 
 
 @admin.register(Commento)
