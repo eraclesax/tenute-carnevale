@@ -6,6 +6,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -77,11 +78,15 @@ class StripeCheckoutTests(TestCase):
                 "id": "cs_test_checkout", "object": "checkout.session",
                 "metadata": {"tenute_order_reference": reference}, "client_reference_id": reference,
                 "amount_total": 2950, "currency": "eur", "mode": "payment", "livemode": False,
+                "payment_intent": "pi_test_order",
                 "payment_status": "unpaid" if expired else "paid",
                 "status": "expired" if expired else "complete",
                 **overrides,
             }},
         }
+        return self.post_signed_event(data, signature_valid=signature_valid)
+
+    def post_signed_event(self, data, *, signature_valid=True):
         payload = json.dumps(data)
         now = int(time.time())
         secret = b"whsec_test_placeholder" if signature_valid else b"wrong_secret"
@@ -103,6 +108,7 @@ class StripeCheckoutTests(TestCase):
         self.product.refresh_from_db()
         self.assertEqual(self.order.status, Order.Status.PROCESSING)
         self.assertIsNotNone(self.order.payment_confirmed_at)
+        self.assertEqual(self.order.stripe_payment_intent_id, "pi_test_order")
         self.assertEqual(self.product.stock_quantity, 3)
         self.assertEqual(len(mail.outbox), 1)
 
@@ -115,3 +121,46 @@ class StripeCheckoutTests(TestCase):
         self.assertEqual(self.order.status, Order.Status.CANCELLED)
         self.assertFalse(self.order.stock_reserved)
         self.assertEqual(self.product.stock_quantity, 5)
+
+
+    def refund_event(self, kind, refund_id, amount, status, timestamp):
+        return self.post_signed_event({
+            "id": f"evt_{refund_id}", "object": "event", "type": kind, "livemode": False,
+            "created": timestamp, "data": {"object": {
+                "id": refund_id, "object": "refund", "payment_intent": "pi_test_order",
+                "amount": amount, "currency": "eur", "status": status,
+            }},
+        })
+
+    def test_partial_refunds_are_distinct_and_duplicate_events_are_idempotent(self):
+        Order.objects.filter(pk=self.order.pk).update(
+            payment_method="stripe", stripe_payment_intent_id="pi_test_order", status=Order.Status.PROCESSING,
+        )
+        self.assertEqual(self.refund_event("refund.created", "re_first", 950, "pending", 1).status_code, 200)
+        self.assertEqual(self.refund_event("refund.updated", "re_first", 950, "succeeded", 2).status_code, 200)
+        self.assertEqual(self.refund_event("refund.created", "re_first", 950, "pending", 1).status_code, 200)
+        self.assertEqual(self.refund_event("refund.updated", "re_first", 950, "succeeded", 2).status_code, 200)
+        self.assertEqual(self.refund_event("refund.created", "re_second", 2000, "succeeded", 3).status_code, 200)
+
+        self.assertEqual(self.order.stripe_refunds.filter(status="succeeded").count(), 2)
+        self.order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PROCESSING)
+        self.assertEqual(self.product.stock_quantity, 3)
+
+        self.client.force_login(get_user_model().objects.create_superuser("refund-admin"))
+        admin_url = reverse("admin:shop_order_change", args=[self.order.pk])
+        self.assertContains(self.client.get(admin_url), "29.50 EUR · Totale")
+        self.assertEqual(self.refund_event("refund.failed", "re_second", 2000, "failed", 4).status_code, 200)
+        self.assertContains(self.client.get(admin_url), "9.50 EUR · Parziale")
+
+    @patch("shop.stripe_refunds.stripe.StripeClient")
+    def test_refund_can_link_an_old_order_using_its_checkout_session_id(self, sdk):
+        Order.objects.filter(pk=self.order.pk).update(payment_method="stripe", stripe_session_id="cs_test_checkout")
+        sessions = sdk.return_value.v1.checkout.sessions.list
+        sessions.return_value.auto_paging_iter.return_value = [SimpleNamespace(id="cs_test_checkout")]
+        self.assertEqual(self.refund_event("refund.created", "re_old", 2950, "succeeded", 1).status_code, 200)
+        sessions.assert_called_once_with({"payment_intent": "pi_test_order"})
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.stripe_payment_intent_id, "pi_test_order")
+        self.assertEqual(self.order.stripe_refunds.get().amount_cents, 2950)

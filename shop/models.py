@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -247,6 +248,7 @@ class Order(models.Model):
     payment_method = models.CharField(max_length=40, blank=True)
     stock_reserved = models.BooleanField(default=False, editable=False)
     stripe_session_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
+    stripe_payment_intent_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     stripe_started_at = models.DateTimeField(null=True, blank=True, editable=False)
     shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
@@ -276,6 +278,22 @@ class OrderLine(models.Model):
     @property
     def total(self):
         return self.quantity * self.unit_price
+
+
+class StripeRefund(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="stripe_refunds")
+    stripe_id = models.CharField(max_length=255, unique=True)
+    amount_cents = models.PositiveIntegerField()
+    status = models.CharField(max_length=24)
+    event_created = models.PositiveBigIntegerField()
+
+    class Meta:
+        verbose_name = "rimborso Stripe"
+        verbose_name_plural = "rimborsi Stripe"
+
+    @property
+    def amount(self):
+        return Decimal(self.amount_cents) / 100
 
 
 class OrderSettings(models.Model):

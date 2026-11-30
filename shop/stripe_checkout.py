@@ -17,10 +17,13 @@ from django.views.decorators.http import require_POST
 from .models import Order
 from .notifications import notify_customer
 from .order_workflow import restore_order_stock
+from .stripe_refunds import apply_refund_event
 
 logger = logging.getLogger(__name__)
 CHECKOUT_DURATION = timedelta(hours=1)
-EVENT_TYPES = {"checkout.session.completed", "checkout.session.expired"}
+CHECKOUT_EVENTS = {"checkout.session.completed", "checkout.session.expired"}
+REFUND_EVENTS = {"refund.created", "refund.updated", "refund.failed"}
+EVENT_TYPES = CHECKOUT_EVENTS | REFUND_EVENTS
 
 
 def stripe_configured():
@@ -148,6 +151,7 @@ def apply_checkout_event(event_type, session):
         updated = pending.update(
             stripe_session_id=session_id, status=Order.Status.PROCESSING,
             payment_confirmed_at=timezone.now(), stock_reserved=False,
+            stripe_payment_intent_id=session.get("payment_intent") or order.stripe_payment_intent_id,
         )
         if updated:
             order.refresh_from_db()
@@ -179,5 +183,13 @@ def stripe_webhook(request):
             key.startswith(("sk_live_", "rk_live_")) and not is_live
         ):
             return HttpResponse(status=400)
-        apply_checkout_event(event["type"], event["data"]["object"].to_dict())
+        resource = event["data"]["object"].to_dict()
+        if event["type"] in REFUND_EVENTS:
+            try:
+                apply_refund_event(resource, event["created"])
+            except stripe.StripeError as exc:
+                logger.warning("Riconciliazione rimborso Stripe rimandata (%s).", type(exc).__name__)
+                return HttpResponse(status=503)
+        else:
+            apply_checkout_event(event["type"], resource)
     return HttpResponse(status=200)

@@ -211,6 +211,9 @@ crea un webhook di tipo snapshot per il tuo account. Imposta come destinazione
 
 - `checkout.session.completed`
 - `checkout.session.expired`
+- `refund.created`
+- `refund.updated`
+- `refund.failed`
 
 Poi attiva **Stripe Checkout** in **Shop → Impostazioni ordini e pagamenti**.
 Prova con un nuovo ordine accettato: Stripe simula il pagamento su una pagina
@@ -218,7 +221,7 @@ ospitata e Django lo conferma solo dopo il webhook. In locale puoi inoltrare
 gli eventi con Stripe CLI e usare il segreto stampato dal comando:
 
 ```sh
-stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:8000/stripe/webhook/
+stripe listen --events checkout.session.completed,checkout.session.expired,refund.created,refund.updated,refund.failed --forward-to localhost:8000/stripe/webhook/
 ```
 
 La sessione resta aperta per un'ora. Quando arriva un pagamento verificato,
@@ -228,6 +231,13 @@ webhook ripetuti non duplicano queste operazioni. Disattivare Stripe nell'admin
 impedisce di avviare il pagamento dallo shop e lascia operativi i webhook
 per le sessioni già aperte. Gli ordini creati prima di questa integrazione
 non hanno una prenotazione tracciata e continuano con il flusso precedente.
+
+Quando avvii un rimborso nella Dashboard Stripe, gli eventi del webhook
+aggiornano la sezione **Rimborsi Stripe** nell'ordine Django. Il totale
+parziale o completo include soltanto i rimborsi riusciti. I rimborsi restano
+separati dallo stato di evasione dell'ordine e dal reintegro a magazzino.
+Per un vecchio ordine senza identificativo PaymentIntent, Django usa l'API
+Stripe per ritrovare la Checkout Session già associata.
 
 ## Lingue e traduzioni
 

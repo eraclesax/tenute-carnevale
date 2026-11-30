@@ -1,7 +1,10 @@
+from decimal import Decimal
+
 import stripe
 
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
+from django.db.models import Sum
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import redirect
 from django.urls import path, reverse
@@ -12,7 +15,7 @@ from config.translation_admin import LocalizedContentAdmin
 
 from .models import (
     CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderSettings,
-    PrezzoProdotto, Product, Recensione, ValoreCaratteristicaProdotto,
+    PrezzoProdotto, Product, Recensione, StripeRefund, ValoreCaratteristicaProdotto,
 )
 from .order_workflow import advance_order, cancel_order, next_step
 from .stripe_checkout import expire_unpaid_checkout
@@ -83,14 +86,35 @@ class OrderLineInline(admin.TabularInline):
         return False
 
 
+class StripeRefundInline(admin.TabularInline):
+    model = StripeRefund
+    fields = ("stripe_id", "amount", "status")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.has_perm("shop.view_order") or request.user.has_perm("shop.change_order")
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     change_form_template = "admin/shop/order/change_form.html"
     list_display = ("reference", "created_at", "email", "customer_type", "status", "total")
     list_filter = ("status", "customer_type")
     search_fields = ("reference", "email", "shipping_last_name", "billing_company_name")
-    inlines = (OrderLineInline,)
-    readonly_fields = tuple(field.name for field in Order._meta.fields if not field.primary_key)
+    inlines = (OrderLineInline, StripeRefundInline)
+
+    @admin.display(description="Totale rimborsato (Stripe)")
+    def stripe_refunded_total(self, order):
+        refunded = order.stripe_refunds.filter(status="succeeded").aggregate(total=Sum("amount_cents", default=0))
+        amount = Decimal(refunded["total"]) / 100
+        label = "Totale" if amount and amount >= order.total else "Parziale" if amount else ""
+        return f"{amount:.2f} {order.currency}" + (f" · {label}" if label else "")
+    readonly_fields = tuple(field.name for field in Order._meta.fields if not field.primary_key) + ("stripe_refunded_total",)
 
     def has_add_permission(self, request):
         return False
