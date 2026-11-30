@@ -152,6 +152,7 @@ MAIL_REDIRECT_TO = os.environ.get("DJANGO_MAIL_REDIRECT_TO", "").strip()
 MAIL_ATTACHMENTS_ROOT = os.environ.get("DJANGO_MAIL_ATTACHMENTS_ROOT", "")
 
 GEOIP_PATH = os.environ.get("DJANGO_GEOIP_PATH", "").strip()
+FORCED_LOCATION = os.environ.get("FORCED_LOCATION") or None
 TRUSTED_PROXY_NETWORKS = tuple(
     network.strip()
     for network in os.environ.get("DJANGO_TRUSTED_PROXY_NETWORKS", "").split(",")

@@ -1,13 +1,15 @@
-from django.contrib.auth import get_user_model
-from django.core import mail
-from product_packaging.models import PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from .models import Category, FasciaPrezzo, PrezzoProdotto, Product, Recensione, Order, OrderSettings
+from product_packaging.models import PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
+
+from .models import Category, FasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
 
 
 class CartTests(TestCase):
@@ -165,7 +167,10 @@ class CheckoutFormTests(TestCase):
         self.assertFalse(Order.objects.exists())
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
-        self.client.post(self.shipping, {"method": method})
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.stock_quantity, 1)
+        self.assertNotIn("product_cart", self.client.session)
         order = Order.objects.get()
         self.assertIsNone(order.user_id)
         self.assertEqual(order.shipping_address_line_1, "Via Roma 25")
@@ -174,6 +179,30 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.lines.get().unit_price, Decimal("10.00"))
         self.assertContains(self.client.get(self.payment), "28,00")
         self.assertRedirects(Client().get(self.payment), self.checkout, fetch_redirect_response=False)
+
+    def test_stock_change_rolls_back_the_whole_order(self):
+        other_item = Product.objects.create(
+            name="Olio", slug="olio", price=10, active=True, available=True, stock_quantity=1,
+            shipping_weight_kg=0,
+        )
+        self.client.post(other_item.get_absolute_url(), {"quantity": 1})
+        url = self.checkout + "?customer_type=business"
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+
+        def read_settings_after_other_checkout():
+            Product.objects.filter(pk=other_item.pk).update(stock_quantity=0)
+            return OrderSettings()
+
+        with patch.object(OrderSettings, "current", side_effect=read_settings_after_other_checkout):
+            response = self.client.post(self.shipping, {"method": method}, follow=True)
+
+        self.assertRedirects(response, reverse("shop:cart"))
+        self.assertContains(response, "Prezzo o disponibilità aggiornati.")
+        self.assertFalse(Order.objects.exists())
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.stock_quantity, 3)
 
     def test_business_fields_and_account_association(self):
         user = get_user_model().objects.create_user("azienda")

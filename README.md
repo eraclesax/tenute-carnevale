@@ -126,8 +126,11 @@ passa a **In elaborazione**. Al momento della spedizione passa a **Spedito**
 e puoi indicare un numero di tracciamento. Ogni azione manuale offre l'invio
 facoltativo dell'email. Le notifiche usano il backend email di Django.
 
-Gli ordini ricevuti non riservano stock. Prima di abilitare l'incasso in
-produzione occorre definire la prenotazione delle scorte.
+Alla conferma della spedizione, la creazione dell'ordine e lo scarico delle
+quantità avvengono nella stessa transazione prima del pagamento. Se nel
+frattempo prezzo o disponibilità cambiano, il cliente torna al carrello.
+Gli ordini non pagati o annullati non reintegrano ancora le scorte
+automaticamente.
 
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.
@@ -188,6 +191,11 @@ locale. Il middleware espone `request.client_ip` e
 `request.client_country_code`. Quando il paese non è rilevabile, il codice è
 `None` e il sito rimane accessibile. Il paese stimato può servire per proporre
 un listino. Per la conferma dell'ordine occorre usare l'indirizzo di spedizione.
+
+Per simulare un paese nei test, imposta `FORCED_LOCATION=DE` nell'ambiente
+oppure `FORCED_LOCATION = "DE"` nella configurazione Django. Sono accettati
+codici paese ISO a due lettere. Con valore vuoto o `None`, Django usa GeoIP2.
+L'override modifica solo il paese stimato. L'IP rilevato rimane quello reale.
 
 ### Gunicorn e Nginx sullo stesso server
 

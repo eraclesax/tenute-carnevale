@@ -6,7 +6,7 @@ from geoip2.errors import AddressNotFoundError
 from .geoip import ClientGeoIPMiddleware, geoip_reader
 
 
-@override_settings(GEOIP_PATH="/tmp/geolite-test.mmdb", TRUSTED_PROXY_NETWORKS=("127.0.0.1/32", "::1/128"))
+@override_settings(FORCED_LOCATION=None, GEOIP_PATH="/tmp/geolite-test.mmdb", TRUSTED_PROXY_NETWORKS=("127.0.0.1/32", "::1/128"))
 class ClientGeoIPTests(SimpleTestCase):
     def setUp(self):
         self.factory = RequestFactory()
@@ -44,3 +44,12 @@ class ClientGeoIPTests(SimpleTestCase):
         request = self.middleware(self.factory.get("/", REMOTE_ADDR="1.1.1.1"))
         self.assertEqual(request.client_ip, "1.1.1.1")
         self.assertIsNone(request.client_country_code)
+
+    @override_settings(FORCED_LOCATION=" de ")
+    @patch("config.geoip.GeoIP2")
+    def test_forced_location_only_overrides_the_country(self, reader):
+        middleware = ClientGeoIPMiddleware(lambda request: request)
+        request = middleware(self.factory.get("/", REMOTE_ADDR="8.8.8.8"))
+        self.assertEqual(request.client_ip, "8.8.8.8")
+        self.assertEqual(request.client_country_code, "DE")
+        reader.assert_not_called()

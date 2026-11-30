@@ -17,6 +17,7 @@ from django_countries.fields import Country
 from .forms import CheckoutForm, CustomerTypeForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import Category, Order, OrderLine, OrderSettings, Product
 from .notifications import notify_customer, notify_store
+from .order_workflow import OrderStockChanged, deduct_order_stock
 from .shipping import shipping_quotes
 
 
@@ -189,6 +190,8 @@ def checkout(request):
 def checkout_shipping(request):
     draft = request.session.get("checkout_draft")
     if not draft or draft["owner"] != checkout_owner(request):
+        if not draft and request.method == "POST" and request.session.get("checkout_order"):
+            return redirect("shop:checkout_payment")
         return redirect("shop:checkout")
     context = checkout_cart(request)
     if context is None:
@@ -209,29 +212,36 @@ def checkout_shipping(request):
         if form.is_valid():
             rate = quotes[form.cleaned_data["method"]]
             config = OrderSettings.current()
-            with transaction.atomic():
-                order, created = Order.objects.get_or_create(reference=draft["reference"], defaults={
-                    **draft["details"],
-                    "user": request.user if request.user.is_authenticated else None,
-                    "language": get_language(),
-                    "accepted_at": timezone.now() if config.auto_accept_orders else None,
-                    "shipping_method": str(rate.servizio),
-                    "shipping_cost": rate.importo,
-                    "subtotal": context["subtotal"],
-                })
-                if created:
-                    OrderLine.objects.bulk_create([
-                        OrderLine(
-                            order=order, product_name=line["product"].name,
-                            product_sku=line["product"].sku or "", quantity=line["quantity"],
-                            unit_price=line["product"].price,
-                        )
-                        for line in context["lines"]
-                    ])
-                    notify_customer(order)
-                    notify_store(order, config)
+            try:
+                with transaction.atomic():
+                    order, created = Order.objects.get_or_create(reference=draft["reference"], defaults={
+                        **draft["details"],
+                        "user": request.user if request.user.is_authenticated else None,
+                        "language": get_language(),
+                        "accepted_at": timezone.now() if config.auto_accept_orders else None,
+                        "shipping_method": str(rate.servizio),
+                        "shipping_cost": rate.importo,
+                        "subtotal": context["subtotal"],
+                    })
+                    if created:
+                        deduct_order_stock(lines)
+                        OrderLine.objects.bulk_create([
+                            OrderLine(
+                                order=order, product_name=line["product"].name,
+                                product_sku=line["product"].sku or "", quantity=line["quantity"],
+                                unit_price=line["product"].price,
+                            )
+                            for line in context["lines"]
+                        ])
+                        notify_customer(order)
+                        notify_store(order, config)
+            except OrderStockChanged:
+                messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
+                return redirect("shop:cart")
             request.session["checkout_order"] = str(order.reference)
             request.session.pop("checkout_draft", None)
+            request.session.pop("product_cart", None)
+            request.session.pop("cart_prices", None)
             return redirect("shop:checkout_payment")
         messages.warning(request, _("Seleziona una tariffa di spedizione disponibile e conferma il costo aggiornato."))
     return render(request, "shop/checkout_shipping.html", {

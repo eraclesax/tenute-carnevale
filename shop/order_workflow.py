@@ -1,7 +1,8 @@
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
-from .models import Order
+from .models import Order, Product
 from .notifications import notify_customer
 
 
@@ -34,3 +35,20 @@ def advance_order(order, step, *, notify, tracking_number=""):
         order.refresh_from_db()
         notify_customer(order)
     return True
+
+
+class OrderStockChanged(Exception):
+    pass
+
+
+def deduct_order_stock(lines):
+    # Update in a consistent order when two checkouts compete for overlapping stock.
+    for line in sorted(lines, key=lambda line: line["product"].pk):
+        item = line["product"]
+        quantity = line["quantity"]
+        updated = Product.objects.filter(
+            pk=item.pk, active=True, available=True, stock_quantity__gte=quantity,
+            price=item.price, shipping_weight_kg=item.shipping_weight_kg,
+        ).update(stock_quantity=F("stock_quantity") - quantity)
+        if not updated:
+            raise OrderStockChanged

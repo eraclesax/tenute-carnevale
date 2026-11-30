@@ -54,6 +54,9 @@ def country_code(address):
 class ClientGeoIPMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
+        self.forced_location = (settings.FORCED_LOCATION or "").strip().upper() or None
+        if self.forced_location and self.forced_location not in countries:
+            raise ImproperlyConfigured("FORCED_LOCATION deve contenere un codice paese ISO a due lettere.")
         try:
             self.trusted_proxies = tuple(ip_network(network) for network in settings.TRUSTED_PROXY_NETWORKS)
         except ValueError as exc:
@@ -64,5 +67,5 @@ class ClientGeoIPMiddleware:
         if address is not None and any(address in network for network in self.trusted_proxies):
             address = parse_ip(request.headers.get("X-Real-IP"))
         request.client_ip = str(address) if address is not None else None
-        request.client_country_code = country_code(address)
+        request.client_country_code = self.forced_location or country_code(address)
         return self.get_response(request)

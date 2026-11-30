@@ -1041,3 +1041,9 @@ msgstr "Sporingsnummer: %(tracking)s"
 
 msgid "L’ordine è in attesa di revisione."
 msgstr "Din ordre afventer gennemgang."
+
+msgid ""
+"Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."
+msgstr ""
+"Prisen eller lagerbeholdningen er ændret. Gennemgå kurven, før du "
+"fortsætter."

@@ -1067,3 +1067,9 @@ msgstr "Sendungsnummer: %(tracking)s"
 
 msgid "L’ordine è in attesa di revisione."
 msgstr "Ihre Bestellung wartet auf Prüfung."
+
+msgid ""
+"Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."
+msgstr ""
+"Ein Preis oder Lagerbestand hat sich geändert. Prüfen Sie Ihren Warenkorb, "
+"bevor Sie fortfahren."

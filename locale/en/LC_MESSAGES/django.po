@@ -1043,3 +1043,8 @@ msgstr "Tracking number: %(tracking)s"
 
 msgid "L’ordine è in attesa di revisione."
 msgstr "Your order is awaiting review."
+
+msgid ""
+"Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."
+msgstr ""
+"A price or stock level has changed. Review your cart before continuing."
