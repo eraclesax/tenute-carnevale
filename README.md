@@ -11,7 +11,7 @@ python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py loaddata articoli_wordpress
+python manage.py loaddata articoli_wordpress prodotti_woocommerce
 python manage.py createsuperuser
 python manage.py runserver
 ```
