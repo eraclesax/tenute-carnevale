@@ -4,7 +4,13 @@ Ricostruzione in Django del sito dell’Azienda Agricola Andrea Carnevale.
 
 ## Avvio locale
 
-Con Python 3.12 o compatibile con Django 5.2:
+Con Python 3.12 o compatibile con Django 5.2, esegui `./run-dev.sh`.
+Lo script carica `.env` se presente, attiva o crea `.venv`,
+aggiorna le dipendenze, applica le migrazioni e avvia Django.
+Per usare una virtualenv esistente, imposta `TENUTE_VENV_DIR`.
+Puoi passare argomenti a Django, per esempio `./run-dev.sh 127.0.0.1:8001`.
+
+Per preparare anche gli articoli e un account amministratore la prima volta:
 
 ```sh
 python -m venv .venv
