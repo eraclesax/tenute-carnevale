@@ -7,9 +7,19 @@ from django.core import mail
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from product_packaging.models import PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
+from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 from .models import Category, FasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
+
+
+def make_package(*products, **options):
+    package = Confezione.objects.create(**{
+        "nome": "Scatola", "disponibile": True, "stock_quantity": 5, "capacita": 6,
+        "costo": 0, "peso": 0, "altezza": 20, "larghezza": 20, "lunghezza": 20,
+        **options,
+    })
+    package.prodotti.add(*products)
+    return package
 
 
 class CartTests(TestCase):
@@ -20,6 +30,7 @@ class CartTests(TestCase):
             available=True, stock_quantity=10, sku="VINO", price=Decimal("12.50"),
         )
         product.categories.add(category)
+        make_package(product)
         cart_url = reverse("shop:cart")
         checkout_url = reverse("shop:checkout")
         update_url = reverse("shop:update_cart", args=[product.pk])
@@ -132,6 +143,7 @@ class CheckoutFormTests(TestCase):
             name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=3,
             shipping_weight_kg=Decimal("0.800"),
         )
+        self.package = make_package(self.item)
         self.client.post(self.item.get_absolute_url(), {"quantity": 2})
         self.checkout = reverse("shop:checkout")
         self.shipping = reverse("shop:checkout_shipping")
@@ -185,6 +197,7 @@ class CheckoutFormTests(TestCase):
             name="Olio", slug="olio", price=10, active=True, available=True, stock_quantity=1,
             shipping_weight_kg=0,
         )
+        self.package.prodotti.add(other_item)
         self.client.post(other_item.get_absolute_url(), {"quantity": 1})
         url = self.checkout + "?customer_type=business"
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
@@ -236,6 +249,7 @@ class CheckoutFormTests(TestCase):
             name="Olio", slug="olio", price=10, active=True, available=True, stock_quantity=1,
         )
         self.assertIsNone(new_item.shipping_weight_kg)
+        self.package.prodotti.add(new_item)
         self.client.post(new_item.get_absolute_url(), {"quantity": 1})
         url = self.checkout + "?customer_type=business"
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
@@ -344,3 +358,48 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(
             self.client.post(reverse("accounts:resume_payment", args=[order.reference])).status_code, 404,
         )
+
+    def test_packing_mix_is_priced_and_reserved_in_shipping(self):
+        other = Product.objects.create(
+            name="Rosato", slug="rosato", price=10, active=True, available=True,
+            stock_quantity=3, shipping_weight_kg=0,
+        )
+        self.client.post(other.get_absolute_url(), {"quantity": 3})
+        self.package.delete()
+        large = make_package(self.item, other, costo=Decimal("3.00"), costo_riempitivo=Decimal("0.50"))
+        make_package(self.item, other, capacita=3, costo=Decimal("2.50"))
+        cart = self.client.get(reverse("shop:cart"))
+        self.assertEqual(cart.context["packing_cost"], Decimal("3.50"))
+        url = self.checkout + "?customer_type=business"
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        shipping = self.client.get(self.shipping)
+        self.assertContains(shipping, "10,50")
+        self.assertRedirects(self.client.post(self.shipping, {
+            "method": next(iter(shipping.context["quotes"])),
+        }), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.shipping_cost, Decimal("10.50"))
+        group = order.packages.get()
+        self.assertEqual((group.package, group.quantity, group.empty_slots), (large, 1, 1))
+        self.assertEqual(sum(item["quantity"] for item in group.contents), 5)
+        large.refresh_from_db()
+        self.assertEqual(large.stock_quantity, 4)
+
+        self.client.force_login(get_user_model().objects.create_superuser("packing-admin"))
+        self.client.post(reverse("admin:shop_order_cancel", args=[order.pk]), {"delivery": "silent"})
+        large.refresh_from_db()
+        self.assertEqual(large.stock_quantity, 5)
+
+    def test_checkout_is_blocked_when_a_combination_cannot_be_packed(self):
+        product = Product.objects.create(
+            name="Olio", slug="olio", price=10, active=True, available=True,
+            stock_quantity=2, shipping_weight_kg=0,
+        )
+        self.client.post(product.get_absolute_url(), {"quantity": 1})
+        cart = reverse("shop:cart")
+        response = self.client.get(cart)
+        self.assertContains(response, "non disponiamo di confezioni sufficienti")
+        self.assertContains(response, 'href="tel:+393472951853"')
+        self.assertNotContains(response, "Vai al checkout")
+        self.assertRedirects(self.client.get(self.checkout), cart)

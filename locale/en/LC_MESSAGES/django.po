@@ -1164,3 +1164,16 @@ msgstr "Use a saved address"
 
 msgid "Vai al pagamento"
 msgstr "Go to payment"
+
+msgid "Confezionamento incluso nella spedizione"
+msgstr "Packaging included in shipping"
+
+msgid ""
+"Al momento non disponiamo di confezioni sufficienti per la spedizione "
+"richiesta. Prova a ridurre le quantità o a rimuovere un prodotto."
+msgstr ""
+"We currently do not have enough suitable packaging for this shipment. Try "
+"reducing the quantities or removing a product."
+
+msgid "Per assistenza, contattaci telefonicamente o via email."
+msgstr "For help, contact us by phone or email."

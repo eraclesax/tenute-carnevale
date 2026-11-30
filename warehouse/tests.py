@@ -11,7 +11,7 @@ class WarehouseAdminTests(TestCase):
     def setUp(self):
         self.product = Product.objects.create(name="Vino", slug="vino", price=10)
         self.package = Confezione.objects.create(
-            nome="Scatola", prodotto=self.product, costo=2, altezza=20, larghezza=10, lunghezza=12, peso=1,
+            nome="Scatola", costo=2, altezza=20, larghezza=10, lunghezza=12, peso=1,
         )
         self.staff = get_user_model().objects.create(username="magazziniere", is_staff=True)
         self.client.force_login(self.staff)

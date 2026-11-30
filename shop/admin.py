@@ -14,7 +14,7 @@ from modeltranslation.admin import TranslationTabularInline
 from config.translation_admin import LocalizedContentAdmin
 
 from .models import (
-    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderSettings,
+    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderSettings,
     PrezzoProdotto, Product, Recensione, StripeRefund, ValoreCaratteristicaProdotto,
 )
 from .order_workflow import advance_order, cancel_order, next_step
@@ -86,6 +86,24 @@ class OrderLineInline(admin.TabularInline):
         return False
 
 
+class OrderPackageInline(admin.TabularInline):
+    model = OrderPackage
+    fields = ("name", "quantity", "content_summary", "empty_slots", "cost")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+    @admin.display(description="Prodotti assegnati")
+    def content_summary(self, group):
+        return ", ".join(f"{line['quantity']} × {line['product']}" for line in group.contents)
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.has_perm("shop.view_order") or request.user.has_perm("shop.change_order")
+
+
 class StripeRefundInline(admin.TabularInline):
     model = StripeRefund
     fields = ("stripe_id", "amount", "status")
@@ -106,7 +124,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_display = ("reference", "created_at", "email", "customer_type", "status", "total")
     list_filter = ("status", "customer_type")
     search_fields = ("reference", "email", "shipping_last_name", "billing_company_name")
-    inlines = (OrderLineInline, StripeRefundInline)
+    inlines = (OrderLineInline, OrderPackageInline, StripeRefundInline)
 
     @admin.display(description="Totale rimborsato (Stripe)")
     def stripe_refunded_total(self, order):

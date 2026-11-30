@@ -255,6 +255,20 @@ class OrderLine(models.Model):
         return self.quantity * self.unit_price
 
 
+class OrderPackage(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="packages")
+    package = models.ForeignKey("packaging.Confezione", on_delete=models.SET_NULL, null=True, blank=True)
+    name = models.CharField(max_length=150)
+    quantity = models.PositiveIntegerField()
+    empty_slots = models.PositiveIntegerField()
+    cost = models.DecimalField(max_digits=16, decimal_places=2)
+    contents = models.JSONField(default=list)
+
+    class Meta:
+        verbose_name = "confezione ordine"
+        verbose_name_plural = "confezioni ordine"
+
+
 class StripeRefund(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="stripe_refunds")
     stripe_id = models.CharField(max_length=255, unique=True)

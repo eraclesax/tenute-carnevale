@@ -15,7 +15,7 @@ from .forms import StockForm
 
 STOCK_GROUPS = (
     ("product", "Prodotti", Product.objects.all()),
-    ("package", "Confezioni", Confezione.objects.select_related("prodotto")),
+    ("package", "Confezioni", Confezione.objects.all()),
 )
 
 

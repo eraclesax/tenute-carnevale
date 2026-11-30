@@ -19,9 +19,8 @@ class StockForm(forms.Form):
             rows = []
             for item in items:
                 name = f"{prefix}_{item.pk}"
-                label = f"{item} · {item.prodotto}" if prefix == "package" else str(item)
                 self.fields[name] = forms.IntegerField(
-                    label=f"Quantità per {label}",
+                    label=f"Quantità per {item}",
                     min_value=0,
                     max_value=2147483647,
                     initial=item.stock_quantity,

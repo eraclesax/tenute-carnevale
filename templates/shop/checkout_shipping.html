@@ -12,6 +12,7 @@
   </address>
   {% include "shop/cart_lines.html" %}
   <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
+  <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
   {% if quotes %}
     <form method="post" id="shipping-method" data-subtotal="{{ subtotal|unlocalize }}">
       {% csrf_token %}

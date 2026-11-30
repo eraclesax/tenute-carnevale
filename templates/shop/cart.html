@@ -6,8 +6,13 @@
     {% include "shop/cart_lines.html" with editable=True %}
     {% if not blocked %}
       <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong> {% translate "+ spedizione" %}</p>
-      <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
-      <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Vai al checkout" %}</a></p>
+      {% if packing_unavailable %}
+        {% include "shop/packing_unavailable.html" %}
+      {% else %}
+        <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
+        <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
+        <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Vai al checkout" %}</a></p>
+      {% endif %}
     {% endif %}
   {% else %}<p>{% translate "Il tuo carrello è vuoto." %}</p>{% endif %}
   <p><a href="{% url 'shop:catalog' %}">{% translate "Continua gli acquisti" %}</a></p>

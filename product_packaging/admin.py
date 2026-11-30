@@ -5,11 +5,10 @@ from .models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, Tariffa
 
 @admin.register(Confezione)
 class ConfezioneAdmin(admin.ModelAdmin):
-    list_display = ("nome", "prodotto", "disponibile", "costo")
+    list_display = ("nome", "capacita", "stock_quantity", "disponibile", "costo", "costo_riempitivo")
     list_filter = ("disponibile",)
-    list_select_related = ("prodotto",)
-    search_fields = ("nome", "prodotto__name")
-    autocomplete_fields = ("prodotto",)
+    search_fields = ("nome", "prodotti__name")
+    autocomplete_fields = ("prodotti",)
 
 
 class PaeseZonaSpedizioneInline(admin.TabularInline):

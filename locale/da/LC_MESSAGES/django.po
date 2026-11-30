@@ -1163,3 +1163,16 @@ msgstr "Brug en gemt adresse"
 
 msgid "Vai al pagamento"
 msgstr "Gå til betaling"
+
+msgid "Confezionamento incluso nella spedizione"
+msgstr "Emballage inkluderet i fragten"
+
+msgid ""
+"Al momento non disponiamo di confezioni sufficienti per la spedizione "
+"richiesta. Prova a ridurre le quantità o a rimuovere un prodotto."
+msgstr ""
+"Vi har i øjeblikket ikke nok egnet emballage til denne forsendelse. Prøv at "
+"reducere antallet eller fjerne et produkt."
+
+msgid "Per assistenza, contattaci telefonicamente o via email."
+msgstr "Kontakt os på telefon eller e-mail for at få hjælp."

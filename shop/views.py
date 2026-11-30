@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import stripe
 
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
@@ -19,11 +20,12 @@ from django_countries.fields import Country
 
 from accounts.address_book import address_values, save_order_address
 from accounts.forms import CustomerTypeForm
+from product_packaging.packing import cheapest_packing, packing_cost
 
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import Category, Order, OrderLine, OrderSettings, Product
 from .notifications import notify_customer, notify_store
-from .order_workflow import OrderStockChanged, deduct_order_stock
+from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
 from .shipping import shipping_quotes
 from .stripe_checkout import start_checkout, stripe_configured
 
@@ -100,9 +102,15 @@ def cart_context(request):
             "price_changed": price_changed,
             "total": item.price * quantity if valid else Decimal("0.00"),
         })
+    blocked = any(not line["valid"] for line in lines)
+    packing = cheapest_packing(lines) if lines and not blocked else None
     return {
         "lines": lines,
-        "blocked": any(not line["valid"] for line in lines),
+        "blocked": blocked,
+        "packing": packing,
+        "packing_unavailable": bool(lines and not blocked and packing is None),
+        "packing_cost": packing_cost(packing or ()),
+        "contact_email": settings.CONTACT_EMAIL,
         "subtotal": sum((line["total"] for line in lines), Decimal("0.00")),
         "prices": prices,
     }
@@ -150,7 +158,7 @@ def checkout_cart(request):
         messages.warning(request, _("La disponibilità è cambiata. Rivedi le quantità nel carrello."))
     if prices_changed:
         messages.warning(request, _("Il prezzo di uno o più prodotti è cambiato. Rivedi il carrello prima di continuare."))
-    if not context["lines"] or context["blocked"] or prices_changed:
+    if not context["lines"] or context["blocked"] or context["packing_unavailable"] or prices_changed:
         return None
     return context
 
@@ -229,11 +237,21 @@ def checkout_shipping(request):
     cart_snapshot = "|".join(
         f"{line['pk']}:{line['quantity']}:{line['product'].price}" for line in lines
     )
-    quoted_cart = salted_hmac("checkout-quote", f"{draft['reference']}|{cart_snapshot}").hexdigest()
-    quotes = {f"{key}:{quoted_cart}": rate for key, rate in shipping_quotes(country, lines).items()}
+    packing = context["packing"]
+    packing_snapshot = "|".join(
+        f"{group.package.pk}:{group.quantity}:{group.cost}:{group.package.peso}:{sorted(group.contents.items())}"
+        for group in packing
+    )
+    quoted_cart = salted_hmac(
+        "checkout-quote", f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}",
+    ).hexdigest()
+    quotes = {
+        f"{rate.pk}:{rate.importo + context['packing_cost']:.2f}:{quoted_cart}": rate
+        for rate in shipping_quotes(country, lines, packing)
+    }
     form = ShippingMethodForm(
         request.POST if request.method == "POST" else None,
-        choices=[(key, f"{rate.servizio} — {number_format(rate.importo, decimal_pos=2)} €") for key, rate in quotes.items()],
+        choices=[(key, f"{rate.servizio} — {number_format(rate.importo + context['packing_cost'], decimal_pos=2)} €") for key, rate in quotes.items()],
     )
     if request.method == "POST":
         if form.is_valid():
@@ -248,11 +266,12 @@ def checkout_shipping(request):
                         "accepted_at": timezone.now() if config.auto_accept_orders else None,
                         "shipping_method": str(rate.servizio),
                         "stock_reserved": True,
-                        "shipping_cost": rate.importo,
+                        "shipping_cost": rate.importo + context["packing_cost"],
                         "subtotal": context["subtotal"],
                     })
                     if created:
                         deduct_order_stock(lines)
+                        deduct_order_packages(order, packing, lines)
                         OrderLine.objects.bulk_create([
                             OrderLine(
                                 order=order, product=line["product"], product_name=line["product"].name,

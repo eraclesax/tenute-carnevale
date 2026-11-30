@@ -54,7 +54,7 @@ sovrascrive i record con le stesse chiavi primarie.
   disponibilità si impostano direttamente sul prodotto.
 - `product_packaging` contiene le confezioni collegate ai prodotti. In admin si
   impostano disponibilità, costo in euro, dimensioni in centimetri e peso in
-  chilogrammi. L'assegnazione automatica sarà definita insieme al checkout.
+  chilogrammi, capacità, prodotti compatibili e costo del riempitivo.
 - `blog` contiene articoli, bozze, pubblicazione programmata e immagini.
   La data di pubblicazione vuota mantiene l’articolo in bozza.
 - `pages` contiene le pagine istituzionali e il modulo di contatto.
@@ -116,13 +116,21 @@ Quando una quantità è insufficiente, il cliente può ridurla o rimuovere la
 riga. I prezzi sono ricalcolati dal database e i cambiamenti sono segnalati.
 Il checkout distingue privati e aziende, raccoglie indirizzi internazionali
 e propone i servizi attivi per la zona del paese di spedizione. Una tariffa
-con soglia di peso vuota è fissa. Se ogni prodotto ha un peso indicativo di
-spedizione, si applica la più piccola soglia sufficiente, con tariffa fissa di
-riserva se configurata. Il peso indicativo è la somma dei pesi per pezzo,
-inclusi i prodotti da zero chilogrammi. Alla creazione, il peso di prodotti
-e confezioni è vuoto. Un prodotto nel carrello con peso vuoto blocca il
-checkout di spedizione, anche con una tariffa fissa. I colli e i supplementi
-per CAP restano da integrare.
+con soglia di peso vuota è fissa. Il peso di spedizione è la somma dei pesi
+dei prodotti e delle confezioni selezionate. Si applica la più piccola
+soglia sufficiente, con tariffa fissa di riserva se configurata. Un prodotto
+nel carrello con peso vuoto blocca la spedizione. Un peso di zero è valido.
+I supplementi per CAP restano da integrare.
+
+In **Confezionamento → Confezioni** imposta capacità, prodotti compatibili,
+costo della scatola, costo del riempitivo per posto libero, peso della scatola
+a vuoto e giacenza. Per esempio, una scatola da sei posti può contenere
+tre bottiglie di un vino, due di un altro e un posto di riempitivo.
+Il carrello sceglie la combinazione compatibile e disponibile che minimizza
+il costo totale di scatole e riempitivo. Il costo è incluso nella spedizione.
+Se il carrello non si può confezionare, il cliente deve modificare il carrello
+prima di procedere. Le confezioni sono scalate insieme ai prodotti
+e rientrano a magazzino quando l'ordine viene annullato.
 
 La conferma della tariffa salva un ordine **Ricevuto**, con indirizzi,
 righe, prezzi e spedizione copiati come valori. Il listino per paese

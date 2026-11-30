@@ -1192,3 +1192,17 @@ msgstr "Gespeicherte Adresse verwenden"
 
 msgid "Vai al pagamento"
 msgstr "Zur Zahlung"
+
+msgid "Confezionamento incluso nella spedizione"
+msgstr "Verpackung im Versand enthalten"
+
+msgid ""
+"Al momento non disponiamo di confezioni sufficienti per la spedizione "
+"richiesta. Prova a ridurre le quantità o a rimuovere un prodotto."
+msgstr ""
+"Derzeit steht nicht genügend passende Verpackung für diese Sendung zur "
+"Verfügung. Verringern Sie die Mengen oder entfernen Sie ein Produkt."
+
+msgid "Per assistenza, contattaci telefonicamente o via email."
+msgstr ""
+"Wenn Sie Hilfe brauchen, kontaktieren Sie uns telefonisch oder per E-Mail."

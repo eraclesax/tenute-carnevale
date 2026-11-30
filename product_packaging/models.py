@@ -7,7 +7,12 @@ from django_countries.fields import CountryField
 
 class Confezione(models.Model):
     nome = models.CharField(max_length=150)
-    prodotto = models.ForeignKey("shop.Product", on_delete=models.PROTECT, related_name="confezioni")
+    prodotti = models.ManyToManyField("shop.Product", related_name="confezioni", verbose_name="prodotti compatibili")
+    capacita = models.PositiveIntegerField("posti per confezione", default=1, validators=[MinValueValidator(1)])
+    costo_riempitivo = models.DecimalField(
+        "costo riempitivo per posto vuoto", max_digits=10, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+    )
     disponibile = models.BooleanField(default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
     costo = models.DecimalField("costo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
@@ -22,6 +27,10 @@ class Confezione(models.Model):
         verbose_name_plural = "confezioni"
         constraints = [
             models.CheckConstraint(condition=models.Q(costo__gte=0), name="confezione_costo_nonnegativo"),
+            models.CheckConstraint(
+                condition=models.Q(capacita__gte=1, costo_riempitivo__gte=0),
+                name="confezione_capacita_e_riempitivo_validi",
+            ),
             models.CheckConstraint(
                 condition=models.Q(altezza__gt=0, larghezza__gt=0, lunghezza__gt=0, peso__gte=0),
                 name="confezione_misure_positive",

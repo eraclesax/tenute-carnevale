@@ -2,7 +2,9 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
-from .models import Order, Product
+from product_packaging.models import Confezione
+
+from .models import Order, OrderPackage, Product
 from .notifications import notify_customer
 
 
@@ -56,11 +58,38 @@ def deduct_order_stock(lines):
             raise OrderStockChanged
 
 
+def deduct_order_packages(order, packing, lines):
+    products = {line["product"].pk: line["product"] for line in lines}
+    snapshots = []
+    for group in sorted(packing, key=lambda group: group.package.pk):
+        package = group.package
+        updated = Confezione.objects.filter(
+            pk=package.pk, disponibile=True, stock_quantity__gte=group.quantity,
+            peso=package.peso, capacita=package.capacita, costo=package.costo, costo_riempitivo=package.costo_riempitivo,
+        ).update(stock_quantity=F("stock_quantity") - group.quantity)
+        if not updated or package.prodotti.filter(pk__in=group.contents).count() != len(group.contents):
+            raise OrderStockChanged
+        snapshots.append(OrderPackage(
+            order=order, package=package, name=package.nome, quantity=group.quantity,
+            empty_slots=group.empty_slots, cost=group.cost,
+            contents=[
+                {"product": products[pk].name, "sku": products[pk].sku or "", "quantity": quantity}
+                for pk, quantity in sorted(group.contents.items())
+            ],
+        ))
+    OrderPackage.objects.bulk_create(snapshots)
+
+
 def restore_order_stock(order):
     for line in order.lines.exclude(product_id=None).order_by("product_id"):
         Product.objects.filter(pk=line.product_id).update(
             stock_quantity=F("stock_quantity") + line.quantity,
         )
+    for group in order.packages.exclude(package_id=None).order_by("package_id"):
+        Confezione.objects.filter(pk=group.package_id).update(
+            stock_quantity=F("stock_quantity") + group.quantity,
+        )
+
 
 
 @transaction.atomic
