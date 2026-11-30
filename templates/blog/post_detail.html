@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | Tenute Carnevale{% endblock %}
+{% block content %}<article class="wrap narrow page">
+  <a href="{% url 'blog:list' %}">Blog</a>
+  <h1>{{ post.title }}</h1>
+  <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}</p>
+  {% if post.image %}<img src="{{ post.image.url }}" alt="">{% endif %}
+  {{ post.body|linebreaks }}
+</article>{% endblock %}

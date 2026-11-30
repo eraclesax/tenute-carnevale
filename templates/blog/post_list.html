@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Blog | Tenute Carnevale{% endblock %}
+{% block content %}<div class="wrap page">
+  <h1>Blog</h1>
+  <div class="cards">
+    {% for post in object_list %}
+      <article class="card">
+        {% if post.image %}<img src="{{ post.image.url }}" alt="" loading="lazy">{% endif %}
+        <div>
+          <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time></p>
+          <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+          <p>{{ post.excerpt|default:post.body|truncatewords:25 }}</p>
+        </div>
+      </article>
+    {% empty %}<p>Non ci sono ancora articoli pubblicati.</p>{% endfor %}
+  </div>
+  {% if is_paginated %}<nav aria-label="Paginazione">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Precedente</a>{% endif %}
+    <span>Pagina {{ page_obj.number }} di {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Successiva</a>{% endif %}
+  </nav>{% endif %}
+</div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Il mio account | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  <h1>Il mio account</h1>
+  <p>Ciao, {{ user.get_username }}.</p>
+  <p><a href="{% url 'accounts:password_change' %}">Modifica password</a></p>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>Esci</button></form>
+</div>
+{% endblock %}

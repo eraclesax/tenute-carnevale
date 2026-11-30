@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | Tenute Carnevale{% endblock %}
+{% block content %}<article class="wrap page product">
+  {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
+  <div>
+    <p><a href="{{ product.category.get_absolute_url }}">{{ product.category }}</a></p>
+    <h1>{{ product.name }}</h1>
+    {{ product.description|linebreaks }}
+    {% if form.fields.variant.queryset %}
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button>Aggiungi al carrello</button></form>
+    {% else %}<p>Al momento non disponibile.</p>{% endif %}
+  </div>
+</article>{% endblock %}
