@@ -1,83 +1,95 @@
 {% extends "base.html" %}{% load i18n %}{% load static %}
 {% block title %}Tenute Carnevale{% endblock %}
 {% block content %}
-<section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')">
-<div class="hero-video" aria-hidden="true">
-  <video data-src="{% static 'site/photos/hero.mp4' %}" preload="none" muted playsinline loop></video>
-</div>
-<div class="wrap">
-<h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
-<p>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità." %}</p>
-<script src="{% static 'site/hero-video.js' %}" defer></script>
-</div></section>
-<section class="editorial split wrap">
-<div>
-<h2><a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine di Oliva BIologico" %}</a></h2>
-<p>{% translate "Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con cura e passione oliveti che danno origine a questo Olio E.V.O. Biologico e rigorosamente estratto a freddo." %}</p> </div>
-<div class="photos">
-<img src="{% static 'site/photos/bottiglie-olio-extra-vergine-don-felice-e7f7bab.webp' %}" alt="" loading="lazy">
-</div>
+<section class="hero"
+  style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')">
+  <div class="hero-video" aria-hidden="true">
+    <video data-src="{% static 'site/photos/hero.mp4' %}" preload="none" muted playsinline loop></video>
+  </div>
+  <div class="wrap">
+    <h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
+    <p>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità."
+      %}</p>
+    <script src="{% static 'site/hero-video.js' %}" defer></script>
+  </div>
 </section>
 <section class="editorial split wrap">
-<div>
-<h2><a href="{% url 'pages:wine' %}">{% translate "I nostri Vini" %}</a></h2>
-<p>{% translate "Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo esperti da 3 generazioni. Malvasia e Moscato per i vini bianchi e spumanti." %}</p> </div>
-<div class="photos">
-<img src="{% static 'site/photos/img-20230506-120927962-removebg-preview-8defff6.webp' %}" alt="" loading="lazy">
-</div>
+  <div>
+    <h2><a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine di Oliva BIologico" %}</a></h2>
+    <p>{% translate "Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con cura e passione oliveti
+      che danno origine a questo Olio E.V.O. Biologico e rigorosamente estratto a freddo." %}</p>
+  </div>
+  <div class="photos">
+    <img src="{% static 'site/photos/bottiglie-olio-extra-vergine-don-felice-e7f7bab.webp' %}" alt="" loading="lazy">
+  </div>
 </section>
 <section class="editorial split wrap">
-<div>
-<h2><a href="{% url 'pages:estate' %}">{% translate "La nostra Azienda BIO" %}</a></h2>
-<p>{% translate "Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, situata nel cuore della Basilicata, sulle pendici laviche dell’antico vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed uliveti storici di rara bellezza." %}</p> </div>
-<div class="photos">
-<img src="{% static 'site/photos/tree-az-agricola-carnevale-845x1024-ad5d96b.webp' %}" alt="" loading="lazy">
-</div>
+  <div>
+    <h2><a href="{% url 'pages:wine' %}">{% translate "I nostri Vini" %}</a></h2>
+    <p>{% translate "Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo esperti da 3 generazioni.
+      Malvasia e Moscato per i vini bianchi e spumanti." %}</p>
+  </div>
+  <div class="photos">
+    <img src="{% static 'site/photos/img-20230506-120927962-removebg-preview-8defff6.webp' %}" alt="" loading="lazy">
+  </div>
 </section>
 <section class="editorial split wrap">
-<div>
-<h2><a href="{% url 'pages:territory' %}">{% translate "Il territorio del Vulture" %}</a></h2>
-<p>{% translate "Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e secoli di tradizione enologica ed olearia conferiscono ai nostri prodotti un equilibro raro ed un sapore unico." %}</p> </div>
-<div class="photos">
-<img src="{% static 'site/photos/volcano-with-grapes-768x1024-0584b10.webp' %}" alt="" loading="lazy">
-</div>
+  <div>
+    <h2><a href="{% url 'pages:estate' %}">{% translate "La nostra Azienda BIO" %}</a></h2>
+    <p>{% translate "Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, situata nel cuore della
+      Basilicata, sulle pendici laviche dell’antico vulcano Vulture, in un territorio incontaminato e costellato di
+      vigneti ed uliveti storici di rara bellezza." %}</p>
+  </div>
+  <div class="photos">
+    <img src="{% static 'site/photos/tree-az-agricola-carnevale-845x1024-ad5d96b.webp' %}" alt="" loading="lazy">
+  </div>
+</section>
+<section class="editorial split wrap">
+  <div>
+    <h2><a href="{% url 'pages:territory' %}">{% translate "Il territorio del Vulture" %}</a></h2>
+    <p>{% translate "Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e secoli di tradizione
+      enologica ed olearia conferiscono ai nostri prodotti un equilibro raro ed un sapore unico." %}</p>
+  </div>
+  <div class="photos">
+    <img src="{% static 'site/photos/volcano-with-grapes-768x1024-0584b10.webp' %}" alt="" loading="lazy">
+  </div>
 </section>
 <section class="editorial gallery-section wrap">
-<div class="photos">
-<img src="{% static 'site/photos/d53a1082-d20e8e4.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a2036-0520837.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a2194-b995d87.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a2055-1161634.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a2057-5724be7.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a2113-ee2dcf3.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1880-bc47de7.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0907-c2484fa.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1865-a277e3e.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1850-3db0be1.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/volcano-with-grapes-scaled-1-cb50ed6.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1757-20c9385.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1694-7b7d5c6.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1669-56afd8e.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1500-68b67c3.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1237-9b1d885.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1347-9084bd6.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1289-195842d.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0907-34db965.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0821-b8b6f7d.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0737-a7b1f86.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/1361-2455051.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/flower-15424dd.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0765-ad38d6e.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0665-b7e6f6e.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0645-674fa57.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0623-7c3f8ae.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a0615-53e50d3.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1247-b6dfa32.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1766-bb88b97.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/tree-az-agricola-carnevale-28f1a73.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1880-e0580c3.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1791-1f0b9f1.webp' %}" alt="" loading="lazy">
-<img src="{% static 'site/photos/d53a1621-b72aa2e.webp' %}" alt="" loading="lazy">
-</div>
+  <div class="photos">
+    <img src="{% static 'site/photos/d53a1082-d20e8e4.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a2036-0520837.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a2194-b995d87.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a2055-1161634.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a2057-5724be7.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a2113-ee2dcf3.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1880-bc47de7.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0907-c2484fa.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1865-a277e3e.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1850-3db0be1.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/volcano-with-grapes-scaled-1-cb50ed6.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1757-20c9385.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1694-7b7d5c6.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1669-56afd8e.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1500-68b67c3.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1237-9b1d885.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1347-9084bd6.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1289-195842d.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0907-34db965.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0821-b8b6f7d.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0737-a7b1f86.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/1361-2455051.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/flower-15424dd.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0765-ad38d6e.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0665-b7e6f6e.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0645-674fa57.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0623-7c3f8ae.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a0615-53e50d3.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1247-b6dfa32.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1766-bb88b97.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/tree-az-agricola-carnevale-28f1a73.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1880-e0580c3.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1791-1f0b9f1.webp' %}" alt="" loading="lazy">
+    <img src="{% static 'site/photos/d53a1621-b72aa2e.webp' %}" alt="" loading="lazy">
+  </div>
 </section>
 {% endblock %}
