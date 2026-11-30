@@ -7,7 +7,7 @@ def shipping_quotes(country, lines):
     weights = [(line["product"].shipping_weight_kg, line["quantity"]) for line in lines]
     weight = (
         sum((kg * quantity for kg, quantity in weights), Decimal("0"))
-        if all(kg is not None and kg > 0 for kg, _ in weights) else None
+        if all(kg is not None and kg >= 0 for kg, _ in weights) else None
     )
     rates = TariffaSpedizione.objects.filter(
         zona__paesi__paese=country, servizio__attivo=True,

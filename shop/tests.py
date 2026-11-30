@@ -191,11 +191,21 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.billing_company_name, "Azienda SRL")
         self.assertEqual(order.billing_first_name, "")
 
+    def test_zero_weight_uses_lowest_weight_band_without_a_flat_rate(self):
+        Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=0)
+        url = self.checkout + "?customer_type=business"
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        quotes = self.client.get(self.shipping).context["quotes"]
+        self.assertEqual([rate.importo for rate in quotes.values()], [Decimal("5.00")])
+        self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(quotes))}), self.payment)
+        self.assertEqual(Order.objects.get().shipping_cost, Decimal("5.00"))
+
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(
             bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",
         )
-        Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=0)
+        Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=Decimal("1.500"))
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
         details = {
             **self.address, "shipping_country": "DK", "billing_country": "DK",
