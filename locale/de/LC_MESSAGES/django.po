@@ -1087,3 +1087,17 @@ msgstr ""
 msgid "La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."
 msgstr ""
 "Die Stripe-Sitzung ist nicht mehr geöffnet. Prüfen Sie den Bestellstatus."
+
+msgid "Eliminato"
+msgstr "Gelöscht"
+
+msgid "Ordine annullato"
+msgstr "Bestellung storniert"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è stato annullato."
+msgstr "Ihre Bestellung %(reference)s wurde storniert."
+
+#, python-format
+msgid "Motivo dell’annullamento: %(reason)s"
+msgstr "Grund der Stornierung: %(reason)s"

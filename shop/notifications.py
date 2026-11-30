@@ -21,11 +21,18 @@ def notify_customer(order):
             body = _("Abbiamo confermato il pagamento. Il tuo ordine %(reference)s è in elaborazione.") % {
                 "reference": reference,
             }
-        else:
+        elif order.status == Order.Status.DELETED:
+            subject = _("Ordine annullato")
+            body = _("Il tuo ordine %(reference)s è stato annullato.") % {"reference": reference}
+            if order.cancellation_reason:
+                body += "\n" + _("Motivo dell’annullamento: %(reason)s") % {"reason": order.cancellation_reason}
+        elif order.status == Order.Status.SHIPPED:
             subject = _("Ordine spedito")
             body = _("Il tuo ordine %(reference)s è stato spedito.") % {"reference": reference}
             if order.tracking_number:
                 body += "\n" + _("Numero di tracciamento: %(tracking)s") % {"tracking": order.tracking_number}
+        else:
+            return
         deliver_mail(f"{subject} · Tenute Carnevale", body, [order.email], after_commit=True)
 
 

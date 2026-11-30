@@ -21,5 +21,19 @@
       </form>
     </div>
   {% endif %}
+  {% if can_cancel_order %}
+    <div class="module">
+      <h2>Annulla ordine</h2>
+      <form method="post" action="{% url 'admin:shop_order_cancel' original.pk %}">
+        {% csrf_token %}
+        <div class="form-row">
+          <label for="cancellation_reason">Causale dell’annullamento</label>
+          <textarea name="reason" id="cancellation_reason" rows="3" maxlength="2000"></textarea>
+          <button type="submit" name="delivery" value="silent">Annulla ordine</button>
+          <button type="submit" name="delivery" value="email">Annulla e invia email</button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
   {{ block.super }}
 {% endblock %}

@@ -1,3 +1,5 @@
+import stripe
+
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseBadRequest
@@ -12,7 +14,8 @@ from .models import (
     CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderSettings,
     PrezzoProdotto, Product, Recensione, ValoreCaratteristicaProdotto,
 )
-from .order_workflow import advance_order, next_step
+from .order_workflow import advance_order, cancel_order, next_step
+from .stripe_checkout import expire_unpaid_checkout
 
 
 @admin.register(Category)
@@ -99,12 +102,22 @@ class OrderAdmin(admin.ModelAdmin):
                 self.admin_site.admin_view(require_POST(self.advance)),
                 name="shop_order_advance",
             ),
+            path(
+                "<int:object_id>/annulla/",
+                self.admin_site.admin_view(require_POST(self.cancel)),
+                name="shop_order_cancel",
+            ),
         ] + super().get_urls()
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
         order = self.get_object(request, object_id)
-        step = next_step(order) if order and self.has_change_permission(request, order) else None
-        return super().change_view(request, object_id, form_url, {**(extra_context or {}), "order_step": step})
+        editable = order is not None and self.has_change_permission(request, order)
+        context = {
+            **(extra_context or {}),
+            "order_step": next_step(order) if editable else None,
+            "can_cancel_order": editable and order.status != Order.Status.DELETED,
+        }
+        return super().change_view(request, object_id, form_url, context)
 
     def advance(self, request, object_id):
         order = self.get_object(request, str(object_id))
@@ -125,6 +138,41 @@ class OrderAdmin(admin.ModelAdmin):
         else:
             self.message_user(request, "L’ordine è già cambiato. Controlla lo stato attuale.", level=messages.WARNING)
         return redirect(reverse(f"{self.admin_site.name}:shop_order_change", args=[order.pk]))
+
+
+    def cancel(self, request, object_id):
+        order = self.get_object(request, str(object_id))
+        if order is None:
+            raise Http404
+        if not self.has_change_permission(request, order):
+            raise PermissionDenied
+        delivery = request.POST.get("delivery")
+        reason = request.POST.get("reason", "").strip()
+        if delivery not in {"email", "silent"} or len(reason) > 2000:
+            return HttpResponseBadRequest("Dati di annullamento non validi.")
+
+        change_url = reverse(f"{self.admin_site.name}:shop_order_change", args=[order.pk])
+        was_pending_stripe = order.status == Order.Status.RECEIVED and order.payment_method == "stripe"
+        if was_pending_stripe:
+            try:
+                expired = expire_unpaid_checkout(order)
+            except stripe.StripeError:
+                expired = False
+            if not expired:
+                self.message_user(
+                    request, "Stripe non ha confermato la chiusura della sessione. Verifica il pagamento e riprova.",
+                    level=messages.WARNING,
+                )
+                return redirect(change_url)
+            # The expiration webhook may have already restored the stock.
+            order.refresh_from_db()
+
+        if cancel_order(order, reason=reason, notify=delivery == "email"):
+            self.log_change(request, order, "Annullamento ordine")
+            self.message_user(request, "Ordine annullato.", level=messages.SUCCESS)
+        else:
+            self.message_user(request, "L’ordine è già cambiato. Controlla lo stato attuale.", level=messages.WARNING)
+        return redirect(change_url)
 
 
 @admin.register(OrderSettings)

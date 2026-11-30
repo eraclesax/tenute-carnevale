@@ -204,6 +204,7 @@ class Order(models.Model):
         PROCESSING = "processing", _("In elaborazione")
         SHIPPED = "shipped", _("Spedito")
         CANCELLED = "cancelled", _("Annullato")
+        DELETED = "deleted", _("Eliminato")
 
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -217,6 +218,7 @@ class Order(models.Model):
     payment_confirmed_at = models.DateTimeField(null=True, blank=True)
     shipped_at = models.DateTimeField(null=True, blank=True)
     tracking_number = models.CharField(max_length=120, blank=True)
+    cancellation_reason = models.TextField(max_length=2000, blank=True)
     customer_type = models.CharField(max_length=10, choices=CustomerType.choices)
 
     shipping_first_name = models.CharField(max_length=100)

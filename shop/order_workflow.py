@@ -54,3 +54,29 @@ def deduct_order_stock(lines):
         ).update(stock_quantity=F("stock_quantity") - quantity)
         if not updated:
             raise OrderStockChanged
+
+
+def restore_order_stock(order):
+    for line in order.lines.exclude(product_id=None).order_by("product_id"):
+        Product.objects.filter(pk=line.product_id).update(
+            stock_quantity=F("stock_quantity") + line.quantity,
+        )
+
+
+@transaction.atomic
+def cancel_order(order, *, reason, notify):
+    if order.status == Order.Status.DELETED:
+        return False
+    cancelled = Order.objects.filter(
+        pk=order.pk, status=order.status, payment_method=order.payment_method,
+    ).update(
+        status=Order.Status.DELETED, cancellation_reason=reason, stock_reserved=False,
+    )
+    if not cancelled:
+        return False
+    if order.status != Order.Status.CANCELLED:
+        restore_order_stock(order)
+    if notify:
+        order.refresh_from_db()
+        notify_customer(order)
+    return True

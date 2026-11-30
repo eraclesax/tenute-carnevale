@@ -6,7 +6,7 @@ from uuid import UUID
 import stripe
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import Q
 from django.http import HttpResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -14,8 +14,9 @@ from django.utils.translation import override
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Order, Product
+from .models import Order
 from .notifications import notify_customer
+from .order_workflow import restore_order_stock
 
 logger = logging.getLogger(__name__)
 CHECKOUT_DURATION = timedelta(hours=1)
@@ -97,6 +98,23 @@ def start_checkout(order):
     return None
 
 
+def expire_unpaid_checkout(order):
+    if order.status != Order.Status.RECEIVED or order.payment_method != "stripe":
+        return True
+    if not order.stripe_session_id or not settings.STRIPE_SECRET_KEY:
+        return False
+
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    checkout = sessions.retrieve(order.stripe_session_id)
+    if checkout.status == "open":
+        try:
+            checkout = sessions.expire(order.stripe_session_id)
+        except stripe.InvalidRequestError:
+            # Another request may already have closed the session.
+            checkout = sessions.retrieve(order.stripe_session_id)
+    return checkout.status == "expired" and checkout.payment_status == "unpaid"
+
+
 @transaction.atomic
 def apply_checkout_event(event_type, session):
     metadata = session.get("metadata") or {}
@@ -139,8 +157,7 @@ def apply_checkout_event(event_type, session):
             stripe_session_id=session_id, status=Order.Status.CANCELLED, stock_reserved=False,
         )
         if updated:
-            for line in order.lines.exclude(product_id=None).order_by("product_id"):
-                Product.objects.filter(pk=line.product_id).update(stock_quantity=F("stock_quantity") + line.quantity)
+            restore_order_stock(order)
 
 
 @csrf_exempt

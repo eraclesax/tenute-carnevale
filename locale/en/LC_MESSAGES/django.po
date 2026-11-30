@@ -1060,3 +1060,17 @@ msgstr "Stripe is currently unavailable. Please try again shortly."
 
 msgid "La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."
 msgstr "The Stripe session is no longer open. Check the order status."
+
+msgid "Eliminato"
+msgstr "Deleted"
+
+msgid "Ordine annullato"
+msgstr "Order cancelled"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è stato annullato."
+msgstr "Your order %(reference)s has been cancelled."
+
+#, python-format
+msgid "Motivo dell’annullamento: %(reason)s"
+msgstr "Reason for cancellation: %(reason)s"

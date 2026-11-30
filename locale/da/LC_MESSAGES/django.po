@@ -1059,3 +1059,17 @@ msgstr "Stripe er midlertidigt utilgængelig. Prøv igen om lidt."
 
 msgid "La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."
 msgstr "Stripe-sessionen er ikke længere åben. Tjek ordrens status."
+
+msgid "Eliminato"
+msgstr "Slettet"
+
+msgid "Ordine annullato"
+msgstr "Ordre annulleret"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è stato annullato."
+msgstr "Din ordre %(reference)s er blevet annulleret."
+
+#, python-format
+msgid "Motivo dell’annullamento: %(reason)s"
+msgstr "Årsag til annullering: %(reason)s"

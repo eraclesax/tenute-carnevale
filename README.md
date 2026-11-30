@@ -130,8 +130,15 @@ Alla conferma della spedizione, la creazione dell'ordine e lo scarico delle
 quantità avvengono nella stessa transazione prima del pagamento. Se nel
 frattempo prezzo o disponibilità cambiano, il cliente torna al carrello.
 La scadenza di una sessione Stripe aperta e non pagata annulla l'ordine
-e reintegra le scorte. Gli ordini senza sessione Stripe richiedono ancora
-una gestione manuale delle scorte.
+e reintegra le scorte. Per annullare un ordine dall'admin, usa **Annulla
+ordine** nella scheda dell'ordine. Lo stato diventa `Deleted` e le quantità
+delle righe collegate ai prodotti rientrano a magazzino una sola volta. La
+causale è facoltativa e viene inclusa se scegli di inviare l'email.
+Se l'ordine ha una sessione Stripe aperta, l'admin chiede prima a Stripe di
+chiuderla. Per un pagamento già incassato l'eventuale rimborso si gestisce
+separatamente. Eliminare l'ordine dal database lascia invariate le giacenze.
+Per gli ordini storici privi del collegamento al prodotto, il reintegro va
+gestito manualmente.
 
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.
