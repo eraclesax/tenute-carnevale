@@ -1,7 +1,7 @@
-{% load i18n %}<article class="card">
-  {% if item.thumbnail %}<a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img src="{{ item.thumbnail.url }}" alt="" loading="lazy"></a>{% endif %}
+{% load i18n %}<article class="card product-card">
+  {% if item.thumbnail %}<a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true" class="product-card-photo"><img src="{{ item.thumbnail.url }}" alt="" loading="lazy"></a>{% endif %}
   <div>
     <h3 class="product-card-title"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
-    {% if item.purchasable_quantity %}<p>{{ item.price }} €</p>{% else %}<p>{% translate "Al momento non disponibile." %}</p>{% endif %}
+    {% if item.purchasable_quantity %}<p class="product-price">{{ item.price }} €</p>{% else %}<p>{% translate "Al momento non disponibile." %}</p>{% endif %}
   </div>
 </article>

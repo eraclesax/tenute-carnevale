@@ -7,13 +7,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Tenute Carnevale{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'site/site.css' %}">
+  <script src="{% static 'site/navigation.js' %}" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenuto">{% translate "Vai al contenuto" %}</a>
 <header class="site-header">
   <div class="wrap topbar">
-    <a href="{% url 'pages:home' %}">{% include 'pages/logo.html' %}</a>
-    <nav aria-label="{% translate 'Menu principale' %}">
+    <a class="brand" href="{% url 'pages:home' %}" aria-label="Tenute Carnevale">{% include 'pages/logo.html' %}</a>
+    <div class="header-actions">
+      <a href="{% url 'shop:cart' %}">{% translate "Carrello" %}</a>
+      <button id="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button>
+    </div>
+    <nav id="primary-nav" aria-label="{% translate 'Menu principale' %}">
       <a href="{% url 'pages:home' %}">Home</a>
       <details><summary>{% translate "Prodotti" %}</summary><div>
         <a href="{% url 'pages:wine' %}">Aglianico del Vulture Carnevale</a>
@@ -27,7 +32,6 @@
       </div></details>
       <a href="{% url 'blog:list' %}">Blog</a>
       <a href="{% url 'accounts:home' %}">{% translate "Il mio account" %}</a>
-      <a href="{% url 'shop:cart' %}">{% translate "Carrello" %}</a>
       <form class="language-switch" method="post" action="{% url 'set_language' %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">

@@ -4,7 +4,7 @@
   <h1>{{ category.name|default:"Shop" }}</h1>
   <div class="catalog-tools">
     <nav aria-label="{% translate 'Categorie' %}">
-      <a href="{% url 'shop:catalog' %}">{% translate "Tutti i prodotti" %}</a>
+      <a href="{% url 'shop:catalog' %}"{% if not category %} aria-current="page"{% endif %}>{% translate "Tutti i prodotti" %}</a>
       {% for item in categories %}<a href="{{ item.get_absolute_url }}"{% if item == category %} aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}
     </nav>
     <form method="get" role="search">
@@ -13,7 +13,7 @@
       <button>{% translate "Cerca" %}</button>
     </form>
   </div>
-  <div class="cards">
+  <div class="cards product-cards">
     {% for item in products %}
     {% include "shop/product_card.html" %}
     {% empty %}<p>{% translate "Nessun prodotto trovato." %}</p>{% endfor %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n l10n static %}
 {% block title %}{% translate "Spedizione" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<div class="wrap page">
+<div class="wrap narrow page checkout-page">
   <h1>{% translate "Spedizione" %}</h1>
   <address>
     {{ shipping.shipping_first_name }} {{ shipping.shipping_last_name }}<br>

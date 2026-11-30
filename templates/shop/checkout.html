@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Dati di spedizione" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<div class="wrap page">
+<div class="wrap narrow page checkout-page">
   <h1>{% translate "Dati di spedizione e fatturazione" %}</h1>
   <form method="get" action="{% url 'shop:checkout' %}">
     {{ type_form.as_p }}

@@ -3,7 +3,9 @@
 {% block content %}
 <section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')" ><div class="wrap">
 <h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
-<h2>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità." %}</h2> </div></section>
+<p>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità." %}</p>
+<a class="button hero-button" href="{% url 'shop:catalog' %}">Shop</a>
+</div></section>
 <section class="editorial split wrap">
 <div>
 <h2><a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine di Oliva BIologico" %}</a></h2>
@@ -23,7 +25,7 @@
 <section class="editorial split wrap">
 <div>
 <h2><a href="{% url 'pages:estate' %}">{% translate "La nostra Azienda BIO" %}</a></h2>
-<p>{% translate "Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, situata nel cuore della Basilicata, sulle pendici laviche dell’antico vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed uliveti storici di rara bellezza." %}</p><p> </p> </div>
+<p>{% translate "Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, situata nel cuore della Basilicata, sulle pendici laviche dell’antico vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed uliveti storici di rara bellezza." %}</p> </div>
 <div class="photos">
 <img src="{% static 'site/photos/tree-az-agricola-carnevale-845x1024-ad5d96b.webp' %}" alt="" loading="lazy">
 </div>
@@ -35,10 +37,6 @@
 <div class="photos">
 <img src="{% static 'site/photos/volcano-with-grapes-768x1024-0584b10.webp' %}" alt="" loading="lazy">
 </div>
-</section>
-<section class="editorial single wrap">
-<div>
-<h2>{% translate "VUOI ESPLORARE I NOSTRI PRODOTTI?" %}</h2> <p><a class="button" href="{% url 'shop:catalog' %}">{% translate "Fai Clic Qui!" %}</a></p></div>
 </section>
 <section class="editorial gallery-section wrap">
 <div class="photos">

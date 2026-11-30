@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Pagamento" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<div class="wrap page">
+<div class="wrap narrow page checkout-page">
   <h1>{% translate "Pagamento" %}</h1>
   <p>{% translate "Riferimento ordine" %} {{ order.reference }}</p>
   <p>{{ order.get_status_display }}</p>
