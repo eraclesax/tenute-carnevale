@@ -1,10 +1,12 @@
+from django.contrib.auth import get_user_model
+from product_packaging.models import PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 from decimal import Decimal
 
 from django.conf import settings
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from .models import Category, FasciaPrezzo, PrezzoProdotto, Product, Recensione
+from .models import Category, FasciaPrezzo, PrezzoProdotto, Product, Recensione, Order
 
 
 class CartTests(TestCase):
@@ -122,27 +124,92 @@ class PersistentCartTests(TestCase):
 
 
 class CheckoutFormTests(TestCase):
-    def test_guest_can_review_shipping_data_and_return_to_edit(self):
-        item = Product.objects.create(name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=3)
-        self.client.post(item.get_absolute_url(), {"quantity": 2})
-        url = reverse("shop:checkout")
-        invalid = self.client.post(url, {"country": "XX"})
-        self.assertContains(invalid, "Controlla i dati di spedizione")
-        data = {
-            "recipient": "Mario Rossi", "email": "mario@example.com", "street": "Via Roma 25",
-            "city": "Barile", "postal_code": "85022", "country": "IT",
+    def setUp(self):
+        self.item = Product.objects.create(
+            name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=3,
+            shipping_weight_kg=Decimal("0.800"),
+        )
+        self.client.post(self.item.get_absolute_url(), {"quantity": 2})
+        self.checkout = reverse("shop:checkout")
+        self.shipping = reverse("shop:checkout_shipping")
+        self.payment = reverse("shop:checkout_payment")
+        zone = ZonaSpedizione.objects.create(nome="Italia")
+        PaeseZonaSpedizione.objects.create(paese="IT", zona=zone)
+        service = ServizioSpedizione.objects.create(corriere="Corriere", nome="Standard", attivo=True)
+        TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=1, importo=5)
+        self.rate = TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=2, importo=7)
+        self.address = {
+            "email": "mario@example.com",
+            "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
+            "shipping_address_line_1": "Via Roma 25", "shipping_city": "Barile",
+            "shipping_country": "IT", "shipping_postal_code": "85022",
+            "billing_address_line_1": "Via Roma 25", "billing_city": "Barile", "billing_country": "IT",
         }
-        review = self.client.post(url, data)
-        self.assertTemplateUsed(review, "shop/checkout_review.html")
-        self.assertContains(review, "Via Roma 25")
-        self.assertContains(review, "Italia")
-        self.assertContains(review, "20,00")
-        edited = self.client.post(url, {**data, "action": "edit"})
-        self.assertTemplateUsed(edited, "shop/checkout.html")
-        self.assertContains(edited, 'value="Via Roma 25"')
 
-        Product.objects.filter(pk=item.pk).update(price=12)
-        response = self.client.post(url, data, follow=True)
-        self.assertRedirects(response, reverse("shop:cart"))
-        self.assertContains(response, "Rivedi il carrello prima di continuare.")
-        self.assertNotContains(response, data["email"])
+    def test_guest_order_snapshots_addresses_items_and_shipping(self):
+        url = self.checkout + "?customer_type=private"
+        self.assertContains(self.client.post(url, self.address), "Inserisci il codice fiscale")
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_tax_id": "TESTCF", "billing_company_name": "Ignorata",
+        }
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        self.assertContains(self.client.get(self.checkout), 'value="Via Roma 25"')
+        shipping = self.client.get(self.shipping)
+        self.assertContains(shipping, "7,00")
+        self.assertNotContains(shipping, "5,00")
+        method = next(iter(shipping.context["quotes"]))
+        TariffaSpedizione.objects.filter(pk=self.rate.pk).update(importo=8)
+        self.assertContains(self.client.post(self.shipping, {"method": method}), "conferma il costo aggiornato")
+        self.assertFalse(Order.objects.exists())
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.client.post(self.shipping, {"method": method})
+        order = Order.objects.get()
+        self.assertIsNone(order.user_id)
+        self.assertEqual(order.shipping_address_line_1, "Via Roma 25")
+        self.assertEqual(order.billing_company_name, "")
+        self.assertEqual(order.shipping_cost, Decimal("8.00"))
+        self.assertEqual(order.lines.get().unit_price, Decimal("10.00"))
+        self.assertContains(self.client.get(self.payment), "28,00")
+        self.assertRedirects(Client().get(self.payment), self.checkout, fetch_redirect_response=False)
+
+    def test_business_fields_and_account_association(self):
+        user = get_user_model().objects.create_user("azienda")
+        self.client.force_login(user)
+        url = self.checkout + "?customer_type=business"
+        page = self.client.get(url)
+        self.assertContains(page, 'name="billing_vat_number"')
+        self.assertNotContains(page, 'name="billing_tax_id"')
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.user, user)
+        self.assertEqual(order.billing_company_name, "Azienda SRL")
+        self.assertEqual(order.billing_first_name, "")
+
+    @override_settings(SHOP_BANK_TRANSFER_IBAN="IT00TEST", SHOP_BANK_TRANSFER_BENEFICIARY="Azienda")
+    def test_fixed_shipping_rate_and_bank_transfer(self):
+        Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=None)
+        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
+        details = {
+            **self.address, "shipping_country": "DK", "billing_country": "DK",
+            "billing_first_name": "Mario", "billing_last_name": "Rossi",
+        }
+        url = self.checkout + "?customer_type=private"
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        self.assertContains(self.client.get(self.shipping), "Non ci sono tariffe disponibili")
+        self.assertFalse(Order.objects.exists())
+
+        self.assertRedirects(self.client.post(url, {**details, "shipping_country": "IT"}), self.shipping)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.assertNotContains(self.client.get(self.payment), "IT00TEST")
+        response = self.client.post(self.payment, {"method": "bank_transfer"}, follow=True)
+        self.assertContains(response, "IT00TEST")
+        order = Order.objects.get()
+        self.assertEqual(order.payment_method, "bank_transfer")
+        self.assertEqual(order.status, Order.Status.AWAITING_PAYMENT)
+        self.assertEqual(order.shipping_cost, Decimal("9.00"))

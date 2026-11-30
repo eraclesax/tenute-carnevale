@@ -4,7 +4,7 @@ from modeltranslation.admin import TranslationTabularInline
 from config.translation_admin import LocalizedContentAdmin
 
 from .models import (
-    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo,
+    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine,
     PrezzoProdotto, Product, Recensione, ValoreCaratteristicaProdotto,
 )
 
@@ -61,3 +61,26 @@ class RecensioneAdmin(admin.ModelAdmin):
     list_select_related = ("prodotto",)
     search_fields = ("nome_utente", "email", "prodotto__name")
     autocomplete_fields = ("prodotto",)
+
+
+class OrderLineInline(admin.TabularInline):
+    model = OrderLine
+    fields = ("product_name", "product_sku", "quantity", "unit_price")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ("reference", "created_at", "email", "customer_type", "status", "total")
+    list_filter = ("status", "customer_type")
+    search_fields = ("reference", "email", "shipping_last_name", "billing_company_name")
+    inlines = (OrderLineInline,)
+    readonly_fields = tuple(field.name for field in Order._meta.fields if not field.primary_key)
+
+    def has_add_permission(self, request):
+        return False

@@ -1,14 +1,22 @@
 from decimal import Decimal
+from uuid import uuid4
 
+from django.conf import settings
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
+from django.utils.crypto import salted_hmac
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 
-from .forms import CheckoutForm, QuantityForm, RecensioneForm
-from .models import Category, Product
+from django_countries.fields import Country
+
+from .forms import CheckoutForm, CustomerTypeForm, QuantityForm, RecensioneForm, ShippingMethodForm
+from .models import Category, Order, OrderLine, Product
+from .shipping import shipping_quotes
 
 
 def catalog(request, slug=None):
@@ -121,9 +129,7 @@ def update_cart(request, pk):
     return redirect("shop:cart")
 
 
-@never_cache
-@require_http_methods(["GET", "POST"])
-def checkout(request):
+def checkout_cart(request):
     context = cart_context(request)
     prices_changed = any(line["price_changed"] for line in context["lines"])
     if not context["lines"]:
@@ -133,14 +139,121 @@ def checkout(request):
     if prices_changed:
         messages.warning(request, _("Il prezzo di uno o più prodotti è cambiato. Rivedi il carrello prima di continuare."))
     if not context["lines"] or context["blocked"] or prices_changed:
+        return None
+    return context
+
+
+def checkout_owner(request):
+    return str(request.user.pk) if request.user.is_authenticated else None
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def checkout(request):
+    context = checkout_cart(request)
+    if context is None:
         return redirect("shop:cart")
 
-    initial = {}
-    if request.user.is_authenticated:
-        initial = {"recipient": request.user.get_full_name(), "email": request.user.email}
-    form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial)
-    if request.method == "POST" and request.POST.get("action") != "edit":
+    draft = request.session.get("checkout_draft", {})
+    if draft.get("owner") != checkout_owner(request):
+        draft = {}
+    saved = draft.get("details", {})
+    customer_type = request.GET.get("customer_type") or saved.get("customer_type")
+    if customer_type not in Order.CustomerType.values:
+        return render(request, "shop/checkout.html", {**context, "type_form": CustomerTypeForm()})
+
+    initial = dict(saved)
+    if request.user.is_authenticated and not saved:
+        initial = {
+            "shipping_first_name": request.user.first_name, "shipping_last_name": request.user.last_name,
+            "email": request.user.email,
+        }
+    form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial, customer_type=customer_type)
+    if request.method == "POST":
         if form.is_valid():
-            return render(request, "shop/checkout_review.html", {**context, "shipping": form.cleaned_data, "form": form})
+            details = {key: str(value) for key, value in form.cleaned_data.items()}
+            details["customer_type"] = customer_type
+            request.session["checkout_draft"] = {
+                "owner": checkout_owner(request), "details": details, "reference": str(uuid4()),
+            }
+            return redirect("shop:checkout_shipping")
         messages.error(request, _("Controlla i dati di spedizione evidenziati prima di continuare."))
-    return render(request, "shop/checkout.html", {**context, "form": form})
+    return render(request, "shop/checkout.html", {
+        **context, "form": form, "type_form": CustomerTypeForm(initial={"customer_type": customer_type}),
+    })
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def checkout_shipping(request):
+    draft = request.session.get("checkout_draft")
+    if not draft or draft["owner"] != checkout_owner(request):
+        return redirect("shop:checkout")
+    context = checkout_cart(request)
+    if context is None:
+        return redirect("shop:cart")
+
+    country = draft["details"]["shipping_country"]
+    lines = context["lines"]
+    cart_snapshot = "|".join(
+        f"{line['pk']}:{line['quantity']}:{line['product'].price}" for line in lines
+    )
+    quoted_cart = salted_hmac("checkout-quote", f"{draft['reference']}|{cart_snapshot}").hexdigest()
+    quotes = {f"{key}:{quoted_cart}": rate for key, rate in shipping_quotes(country, lines).items()}
+    form = ShippingMethodForm(
+        request.POST if request.method == "POST" else None,
+        choices=[(key, f"{rate.servizio} — {number_format(rate.importo, decimal_pos=2)} €") for key, rate in quotes.items()],
+    )
+    if request.method == "POST":
+        if form.is_valid():
+            rate = quotes[form.cleaned_data["method"]]
+            with transaction.atomic():
+                order, created = Order.objects.get_or_create(reference=draft["reference"], defaults={
+                    **draft["details"],
+                    "user": request.user if request.user.is_authenticated else None,
+                    "shipping_method": str(rate.servizio),
+                    "shipping_cost": rate.importo,
+                    "subtotal": context["subtotal"],
+                })
+                if created:
+                    OrderLine.objects.bulk_create([
+                        OrderLine(
+                            order=order, product_name=line["product"].name,
+                            product_sku=line["product"].sku or "", quantity=line["quantity"],
+                            unit_price=line["product"].price,
+                        )
+                        for line in context["lines"]
+                    ])
+            request.session["checkout_order"] = str(order.reference)
+            request.session.pop("checkout_draft", None)
+            return redirect("shop:checkout_payment")
+        messages.warning(request, _("Seleziona una tariffa di spedizione disponibile e conferma il costo aggiornato."))
+    return render(request, "shop/checkout_shipping.html", {
+        **context, "form": form, "quotes": quotes, "shipping": draft["details"], "shipping_country": Country(code=country),
+    })
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def checkout_payment(request):
+    reference = request.session.get("checkout_order")
+    if not reference:
+        return redirect("shop:checkout")
+    order = get_object_or_404(
+        Order, reference=reference, user_id=request.user.pk if request.user.is_authenticated else None,
+    )
+    iban = settings.SHOP_BANK_TRANSFER_IBAN
+    beneficiary = settings.SHOP_BANK_TRANSFER_BENEFICIARY
+    bank_transfer_available = bool(iban and beneficiary)
+    if request.method == "POST":
+        if bank_transfer_available and request.POST.get("method") == "bank_transfer":
+            Order.objects.filter(pk=order.pk, status=Order.Status.AWAITING_PAYMENT).update(payment_method="bank_transfer")
+        else:
+            messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
+        return redirect("shop:checkout_payment")
+
+    return render(request, "shop/checkout_payment.html", {
+        "order": order, "bank_transfer_available": bank_transfer_available,
+        "iban": iban if bank_transfer_available and order.payment_method == "bank_transfer" else "",
+        "beneficiary": beneficiary,
+    })

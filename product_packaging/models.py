@@ -72,7 +72,8 @@ class TariffaSpedizione(models.Model):
     servizio = models.ForeignKey(ServizioSpedizione, on_delete=models.PROTECT, related_name="tariffe")
     zona = models.ForeignKey(ZonaSpedizione, on_delete=models.PROTECT, related_name="tariffe")
     fino_a_kg = models.DecimalField(
-        "peso massimo incluso (kg)", max_digits=8, decimal_places=3,
+        "peso massimo incluso (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
+        help_text="Lascia vuoto per impostare una tariffa fissa.",
         validators=[MinValueValidator(Decimal("0.001"))],
     )
     importo = models.DecimalField(
@@ -88,6 +89,11 @@ class TariffaSpedizione(models.Model):
                 fields=("servizio", "zona", "fino_a_kg"), name="tariffa_unica_per_soglia",
             ),
             models.CheckConstraint(
-                condition=models.Q(fino_a_kg__gt=0, importo__gte=0), name="tariffa_spedizione_valida",
+                condition=(models.Q(fino_a_kg__gt=0) | models.Q(fino_a_kg__isnull=True)) & models.Q(importo__gte=0),
+                name="tariffa_spedizione_valida",
+            ),
+            models.UniqueConstraint(
+                fields=("servizio", "zona"), condition=models.Q(fino_a_kg__isnull=True),
+                name="tariffa_fissa_unica_per_servizio_zona",
             ),
         ]

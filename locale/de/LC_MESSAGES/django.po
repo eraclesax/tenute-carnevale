@@ -912,3 +912,106 @@ msgstr ""
 
 msgid "Modifica i dati di spedizione"
 msgstr "Lieferdaten bearbeiten"
+
+msgid "Tipo di acquisto"
+msgstr "Kaufart"
+
+msgid "Privato"
+msgstr "Privatperson"
+
+msgid "Azienda"
+msgstr "Unternehmen"
+
+msgid "Cognome"
+msgstr "Nachname"
+
+msgid "Complemento indirizzo"
+msgstr "Adresszusatz"
+
+msgid "Regione o provincia"
+msgstr "Bundesland, Provinz oder Region"
+
+msgid "Paese"
+msgstr "Land"
+
+msgid "Codice fiscale"
+msgstr "Steueridentifikationsnummer"
+
+msgid "Denominazione"
+msgstr "Firmenname"
+
+msgid "Partita IVA"
+msgstr "Umsatzsteuer-ID"
+
+msgid "Codice destinatario"
+msgstr "Empfängercode für E-Rechnungen"
+
+msgid "Inserisci il codice fiscale per la fatturazione in Italia."
+msgstr ""
+"Geben Sie für die Rechnungsstellung in Italien die "
+"Steueridentifikationsnummer an."
+
+msgid "Metodo di spedizione"
+msgstr "Versandart"
+
+msgid ""
+"Seleziona una tariffa di spedizione disponibile e conferma il costo "
+"aggiornato."
+msgstr ""
+"Wählen Sie einen verfügbaren Versandtarif und bestätigen Sie die "
+"aktualisierten Kosten."
+
+msgid "Dati di spedizione e fatturazione"
+msgstr "Liefer- und Rechnungsdaten"
+
+msgid "Dati di fatturazione"
+msgstr "Rechnungsdaten"
+
+msgid "Mostra i campi"
+msgstr "Felder anzeigen"
+
+msgid "Scegli la spedizione"
+msgstr "Versand auswählen"
+
+msgid "Spedizione"
+msgstr "Versand"
+
+msgid "Totale con spedizione"
+msgstr "Gesamtbetrag inklusive Versand"
+
+msgid "Salva l’ordine e vai al pagamento"
+msgstr "Bestellung speichern und zur Zahlung"
+
+msgid "Non ci sono tariffe disponibili per questa spedizione."
+msgstr "Für diese Lieferung sind keine Versandtarife verfügbar."
+
+msgid "Pagamento"
+msgstr "Zahlung"
+
+msgid "Riferimento ordine"
+msgstr "Bestellreferenz"
+
+msgid "Metodi di pagamento"
+msgstr "Zahlungsarten"
+
+msgid ""
+"Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento."
+msgstr "Es ist keine Zahlungsart aktiv. Die Bestellung wartet auf Zahlung."
+
+msgid "Seleziona un metodo di pagamento disponibile."
+msgstr "Wählen Sie eine verfügbare Zahlungsart."
+
+msgid "Istruzioni per il bonifico"
+msgstr "Hinweise zur Banküberweisung"
+
+msgid "Beneficiario"
+msgstr "Empfänger"
+
+msgid "Causale"
+msgstr "Verwendungszweck"
+
+msgid "L’ordine è in attesa di pagamento."
+msgstr "Die Bestellung wartet auf Zahlung."
+
+msgid "Scegli bonifico bancario"
+msgstr "Banküberweisung auswählen"

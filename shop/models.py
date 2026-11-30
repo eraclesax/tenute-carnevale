@@ -1,3 +1,6 @@
+import uuid
+
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -31,6 +34,10 @@ class Product(models.Model):
     active = models.BooleanField("visibile", default=False)
     available = models.BooleanField("acquistabile", default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
+    shipping_weight_kg = models.DecimalField(
+        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, null=True, blank=True,
+        validators=[MinValueValidator(0.001)],
+    )
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
     price = models.DecimalField("prezzo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
 
@@ -183,3 +190,73 @@ class Recensione(models.Model):
 
     def __str__(self):
         return f"{self.nome_utente} · {self.prodotto}"
+
+
+class Order(models.Model):
+    class CustomerType(models.TextChoices):
+        PRIVATE = "private", "Privato"
+        BUSINESS = "business", "Azienda"
+
+    class Status(models.TextChoices):
+        AWAITING_PAYMENT = "awaiting_payment", "In attesa di pagamento"
+
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=24, choices=Status.choices, default=Status.AWAITING_PAYMENT)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders",
+    )
+    email = models.EmailField()
+    customer_type = models.CharField(max_length=10, choices=CustomerType.choices)
+
+    shipping_first_name = models.CharField(max_length=100)
+    shipping_last_name = models.CharField(max_length=100)
+    shipping_address_line_1 = models.CharField(max_length=200)
+    shipping_address_line_2 = models.CharField(max_length=200, blank=True)
+    shipping_city = models.CharField(max_length=100)
+    shipping_postal_code = models.CharField(max_length=20, blank=True)
+    shipping_region = models.CharField(max_length=100, blank=True)
+    shipping_country = CountryField()
+
+    billing_first_name = models.CharField(max_length=100, blank=True)
+    billing_last_name = models.CharField(max_length=100, blank=True)
+    billing_tax_id = models.CharField(max_length=50, blank=True)
+    billing_address_line_1 = models.CharField(max_length=200)
+    billing_address_line_2 = models.CharField(max_length=200, blank=True)
+    billing_city = models.CharField(max_length=100)
+    billing_postal_code = models.CharField(max_length=20, blank=True)
+    billing_region = models.CharField(max_length=100, blank=True)
+    billing_country = CountryField()
+    billing_company_name = models.CharField(max_length=200, blank=True)
+    billing_vat_number = models.CharField(max_length=50, blank=True)
+    billing_recipient_code = models.CharField(max_length=30, blank=True)
+
+    shipping_method = models.CharField(max_length=250)
+    payment_method = models.CharField(max_length=40, blank=True)
+    shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
+    subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
+    currency = models.CharField(max_length=3, default="EUR")
+
+    class Meta:
+        ordering = ("-created_at",)
+        verbose_name = "ordine"
+        verbose_name_plural = "ordini"
+
+    @property
+    def total(self):
+        return self.subtotal + self.shipping_cost
+
+    def __str__(self):
+        return str(self.reference)
+
+
+class OrderLine(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
+    product_name = models.CharField(max_length=180)
+    product_sku = models.CharField(max_length=64, blank=True)
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+
+    @property
+    def total(self):
+        return self.quantity * self.unit_price

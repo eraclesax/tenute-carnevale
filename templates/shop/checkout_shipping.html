@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n l10n static %}
+{% block title %}{% translate "Spedizione" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <h1>{% translate "Spedizione" %}</h1>
+  <address>
+    {{ shipping.shipping_first_name }} {{ shipping.shipping_last_name }}<br>
+    {{ shipping.shipping_address_line_1 }}<br>
+    {% if shipping.shipping_address_line_2 %}{{ shipping.shipping_address_line_2 }}<br>{% endif %}
+    {{ shipping.shipping_postal_code }} {{ shipping.shipping_city }} {{ shipping.shipping_region }}<br>
+    {{ shipping_country.name }}
+  </address>
+  {% include "shop/cart_lines.html" %}
+  <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
+  {% if quotes %}
+    <form method="post" id="shipping-method" data-subtotal="{{ subtotal|unlocalize }}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <p>{% translate "Totale con spedizione" %} <output id="shipping-total" aria-live="polite"></output></p>
+      <button>{% translate "Salva l’ordine e vai al pagamento" %}</button>
+    </form>
+    <script src="{% static 'site/shipping.js' %}" defer></script>
+  {% else %}
+    <p>{% translate "Non ci sono tariffe disponibili per questa spedizione." %}</p>
+  {% endif %}
+  <p><a href="{% url 'shop:checkout' %}">{% translate "Modifica i dati di spedizione" %}</a></p>
+</div>
+{% endblock %}

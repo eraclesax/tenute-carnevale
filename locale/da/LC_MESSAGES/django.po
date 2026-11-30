@@ -892,3 +892,102 @@ msgstr ""
 
 msgid "Modifica i dati di spedizione"
 msgstr "Rediger leveringsoplysninger"
+
+msgid "Tipo di acquisto"
+msgstr "Købstype"
+
+msgid "Privato"
+msgstr "Privatperson"
+
+msgid "Azienda"
+msgstr "Virksomhed"
+
+msgid "Cognome"
+msgstr "Efternavn"
+
+msgid "Complemento indirizzo"
+msgstr "Adresselinje 2"
+
+msgid "Regione o provincia"
+msgstr "Region eller provins"
+
+msgid "Paese"
+msgstr "Land"
+
+msgid "Codice fiscale"
+msgstr "Skatteidentifikationsnummer"
+
+msgid "Denominazione"
+msgstr "Virksomhedsnavn"
+
+msgid "Partita IVA"
+msgstr "Momsnummer"
+
+msgid "Codice destinatario"
+msgstr "Modtagerkode til e-faktura"
+
+msgid "Inserisci il codice fiscale per la fatturazione in Italia."
+msgstr "Indtast skatteidentifikationsnummeret til fakturering i Italien."
+
+msgid "Metodo di spedizione"
+msgstr "Forsendelsesmetode"
+
+msgid ""
+"Seleziona una tariffa di spedizione disponibile e conferma il costo "
+"aggiornato."
+msgstr "Vælg en tilgængelig fragtpris, og bekræft den opdaterede pris."
+
+msgid "Dati di spedizione e fatturazione"
+msgstr "Leverings- og faktureringsoplysninger"
+
+msgid "Dati di fatturazione"
+msgstr "Faktureringsoplysninger"
+
+msgid "Mostra i campi"
+msgstr "Vis felter"
+
+msgid "Scegli la spedizione"
+msgstr "Vælg forsendelse"
+
+msgid "Spedizione"
+msgstr "Forsendelse"
+
+msgid "Totale con spedizione"
+msgstr "Samlet beløb inklusive fragt"
+
+msgid "Salva l’ordine e vai al pagamento"
+msgstr "Gem ordren, og gå til betaling"
+
+msgid "Non ci sono tariffe disponibili per questa spedizione."
+msgstr "Der er ingen tilgængelige fragtpriser for denne levering."
+
+msgid "Pagamento"
+msgstr "Betaling"
+
+msgid "Riferimento ordine"
+msgstr "Ordrereference"
+
+msgid "Metodi di pagamento"
+msgstr "Betalingsmetoder"
+
+msgid ""
+"Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento."
+msgstr "Ingen betalingsmetode er aktiv. Ordren afventer betaling."
+
+msgid "Seleziona un metodo di pagamento disponibile."
+msgstr "Vælg en tilgængelig betalingsmetode."
+
+msgid "Istruzioni per il bonifico"
+msgstr "Vejledning til bankoverførsel"
+
+msgid "Beneficiario"
+msgstr "Modtager"
+
+msgid "Causale"
+msgstr "Betalingsreference"
+
+msgid "L’ordine è in attesa di pagamento."
+msgstr "Ordren afventer betaling."
+
+msgid "Scegli bonifico bancario"
+msgstr "Vælg bankoverførsel"

@@ -86,9 +86,8 @@ a usare il campo prezzo del prodotto fino all'integrazione del paese di consegna
 
 In `product_packaging`, assegna i paesi alle zone di spedizione e inserisci le
 tariffe per servizio, zona e soglia massima di peso in chilogrammi. Ogni soglia
-è inclusiva. Non sono inclusi importi di esempio. Il checkout dovrà calcolare
-il peso tariffabile dopo la scelta dei colli e poi applicare la tariffa o
-richiedere un preventivo al corriere.
+è inclusiva. Il campo vuoto identifica la tariffa fissa. Gli importi si
+configurano in base al listino del proprio corriere.
 
 ## Checkout e configurazione
 
@@ -100,10 +99,20 @@ e giacenza correnti. A giacenza zero il prodotto è visibile ma non acquistabile
 Inserisci le quantità effettive in Magazzino dopo aver caricato la fixture.
 Quando una quantità è insufficiente, il cliente può ridurla o rimuovere la
 riga. I prezzi sono ricalcolati dal database e i cambiamenti sono segnalati.
-Il checkout raccoglie e verifica i dati di spedizione e mostra un riepilogo.
-L'indirizzo è usato per l'anteprima della richiesta corrente. L'importo mostrato
-è il subtotale dei prodotti. La conferma dell'ordine richiederà tariffe, pagamento
-e una verifica con prenotazione atomica delle scorte.
+Il checkout distingue privati e aziende, raccoglie indirizzi internazionali
+e propone i servizi attivi per la zona del paese di spedizione. Una tariffa
+con soglia di peso vuota è fissa. Se ogni prodotto ha un peso indicativo di
+spedizione, si applica la più piccola soglia sufficiente, con tariffa fissa di
+riserva se configurata. Il peso indicativo è la somma dei pesi per pezzo. I
+colli e i supplementi per CAP restano da integrare.
+
+La conferma della tariffa salva l'ordine in attesa di pagamento con indirizzi,
+righe, prezzi e spedizione copiati come valori. I listini per paese non sono
+ancora applicati al subtotale. La pagina pagamento può mostrare il bonifico
+se sono configurati `SHOP_BANK_TRANSFER_IBAN` e
+`SHOP_BANK_TRANSFER_BENEFICIARY`. La selezione del bonifico non certifica
+l'incasso. Gli ordini in attesa non riservano stock: prima di abilitare
+l'incasso in produzione occorrono prenotazione e riconciliazione contabile.
 
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.

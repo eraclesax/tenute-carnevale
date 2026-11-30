@@ -893,3 +893,102 @@ msgstr ""
 
 msgid "Modifica i dati di spedizione"
 msgstr "Edit delivery details"
+
+msgid "Tipo di acquisto"
+msgstr "Purchase type"
+
+msgid "Privato"
+msgstr "Individual"
+
+msgid "Azienda"
+msgstr "Business"
+
+msgid "Cognome"
+msgstr "Last name"
+
+msgid "Complemento indirizzo"
+msgstr "Address line 2"
+
+msgid "Regione o provincia"
+msgstr "State, province or region"
+
+msgid "Paese"
+msgstr "Country"
+
+msgid "Codice fiscale"
+msgstr "Tax identification number"
+
+msgid "Denominazione"
+msgstr "Company name"
+
+msgid "Partita IVA"
+msgstr "VAT number"
+
+msgid "Codice destinatario"
+msgstr "E-invoicing recipient code"
+
+msgid "Inserisci il codice fiscale per la fatturazione in Italia."
+msgstr "Enter the tax identification number for billing in Italy."
+
+msgid "Metodo di spedizione"
+msgstr "Shipping method"
+
+msgid ""
+"Seleziona una tariffa di spedizione disponibile e conferma il costo "
+"aggiornato."
+msgstr "Select an available shipping rate and confirm the updated cost."
+
+msgid "Dati di spedizione e fatturazione"
+msgstr "Delivery and billing details"
+
+msgid "Dati di fatturazione"
+msgstr "Billing details"
+
+msgid "Mostra i campi"
+msgstr "Show fields"
+
+msgid "Scegli la spedizione"
+msgstr "Choose shipping"
+
+msgid "Spedizione"
+msgstr "Shipping"
+
+msgid "Totale con spedizione"
+msgstr "Total including shipping"
+
+msgid "Salva l’ordine e vai al pagamento"
+msgstr "Save the order and continue to payment"
+
+msgid "Non ci sono tariffe disponibili per questa spedizione."
+msgstr "No shipping rates are available for this delivery."
+
+msgid "Pagamento"
+msgstr "Payment"
+
+msgid "Riferimento ordine"
+msgstr "Order reference"
+
+msgid "Metodi di pagamento"
+msgstr "Payment methods"
+
+msgid ""
+"Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento."
+msgstr "No payment method is active. The order is awaiting payment."
+
+msgid "Seleziona un metodo di pagamento disponibile."
+msgstr "Select an available payment method."
+
+msgid "Istruzioni per il bonifico"
+msgstr "Bank transfer instructions"
+
+msgid "Beneficiario"
+msgstr "Beneficiary"
+
+msgid "Causale"
+msgstr "Payment reference"
+
+msgid "L’ordine è in attesa di pagamento."
+msgstr "The order is awaiting payment."
+
+msgid "Scegli bonifico bancario"
+msgstr "Choose bank transfer"
