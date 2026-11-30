@@ -991,3 +991,53 @@ msgstr "Ordren afventer betaling."
 
 msgid "Scegli bonifico bancario"
 msgstr "Vælg bankoverførsel"
+
+msgid "Ricevuto"
+msgstr "Modtaget"
+
+msgid "In elaborazione"
+msgstr "Under behandling"
+
+msgid "Spedito"
+msgstr "Afsendt"
+
+msgid "Ordine accettato"
+msgstr "Ordre accepteret"
+
+msgid "Ordine ricevuto"
+msgstr "Ordre modtaget"
+
+#, python-format
+msgid "Abbiamo accettato il tuo ordine %(reference)s."
+msgstr "Vi har accepteret din ordre %(reference)s."
+
+#, python-format
+msgid ""
+"Abbiamo ricevuto l’ordine %(reference)s. Ti comunicheremo l’esito della "
+"revisione."
+msgstr ""
+"Vi har modtaget ordre %(reference)s. Du får besked, når vi har gennemgået "
+"den."
+
+msgid "Pagamento confermato"
+msgstr "Betaling bekræftet"
+
+#, python-format
+msgid ""
+"Abbiamo confermato il pagamento. Il tuo ordine %(reference)s è in "
+"elaborazione."
+msgstr "Vi har bekræftet betalingen. Din ordre %(reference)s behandles nu."
+
+msgid "Ordine spedito"
+msgstr "Ordre afsendt"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è stato spedito."
+msgstr "Din ordre %(reference)s er afsendt."
+
+#, python-format
+msgid "Numero di tracciamento: %(tracking)s"
+msgstr "Sporingsnummer: %(tracking)s"
+
+msgid "L’ordine è in attesa di revisione."
+msgstr "Din ordre afventer gennemgang."

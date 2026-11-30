@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core import mail
 from product_packaging.models import PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 from decimal import Decimal
 
@@ -6,7 +7,7 @@ from django.conf import settings
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from .models import Category, FasciaPrezzo, PrezzoProdotto, Product, Recensione, Order
+from .models import Category, FasciaPrezzo, PrezzoProdotto, Product, Recensione, Order, OrderSettings
 
 
 class CartTests(TestCase):
@@ -190,9 +191,11 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.billing_company_name, "Azienda SRL")
         self.assertEqual(order.billing_first_name, "")
 
-    @override_settings(SHOP_BANK_TRANSFER_IBAN="IT00TEST", SHOP_BANK_TRANSFER_BENEFICIARY="Azienda")
     def test_fixed_shipping_rate_and_bank_transfer(self):
-        Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=None)
+        OrderSettings.objects.create(
+            bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",
+        )
+        Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=0)
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
         details = {
             **self.address, "shipping_country": "DK", "billing_country": "DK",
@@ -211,5 +214,47 @@ class CheckoutFormTests(TestCase):
         self.assertContains(response, "IT00TEST")
         order = Order.objects.get()
         self.assertEqual(order.payment_method, "bank_transfer")
-        self.assertEqual(order.status, Order.Status.AWAITING_PAYMENT)
+        self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertEqual(order.shipping_cost, Decimal("9.00"))
+
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_receipt_review_and_admin_transition_notifications(self):
+        OrderSettings.objects.create(auto_accept_orders=False, notification_email="orders@example.com")
+        url = self.checkout + "?customer_type=business"
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        self.client.post(url, details)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        order = Order.objects.get()
+        self.assertIsNone(order.accepted_at)
+        self.assertEqual(order.status, Order.Status.RECEIVED)
+        self.assertEqual([email.to for email in mail.outbox], [[order.email], ["orders@example.com"]])
+        self.assertIn("revisione", mail.outbox[0].body)
+        self.assertContains(self.client.get(self.payment), "in attesa di revisione")
+
+        self.client.force_login(get_user_model().objects.create_superuser("staff"))
+        change = reverse("admin:shop_order_change", args=[order.pk])
+        advance = reverse("admin:shop_order_advance", args=[order.pk])
+        self.assertContains(self.client.get(change), "Accetta l’ordine")
+        self.assertEqual(self.client.get(advance).status_code, 405)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(advance, {"step": "accept", "delivery": "silent"})
+        self.assertEqual(len(mail.outbox), 2)
+        order.refresh_from_db()
+        self.assertIsNotNone(order.accepted_at)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(advance, {"step": "confirm_payment", "delivery": "email"})
+            self.client.post(advance, {"step": "confirm_payment", "delivery": "email"})
+        self.assertEqual(len(mail.outbox), 3)
+        self.assertIn("Pagamento confermato", mail.outbox[-1].subject)
+        self.assertContains(self.client.get(change), "tracking_number")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(advance, {"step": "ship", "delivery": "email", "tracking_number": "TRACK123"})
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.SHIPPED)
+        self.assertEqual(order.tracking_number, "TRACK123")
+        self.assertIn("TRACK123", mail.outbox[-1].body)
+        self.assertNotContains(self.client.get(change), "Aggiorna e invia email")

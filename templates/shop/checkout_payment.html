@@ -4,6 +4,7 @@
 <div class="wrap page">
   <h1>{% translate "Pagamento" %}</h1>
   <p>{% translate "Riferimento ordine" %} {{ order.reference }}</p>
+  <p>{{ order.get_status_display }}</p>
   <ul>
     {% for line in order.lines.all %}
       <li>{{ line.quantity }} × {{ line.product_name }} · {{ line.total }} €</li>
@@ -12,7 +13,9 @@
   <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ order.shipping_cost }} €</p>
   <p><strong>{% translate "Totale con spedizione" %} {{ order.total }} €</strong></p>
   <h2>{% translate "Metodi di pagamento" %}</h2>
-  {% if iban %}
+  {% if awaiting_review %}
+    <p>{% translate "L’ordine è in attesa di revisione." %}</p>
+  {% elif iban %}
     <h3>{% translate "Istruzioni per il bonifico" %}</h3>
     <p>{% translate "Beneficiario" %} · {{ beneficiary }}</p>
     <p>IBAN · {{ iban }}</p>
@@ -23,7 +26,7 @@
       {% csrf_token %}
       <button name="method" value="bank_transfer">{% translate "Scegli bonifico bancario" %}</button>
     </form>
-  {% else %}
+  {% elif order.status == "received" %}
     <p>{% translate "Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento." %}</p>
   {% endif %}
 </div>

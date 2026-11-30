@@ -1,9 +1,11 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django_countries import countries
 from django_countries.fields import CountryField
 
@@ -35,8 +37,8 @@ class Product(models.Model):
     available = models.BooleanField("acquistabile", default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
     shipping_weight_kg = models.DecimalField(
-        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, null=True, blank=True,
-        validators=[MinValueValidator(0.001)],
+        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, default=0,
+        validators=[MinValueValidator(0)],
     )
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
     price = models.DecimalField("prezzo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
@@ -198,15 +200,22 @@ class Order(models.Model):
         BUSINESS = "business", "Azienda"
 
     class Status(models.TextChoices):
-        AWAITING_PAYMENT = "awaiting_payment", "In attesa di pagamento"
+        RECEIVED = "received", _("Ricevuto")
+        PROCESSING = "processing", _("In elaborazione")
+        SHIPPED = "shipped", _("Spedito")
 
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=24, choices=Status.choices, default=Status.AWAITING_PAYMENT)
+    status = models.CharField(max_length=24, choices=Status.choices, default=Status.RECEIVED)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders",
     )
     email = models.EmailField()
+    language = models.CharField(max_length=12, default="it")
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    payment_confirmed_at = models.DateTimeField(null=True, blank=True)
+    shipped_at = models.DateTimeField(null=True, blank=True)
+    tracking_number = models.CharField(max_length=120, blank=True)
     customer_type = models.CharField(max_length=10, choices=CustomerType.choices)
 
     shipping_first_name = models.CharField(max_length=100)
@@ -260,3 +269,29 @@ class OrderLine(models.Model):
     @property
     def total(self):
         return self.quantity * self.unit_price
+
+
+class OrderSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    bank_transfer_enabled = models.BooleanField("bonifico bancario attivo", default=False)
+    bank_transfer_iban = models.CharField("IBAN", max_length=34, blank=True)
+    bank_transfer_beneficiary = models.CharField("intestatario del conto", max_length=200, blank=True)
+    notification_email = models.EmailField("email per gli avvisi", blank=True)
+    auto_accept_orders = models.BooleanField("accetta gli ordini automaticamente", default=True)
+
+    class Meta:
+        verbose_name = "impostazioni ordini e pagamenti"
+        verbose_name_plural = "impostazioni ordini e pagamenti"
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="uniche_impostazioni_ordini")]
+
+    def clean(self):
+        super().clean()
+        if self.bank_transfer_enabled and not (self.bank_transfer_iban and self.bank_transfer_beneficiary):
+            raise ValidationError("Inserisci IBAN e intestatario per attivare il bonifico.")
+
+    @classmethod
+    def current(cls):
+        return cls.objects.filter(pk=1).first() or cls()
+
+    def __str__(self):
+        return str(self._meta.verbose_name)

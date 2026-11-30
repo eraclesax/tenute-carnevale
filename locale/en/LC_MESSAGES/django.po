@@ -992,3 +992,54 @@ msgstr "The order is awaiting payment."
 
 msgid "Scegli bonifico bancario"
 msgstr "Choose bank transfer"
+
+msgid "Ricevuto"
+msgstr "Received"
+
+msgid "In elaborazione"
+msgstr "Processing"
+
+msgid "Spedito"
+msgstr "Shipped"
+
+msgid "Ordine accettato"
+msgstr "Order accepted"
+
+msgid "Ordine ricevuto"
+msgstr "Order received"
+
+#, python-format
+msgid "Abbiamo accettato il tuo ordine %(reference)s."
+msgstr "We have accepted your order %(reference)s."
+
+#, python-format
+msgid ""
+"Abbiamo ricevuto l’ordine %(reference)s. Ti comunicheremo l’esito della "
+"revisione."
+msgstr ""
+"We received order %(reference)s. We will let you know the outcome of our "
+"review."
+
+msgid "Pagamento confermato"
+msgstr "Payment confirmed"
+
+#, python-format
+msgid ""
+"Abbiamo confermato il pagamento. Il tuo ordine %(reference)s è in "
+"elaborazione."
+msgstr ""
+"We have confirmed your payment. Your order %(reference)s is being processed."
+
+msgid "Ordine spedito"
+msgstr "Order shipped"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è stato spedito."
+msgstr "Your order %(reference)s has shipped."
+
+#, python-format
+msgid "Numero di tracciamento: %(tracking)s"
+msgstr "Tracking number: %(tracking)s"
+
+msgid "L’ordine è in attesa di revisione."
+msgstr "Your order is awaiting review."

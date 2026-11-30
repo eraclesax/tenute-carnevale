@@ -1015,3 +1015,55 @@ msgstr "Die Bestellung wartet auf Zahlung."
 
 msgid "Scegli bonifico bancario"
 msgstr "Banküberweisung auswählen"
+
+msgid "Ricevuto"
+msgstr "Eingegangen"
+
+msgid "In elaborazione"
+msgstr "In Bearbeitung"
+
+msgid "Spedito"
+msgstr "Versandt"
+
+msgid "Ordine accettato"
+msgstr "Bestellung angenommen"
+
+msgid "Ordine ricevuto"
+msgstr "Bestellung eingegangen"
+
+#, python-format
+msgid "Abbiamo accettato il tuo ordine %(reference)s."
+msgstr "Wir haben Ihre Bestellung %(reference)s angenommen."
+
+#, python-format
+msgid ""
+"Abbiamo ricevuto l’ordine %(reference)s. Ti comunicheremo l’esito della "
+"revisione."
+msgstr ""
+"Wir haben Ihre Bestellung %(reference)s erhalten und informieren Sie nach "
+"der Prüfung."
+
+msgid "Pagamento confermato"
+msgstr "Zahlung bestätigt"
+
+#, python-format
+msgid ""
+"Abbiamo confermato il pagamento. Il tuo ordine %(reference)s è in "
+"elaborazione."
+msgstr ""
+"Wir haben Ihre Zahlung bestätigt. Ihre Bestellung %(reference)s wird "
+"bearbeitet."
+
+msgid "Ordine spedito"
+msgstr "Bestellung versandt"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è stato spedito."
+msgstr "Ihre Bestellung %(reference)s wurde versandt."
+
+#, python-format
+msgid "Numero di tracciamento: %(tracking)s"
+msgstr "Sendungsnummer: %(tracking)s"
+
+msgid "L’ordine è in attesa di revisione."
+msgstr "Ihre Bestellung wartet auf Prüfung."

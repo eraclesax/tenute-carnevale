@@ -1,7 +1,6 @@
 from decimal import Decimal
 from uuid import uuid4
 
-from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
@@ -10,12 +9,14 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.crypto import salted_hmac
 from django.utils.formats import number_format
-from django.utils.translation import gettext as _
+from django.utils import timezone
+from django.utils.translation import get_language, gettext as _
 
 from django_countries.fields import Country
 
 from .forms import CheckoutForm, CustomerTypeForm, QuantityForm, RecensioneForm, ShippingMethodForm
-from .models import Category, Order, OrderLine, Product
+from .models import Category, Order, OrderLine, OrderSettings, Product
+from .notifications import notify_customer, notify_store
 from .shipping import shipping_quotes
 
 
@@ -207,10 +208,13 @@ def checkout_shipping(request):
     if request.method == "POST":
         if form.is_valid():
             rate = quotes[form.cleaned_data["method"]]
+            config = OrderSettings.current()
             with transaction.atomic():
                 order, created = Order.objects.get_or_create(reference=draft["reference"], defaults={
                     **draft["details"],
                     "user": request.user if request.user.is_authenticated else None,
+                    "language": get_language(),
+                    "accepted_at": timezone.now() if config.auto_accept_orders else None,
                     "shipping_method": str(rate.servizio),
                     "shipping_cost": rate.importo,
                     "subtotal": context["subtotal"],
@@ -224,6 +228,8 @@ def checkout_shipping(request):
                         )
                         for line in context["lines"]
                     ])
+                    notify_customer(order)
+                    notify_store(order, config)
             request.session["checkout_order"] = str(order.reference)
             request.session.pop("checkout_draft", None)
             return redirect("shop:checkout_payment")
@@ -242,12 +248,16 @@ def checkout_payment(request):
     order = get_object_or_404(
         Order, reference=reference, user_id=request.user.pk if request.user.is_authenticated else None,
     )
-    iban = settings.SHOP_BANK_TRANSFER_IBAN
-    beneficiary = settings.SHOP_BANK_TRANSFER_BENEFICIARY
-    bank_transfer_available = bool(iban and beneficiary)
+    config = OrderSettings.current()
+    iban = config.bank_transfer_iban
+    beneficiary = config.bank_transfer_beneficiary
+    bank_transfer_available = bool(
+        config.bank_transfer_enabled and iban and beneficiary
+        and order.status == Order.Status.RECEIVED and order.accepted_at
+    )
     if request.method == "POST":
         if bank_transfer_available and request.POST.get("method") == "bank_transfer":
-            Order.objects.filter(pk=order.pk, status=Order.Status.AWAITING_PAYMENT).update(payment_method="bank_transfer")
+            Order.objects.filter(pk=order.pk, status=Order.Status.RECEIVED).update(payment_method="bank_transfer")
         else:
             messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
         return redirect("shop:checkout_payment")
@@ -256,4 +266,5 @@ def checkout_payment(request):
         "order": order, "bank_transfer_available": bank_transfer_available,
         "iban": iban if bank_transfer_available and order.payment_method == "bank_transfer" else "",
         "beneficiary": beneficiary,
+        "awaiting_review": not order.accepted_at,
     })

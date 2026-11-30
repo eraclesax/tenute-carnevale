@@ -103,16 +103,28 @@ Il checkout distingue privati e aziende, raccoglie indirizzi internazionali
 e propone i servizi attivi per la zona del paese di spedizione. Una tariffa
 con soglia di peso vuota è fissa. Se ogni prodotto ha un peso indicativo di
 spedizione, si applica la più piccola soglia sufficiente, con tariffa fissa di
-riserva se configurata. Il peso indicativo è la somma dei pesi per pezzo. I
+riserva se configurata. Il peso indicativo è la somma dei pesi per pezzo. Il valore iniziale zero indica un peso ancora da configurare. I
 colli e i supplementi per CAP restano da integrare.
 
-La conferma della tariffa salva l'ordine in attesa di pagamento con indirizzi,
-righe, prezzi e spedizione copiati come valori. I listini per paese non sono
-ancora applicati al subtotale. La pagina pagamento può mostrare il bonifico
-se sono configurati `SHOP_BANK_TRANSFER_IBAN` e
-`SHOP_BANK_TRANSFER_BENEFICIARY`. La selezione del bonifico non certifica
-l'incasso. Gli ordini in attesa non riservano stock: prima di abilitare
-l'incasso in produzione occorrono prenotazione e riconciliazione contabile.
+La conferma della tariffa salva un ordine **Ricevuto**, con indirizzi,
+righe, prezzi e spedizione copiati come valori. Il listino per paese
+non è ancora applicato al subtotale.
+
+In **Shop → Impostazioni ordini e pagamenti** puoi attivare il bonifico con
+IBAN e intestatario, scegliere se accettare automaticamente i nuovi ordini e
+indicare un destinatario per gli avvisi. Senza un indirizzo dedicato, gli
+avvisi vanno a `ADMINS` oppure ai superutenti attivi con email. Il bonifico
+parte disattivato e l'accettazione automatica è la modalità iniziale.
+
+L'email iniziale conferma l'accettazione automatica o la ricezione in attesa
+di revisione. Se la revisione è manuale, accetta l'ordine dall'admin prima di
+rendere visibili le istruzioni di pagamento. Dopo la verifica dell'accredito,
+passa a **In elaborazione**. Al momento della spedizione passa a **Spedito**
+e puoi indicare un numero di tracciamento. Ogni azione manuale offre l'invio
+facoltativo dell'email. Le notifiche usano il backend email di Django.
+
+Gli ordini ricevuti non riservano stock. Prima di abilitare l'incasso in
+produzione occorre definire la prenotazione delle scorte.
 
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.
