@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form) return;
 
   const languages = {it: "Italiano", en: "English", da: "Dansk", de: "Deutsch"};
+  /** Restituisce il campo, la cella e la lingua di ciascuna traduzione nel form. */
   const cells = () => [...form.querySelectorAll(".mt")].flatMap((field) => {
     const translationClass = [...field.classList].find((name) => name.startsWith("mt-field-"));
     const locale = translationClass?.split("-").at(-1);
@@ -24,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   controls.append(label, select);
   form.before(controls);
 
+  /** Mostra la lingua selezionata e mantiene visibili i campi con errori. */
   function showLanguage() {
     const tableHeaders = new Map();
     for (const {cell, locale, field} of cells()) {

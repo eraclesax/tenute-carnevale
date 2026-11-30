@@ -1,6 +1,7 @@
 const shippingForm = document.querySelector("#shipping-method");
 const shippingTotal = document.querySelector("#shipping-total");
 
+/** Aggiorna il totale mostrato usando il subtotale e la tariffa selezionata. */
 function updateShippingTotal() {
   const selection = shippingForm.querySelector('input[name="method"]:checked');
   if (selection) {

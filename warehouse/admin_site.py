@@ -6,11 +6,13 @@ from .views import can_manage_stock, stock_view
 
 class WarehouseAdminSite(AdminSite):
     def get_urls(self):
+        """Restituisce le rotte admin includendo quella per la gestione del magazzino."""
         return [
             path("warehouse/", self.admin_view(self.warehouse), name="warehouse_stock"),
         ] + super().get_urls()
 
     def get_app_list(self, request, app_label=None):
+        """Restituisce le app admin visibili nella richiesta, includendo il magazzino per gli utenti autorizzati."""
         apps = super().get_app_list(request, app_label)
         if app_label is None and can_manage_stock(request.user):
             url = reverse(f"{self.name}:warehouse_stock")

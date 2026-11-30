@@ -82,6 +82,7 @@ def product(request, slug):
 
 
 def cart_context(request):
+    """Ricostruisce dalla sessione righe, prezzi e confezioni del carrello e restituisce il contesto aggiornato."""
     stored = request.session.get("product_cart", {})
     prices = request.session.get("cart_prices", {})
     products = Product.objects.in_bulk(stored)
@@ -102,6 +103,7 @@ def cart_context(request):
             "price_changed": price_changed,
             "total": item.price * quantity if valid else Decimal("0.00"),
         })
+    # Una riga non più acquistabile va corretta prima di calcolare le confezioni.
     blocked = any(not line["valid"] for line in lines)
     packing = cheapest_packing(lines) if lines and not blocked else None
     return {
@@ -150,6 +152,7 @@ def update_cart(request, pk):
 
 
 def checkout_cart(request):
+    """Verifica il carrello della richiesta e restituisce il contesto se il checkout può proseguire, altrimenti None."""
     context = cart_context(request)
     prices_changed = any(line["price_changed"] for line in context["lines"])
     if not context["lines"]:
@@ -164,6 +167,7 @@ def checkout_cart(request):
 
 
 def checkout_owner(request):
+    """Restituisce l’ID dell’utente autenticato come stringa, oppure None per un ospite."""
     return str(request.user.pk) if request.user.is_authenticated else None
 
 

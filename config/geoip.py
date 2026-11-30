@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 def parse_ip(value):
+    """Converte una stringa in un indirizzo IPv4 o IPv6. Restituisce None per input non validi."""
     if not isinstance(value, str) or "%" in value:
         return None
     try:
@@ -27,6 +28,7 @@ def parse_ip(value):
 
 @lru_cache(maxsize=1)
 def geoip_reader(path):
+    """Apre il database GeoIP al percorso indicato e restituisce il lettore, oppure None in caso di errore."""
     try:
         return GeoIP2(path=path)
     except (GeoIP2Exception, InvalidDatabaseError, OSError, ValueError):
@@ -35,6 +37,7 @@ def geoip_reader(path):
 
 
 def country_code(address):
+    """Cerca un indirizzo IP pubblico nel database locale e restituisce il codice ISO del paese, oppure None."""
     path = settings.GEOIP_PATH
     if not path or address is None or not address.is_global or address.is_multicast:
         return None
@@ -53,6 +56,7 @@ def country_code(address):
 
 class ClientGeoIPMiddleware:
     def __init__(self, get_response):
+        """Memorizza il gestore della richiesta e valida la configurazione dei proxy e del paese forzato."""
         self.get_response = get_response
         self.forced_location = (settings.FORCED_LOCATION or "").strip().upper() or None
         if self.forced_location and self.forced_location not in countries:
@@ -63,6 +67,7 @@ class ClientGeoIPMiddleware:
             raise ImproperlyConfigured("DJANGO_TRUSTED_PROXY_NETWORKS deve contenere indirizzi IP o reti CIDR valide.") from exc
 
     def __call__(self, request):
+        """Aggiunge IP e paese del client alla richiesta e restituisce la risposta del gestore successivo."""
         address = parse_ip(request.META.get("REMOTE_ADDR"))
         if address is not None and any(address in network for network in self.trusted_proxies):
             address = parse_ip(request.headers.get("X-Real-IP"))

@@ -4,6 +4,7 @@ from product_packaging.models import TariffaSpedizione
 
 
 def shipping_quotes(country, lines, packing):
+    """Restituisce le tariffe applicabili al paese di destinazione per il peso dei prodotti e delle confezioni."""
     weights = [(line["product"].shipping_weight_kg, line["quantity"]) for line in lines]
     if any(kg is None or kg < 0 for kg, _ in weights):
         return ()

@@ -12,6 +12,7 @@ STATUS_PRIORITY = {"pending": 0, "requires_action": 0, "succeeded": 1, "failed":
 
 
 def find_refunded_order(intent):
+    """Cerca l’ordine dal PaymentIntent Stripe, anche tramite la sessione Checkout. Restituisce l’ordine o None."""
     orders = Order.objects.filter(payment_method="stripe")
     order = orders.filter(stripe_payment_intent_id=intent).first()
     if order is not None:
@@ -28,6 +29,7 @@ def find_refunded_order(intent):
 
 
 def apply_refund_event(refund, event_created):
+    """Registra o aggiorna il rimborso Stripe usando i dati ricevuti e il timestamp dell’evento."""
     intent = refund.get("payment_intent")
     status = refund.get("status")
     amount = refund.get("amount")
@@ -50,6 +52,7 @@ def apply_refund_event(refund, event_created):
         if created or entry.order_id != order.pk:
             return
 
+        # Un webhook in ritardo non deve sovrascrivere uno stato più recente.
         previous = (entry.event_created, STATUS_PRIORITY[entry.status])
         updated = (event_created, STATUS_PRIORITY[status])
         if updated > previous:

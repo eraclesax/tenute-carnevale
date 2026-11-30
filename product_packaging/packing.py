@@ -21,14 +21,17 @@ class PackedGroup:
 
     @property
     def empty_slots(self):
+        """Restituisce il numero di posti rimasti vuoti nel gruppo di confezioni."""
         return self.quantity * self.package.capacita - sum(self.contents.values())
 
     @property
     def cost(self):
+        """Restituisce il costo del gruppo di confezioni, incluso il riempitivo."""
         return self.package.costo * self.quantity + self.package.costo_riempitivo * self.empty_slots
 
 
 def cheapest_packing(lines):
+    """Calcola dalle righe del carrello i gruppi di confezioni meno costosi, oppure restituisce None se non fattibili."""
     demand = {line["product"].pk: line["quantity"] for line in lines}
     packages = list(
         Confezione.objects.filter(
@@ -92,4 +95,5 @@ def cheapest_packing(lines):
 
 
 def packing_cost(groups):
+    """Somma i costi dei gruppi di confezioni e restituisce il totale come Decimal."""
     return sum((group.cost for group in groups), Decimal("0.00"))

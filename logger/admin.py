@@ -11,6 +11,7 @@ class LoggerAdmin(admin.ModelAdmin):
     readonly_fields = tuple(field.name for field in Logger._meta.fields)
 
     def has_add_permission(self, request):
+        """Restituisce False per impedire la creazione manuale di record dalla pagina admin richiesta."""
         return False
 
 
@@ -24,4 +25,5 @@ class WebRequestAdmin(admin.ModelAdmin):
     readonly_fields = tuple(field.name for field in WebRequest._meta.fields)
 
     def has_add_permission(self, request):
+        """Restituisce False per impedire la creazione manuale di record dalla pagina admin richiesta."""
         return False

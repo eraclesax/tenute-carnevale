@@ -18,15 +18,18 @@ class MailAdmin(admin.ModelAdmin):
 
     @admin.display(description="Anteprima")
     def preview(self, obj):
+        """Restituisce il link HTML all’anteprima dell’email ricevuta."""
         return format_html('<a href="{}">Apri</a>', reverse("mail:render", args=[obj.uuid]))
 
     @admin.action(description="Invia le email selezionate in coda", permissions=["change"])
     def send_selected(self, request, queryset):
+        """Invia le email selezionate ancora in coda e comunica il conteggio nella richiesta admin."""
         sent = sum(message.send() for message in queryset.filter(sent=False))
         self.message_user(request, f"Email inviate: {sent}.", level=messages.INFO)
 
     @admin.action(description="Duplica le email selezionate", permissions=["add"])
     def duplicate_selected(self, request, queryset):
+        """Crea copie in coda delle email selezionate nell’admin."""
         for message in queryset:
             message.pk = None
             message.uuid = uuid.uuid4()

@@ -5,6 +5,7 @@ from django.db import migrations, models
 
 
 def move_product_fields(apps, schema_editor):
+    """Trasferisce i dati delle varianti ai prodotti usando i modelli storici forniti dalla migrazione."""
     Product = apps.get_model("shop", "Product")
     Variant = apps.get_model("shop", "Variant")
     database = schema_editor.connection.alias

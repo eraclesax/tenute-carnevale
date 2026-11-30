@@ -9,6 +9,7 @@ from .notifications import notify_customer
 
 
 def next_step(order):
+    """Restituisce il codice della prossima azione amministrativa per l’ordine, oppure None."""
     if order.status == Order.Status.RECEIVED:
         if not order.accepted_at:
             return "accept"
@@ -20,6 +21,7 @@ def next_step(order):
 
 @transaction.atomic
 def advance_order(order, step, *, notify, tracking_number=""):
+    """Applica all’ordine il passaggio richiesto, con tracking e notifica se previsti. Restituisce True se applicato."""
     now = timezone.now()
     pending = Order.objects.filter(pk=order.pk)
     if step == "accept":
@@ -46,6 +48,7 @@ class OrderStockChanged(Exception):
 
 
 def deduct_order_stock(lines):
+    """Scala le quantità dalle righe del carrello nella transazione corrente. Solleva OrderStockChanged se una riga è cambiata."""
     # Update in a consistent order when two checkouts compete for overlapping stock.
     for line in sorted(lines, key=lambda line: line["product"].pk):
         item = line["product"]
@@ -59,6 +62,7 @@ def deduct_order_stock(lines):
 
 
 def deduct_order_packages(order, packing, lines):
+    """Scala le confezioni e registra il contenuto per l’ordine. Solleva OrderStockChanged se il piano non è più valido."""
     products = {line["product"].pk: line["product"] for line in lines}
     snapshots = []
     for group in sorted(packing, key=lambda group: group.package.pk):
@@ -81,6 +85,7 @@ def deduct_order_packages(order, packing, lines):
 
 
 def restore_order_stock(order):
+    """Reintegra le quantità di prodotti e confezioni dell’ordine nella transazione corrente."""
     for line in order.lines.exclude(product_id=None).order_by("product_id"):
         Product.objects.filter(pk=line.product_id).update(
             stock_quantity=F("stock_quantity") + line.quantity,
@@ -94,6 +99,7 @@ def restore_order_stock(order):
 
 @transaction.atomic
 def cancel_order(order, *, reason, notify):
+    """Annulla l’ordine con la causale e l’eventuale notifica. Restituisce True se lo stato è cambiato."""
     if order.status == Order.Status.DELETED:
         return False
     cancelled = Order.objects.filter(

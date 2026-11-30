@@ -5,6 +5,7 @@ from django.db import migrations, models
 
 
 def copy_compatibility(apps, schema_editor):
+    """Usa i modelli storici della migrazione per trasferire la compatibilità nel nuovo campo molti-a-molti."""
     package_model = apps.get_model("packaging", "Confezione")
     for package in package_model.objects.using(schema_editor.connection.alias).iterator():
         package.prodotti.add(package.prodotto_id)

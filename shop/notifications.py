@@ -8,6 +8,7 @@ from .models import Order
 
 
 def notify_customer(order):
+    """Prepara e programma la notifica al cliente in base allo stato dell’ordine."""
     with override(order.language):
         reference = str(order.reference)
         if order.status == Order.Status.RECEIVED:
@@ -37,6 +38,7 @@ def notify_customer(order):
 
 
 def notify_store(order, config):
+    """Programma l’avviso di nuovo ordine all’indirizzo configurato per il negozio."""
     if config.notification_email:
         recipients = [config.notification_email]
     else:

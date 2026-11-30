@@ -5,6 +5,7 @@ from django.db import migrations, models
 
 
 def migrate_order_status(apps, schema_editor):
+    """Aggiorna gli stati degli ordini usando i modelli storici forniti dalla migrazione."""
     Order = apps.get_model("shop", "Order")
     Order.objects.using(schema_editor.connection.alias).filter(status="awaiting_payment").update(
         status="received", accepted_at=models.F("created_at"),

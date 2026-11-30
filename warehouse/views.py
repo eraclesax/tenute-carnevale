@@ -20,6 +20,7 @@ STOCK_GROUPS = (
 
 
 def editable_groups(user):
+    """Produce prefisso, titolo e queryset per ogni gruppo di scorte modificabile dall’utente."""
     for prefix, title, queryset in STOCK_GROUPS:
         opts = queryset.model._meta
         permission = f"{opts.app_label}.{get_permission_codename('change', opts)}"
@@ -28,6 +29,7 @@ def editable_groups(user):
 
 
 def can_manage_stock(user):
+    """Restituisce True se l’utente può modificare almeno un gruppo di scorte."""
     return any(editable_groups(user))
 
 

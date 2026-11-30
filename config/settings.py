@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def env_bool(name, default, *, legacy=None):
+    """Legge una variabile booleana, prova il nome precedente se indicato e usa il default se entrambi mancano."""
     value = os.environ.get(name)
     if value is None and legacy:
         value = os.environ.get(legacy)

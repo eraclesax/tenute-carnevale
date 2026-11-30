@@ -27,6 +27,7 @@ EVENT_TYPES = CHECKOUT_EVENTS | REFUND_EVENTS
 
 
 def stripe_configured():
+    """Restituisce True se le chiavi Stripe sono impostate e l’URL pubblico è valido."""
     try:
         base = urlsplit(settings.STRIPE_PUBLIC_BASE_URL)
         hostname = base.hostname
@@ -43,6 +44,7 @@ def stripe_configured():
 
 
 def eligible_orders():
+    """Restituisce il queryset degli ordini ricevuti e accettati con scorte riservate."""
     return Order.objects.filter(
         status=Order.Status.RECEIVED, accepted_at__isnull=False, stock_reserved=True,
     )
@@ -50,10 +52,12 @@ def eligible_orders():
 
 def amount_in_cents(order):
     # Every current order is denominated in EUR, with a two-decimal total.
+    """Converte il totale dell’ordine in centesimi e restituisce un intero."""
     return int(order.total * 100)
 
 
 def start_checkout(order):
+    """Crea o recupera la sessione Stripe per l’ordine e restituisce l’URL di pagamento se aperta, altrimenti None."""
     now = timezone.now()
     eligible = eligible_orders().filter(pk=order.pk)
     eligible.filter(payment_method="").update(payment_method="stripe", stripe_started_at=now)
@@ -102,6 +106,7 @@ def start_checkout(order):
 
 
 def expire_unpaid_checkout(order):
+    """Chiude la sessione Stripe dell’ordine se aperta e indica se il checkout consente l’annullamento."""
     if order.status != Order.Status.RECEIVED or order.payment_method != "stripe":
         return True
     if not order.stripe_session_id or not settings.STRIPE_SECRET_KEY:
@@ -120,6 +125,7 @@ def expire_unpaid_checkout(order):
 
 @transaction.atomic
 def apply_checkout_event(event_type, session):
+    """Applica all’ordine l’esito di pagamento o scadenza dalla sessione e dal tipo di evento Stripe verificato."""
     metadata = session.get("metadata") or {}
     reference = metadata.get("tenute_order_reference")
     if not reference:

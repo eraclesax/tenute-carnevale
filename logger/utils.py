@@ -11,6 +11,7 @@ fallback_logger = logging.getLogger(__name__)
 
 
 def add_log(level, message=None, user=None, custom_message=None, request=None, exception=None):
+    """Salva un log con livello e dettagli facoltativi. Restituisce il record creato o None se non registrato."""
     if level < REV_LOGGER_LEVEL.get(settings.CLOG_LEVEL, REV_LOGGER_LEVEL["INFO"]):
         return None
     try:
@@ -33,6 +34,7 @@ def add_log(level, message=None, user=None, custom_message=None, request=None, e
 
 
 def save_request_metadata(request):
+    """Estrae i metadati della richiesta HTTP e restituisce il record WebRequest salvato."""
     address = parse_ip(getattr(request, "client_ip", request.META.get("REMOTE_ADDR")))
     remote_addr = str(address) if address is not None else None
     match = getattr(request, "resolver_match", None)

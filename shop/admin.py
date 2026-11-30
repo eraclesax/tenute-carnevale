@@ -83,6 +83,7 @@ class OrderLineInline(admin.TabularInline):
     can_delete = False
 
     def has_add_permission(self, request, obj=None):
+        """Restituisce False per impedire l’aggiunta manuale del record dalla richiesta admin."""
         return False
 
 
@@ -95,12 +96,15 @@ class OrderPackageInline(admin.TabularInline):
 
     @admin.display(description="Prodotti assegnati")
     def content_summary(self, group):
+        """Restituisce un riepilogo testuale dei prodotti contenuti nel gruppo di confezioni."""
         return ", ".join(f"{line['quantity']} × {line['product']}" for line in group.contents)
 
     def has_add_permission(self, request, obj=None):
+        """Restituisce False per impedire l’aggiunta manuale del record dalla richiesta admin."""
         return False
 
     def has_view_permission(self, request, obj=None):
+        """Indica se l’utente della richiesta può vedere i dettagli associati all’ordine."""
         return request.user.has_perm("shop.view_order") or request.user.has_perm("shop.change_order")
 
 
@@ -112,9 +116,11 @@ class StripeRefundInline(admin.TabularInline):
     can_delete = False
 
     def has_add_permission(self, request, obj=None):
+        """Restituisce False per impedire l’aggiunta manuale del record dalla richiesta admin."""
         return False
 
     def has_view_permission(self, request, obj=None):
+        """Indica se l’utente della richiesta può vedere i dettagli associati all’ordine."""
         return request.user.has_perm("shop.view_order") or request.user.has_perm("shop.change_order")
 
 
@@ -128,6 +134,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     @admin.display(description="Totale rimborsato (Stripe)")
     def stripe_refunded_total(self, order):
+        """Restituisce il totale formattato dei rimborsi riusciti per l’ordine, con la relativa etichetta."""
         refunded = order.stripe_refunds.filter(status="succeeded").aggregate(total=Sum("amount_cents", default=0))
         amount = Decimal(refunded["total"]) / 100
         label = "Totale" if amount and amount >= order.total else "Parziale" if amount else ""
@@ -135,9 +142,11 @@ class OrderAdmin(admin.ModelAdmin):
     readonly_fields = tuple(field.name for field in Order._meta.fields if not field.primary_key) + ("stripe_refunded_total",)
 
     def has_add_permission(self, request):
+        """Restituisce False per impedire l’aggiunta manuale del record dalla richiesta admin."""
         return False
 
     def get_urls(self):
+        """Restituisce le rotte admin per avanzare o annullare un ordine, insieme alle rotte standard."""
         return [
             path(
                 "<int:object_id>/avanza/",
@@ -227,7 +236,9 @@ class OrderSettingsAdmin(admin.ModelAdmin):
     )
 
     def has_add_permission(self, request):
+        """Indica se l’utente può creare la configurazione quando ancora assente."""
         return super().has_add_permission(request) and not OrderSettings.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
+        """Restituisce False per impedire l’eliminazione manuale del record dalla richiesta admin."""
         return False
