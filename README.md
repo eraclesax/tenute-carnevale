@@ -104,8 +104,10 @@ e propone i servizi attivi per la zona del paese di spedizione. Una tariffa
 con soglia di peso vuota è fissa. Se ogni prodotto ha un peso indicativo di
 spedizione, si applica la più piccola soglia sufficiente, con tariffa fissa di
 riserva se configurata. Il peso indicativo è la somma dei pesi per pezzo,
-inclusi i prodotti da zero chilogrammi. I colli e i supplementi per CAP
-restano da integrare.
+inclusi i prodotti da zero chilogrammi. Alla creazione, il peso di prodotti
+e confezioni è vuoto. Un prodotto nel carrello con peso vuoto blocca il
+checkout di spedizione, anche con una tariffa fissa. I colli e i supplementi
+per CAP restano da integrare.
 
 La conferma della tariffa salva un ordine **Ricevuto**, con indirizzi,
 righe, prezzi e spedizione copiati come valori. Il listino per paese

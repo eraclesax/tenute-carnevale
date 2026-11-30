@@ -201,6 +201,24 @@ class CheckoutFormTests(TestCase):
         self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(quotes))}), self.payment)
         self.assertEqual(Order.objects.get().shipping_cost, Decimal("5.00"))
 
+    def test_missing_weight_blocks_even_a_previously_quoted_flat_rate(self):
+        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
+        new_item = Product.objects.create(
+            name="Olio", slug="olio", price=10, active=True, available=True, stock_quantity=1,
+        )
+        self.assertIsNone(new_item.shipping_weight_kg)
+        self.client.post(new_item.get_absolute_url(), {"quantity": 1})
+        url = self.checkout + "?customer_type=business"
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        self.assertFalse(self.client.get(self.shipping).context["quotes"])
+
+        Product.objects.filter(pk=new_item.pk).update(shipping_weight_kg=0)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        Product.objects.filter(pk=new_item.pk).update(shipping_weight_kg=None)
+        self.assertFalse(self.client.post(self.shipping, {"method": method}).context["quotes"])
+        self.assertFalse(Order.objects.exists())
+
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(
             bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",

@@ -37,7 +37,7 @@ class Product(models.Model):
     available = models.BooleanField("acquistabile", default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
     shipping_weight_kg = models.DecimalField(
-        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, default=0,
+        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, null=True, blank=True,
         validators=[MinValueValidator(0)],
     )
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
