@@ -7,7 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Tenute Carnevale{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'site/site.css' %}">
+  {% block scripts %}
   <script src="{% static 'site/navigation.js' %}" defer></script>
+  {% endblock %}
 </head>
 <body>
 <a class="skip" href="#contenuto">{% translate "Vai al contenuto" %}</a>

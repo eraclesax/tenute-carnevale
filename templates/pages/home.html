@@ -10,7 +10,6 @@
     <h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
     <p>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità."
       %}</p>
-    <script src="{% static 'site/hero-video.js' %}" defer></script>
   </div>
 </section>
 <section class="editorial split wrap">
@@ -92,4 +91,9 @@
     <img src="{% static 'site/photos/d53a1621-b72aa2e.webp' %}" alt="" loading="lazy">
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/hero-video.js' %}" defer></script>
 {% endblock %}

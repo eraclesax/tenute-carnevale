@@ -20,10 +20,16 @@
       <p>{% translate "Totale con spedizione" %} <output id="shipping-total" aria-live="polite"></output></p>
       <button>{% translate "Salva l’ordine e vai al pagamento" %}</button>
     </form>
-    <script src="{% static 'site/shipping.js' %}" defer></script>
   {% else %}
     <p>{% translate "Non ci sono tariffe disponibili per questa spedizione." %}</p>
   {% endif %}
   <p><a href="{% url 'shop:checkout' %}">{% translate "Modifica i dati di spedizione" %}</a></p>
 </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  {% if quotes %}
+    <script src="{% static 'site/shipping.js' %}" defer></script>
+  {% endif %}
 {% endblock %}
