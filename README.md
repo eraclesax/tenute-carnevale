@@ -21,23 +21,57 @@ Carica la fixture degli articoli una volta su un database appena creato, prima d
 modificarli dal pannello. Contiene il testo e le date dei sette articoli
 individuati nell’indice WordPress, con i relativi permalink.
 
+## Catalogo WooCommerce
+
+Per caricare il catalogo iniziale su un database appena migrato:
+
+```sh
+mkdir -p media/products
+cp shop/fixtures/media/products/*.webp media/products/
+python manage.py loaddata prodotti_woocommerce
+```
+
+La fixture contiene nove prodotti, le rispettive immagini principali, sei
+categorie. Gli SKU assenti nel catalogo pubblico
+sono generati come `WC-<id WooCommerce>`. I prodotti esauriti restano visibili
+nelle relative schede prodotto come non disponibili. La fixture contiene uno
+snapshot dei prezzi e della disponibilità pubblici, senza quantità di magazzino.
+Caricala prima di modificare il catalogo dall’admin, poiché `loaddata`
+sovrascrive i record con le stesse chiavi primarie.
+
 ## App
 
 - `accounts` contiene il modello utente basato su `AbstractUser`, amministrato
   tramite `UserAdmin`. Django gestisce hash, validazione password, sessioni,
   gruppi, permessi, cambio e recupero password.
-- `shop` contiene categorie, prodotti, varianti e carrello. In admin crea una
-  categoria, poi un prodotto con lo slug WooCommerce e almeno una variante con
-  SKU e prezzo. Per un prodotto semplice è sufficiente una variante. Attiva il
-  prodotto per renderlo visibile. Il catalogo iniziale è vuoto.
+- `shop` contiene categorie, prodotti e carrello. Prezzo, SKU, visibilità e
+  disponibilità si impostano direttamente sul prodotto.
+- `confezionamento` contiene le confezioni collegate ai prodotti. In admin si
+  impostano disponibilità, costo in euro, dimensioni in centimetri e peso in
+  chilogrammi. L'assegnazione automatica sarà definita insieme al checkout.
 - `blog` contiene articoli, bozze, pubblicazione programmata e immagini.
   La data di pubblicazione vuota mantiene l’articolo in bozza.
 - `pages` contiene le pagine istituzionali e il modulo di contatto.
 
+## Listini e tariffe di spedizione
+
+In admin, configura le fasce e associa a ciascuna i suoi paesi. La fascia
+predefinita copre i paesi validi senza associazione. Un paese sconosciuto o un
+prezzo mancante non produce un prezzo per fascia. La fixture usa i prezzi
+WooCommerce per il listino **Italia** e configura **Altri** come fascia
+predefinita, con importi da compilare. Catalogo e carrello attuali continuano
+a usare il campo prezzo del prodotto fino all'integrazione del paese di consegna.
+
+In `confezionamento`, assegna i paesi alle zone di spedizione e inserisci le
+tariffe per servizio, zona e soglia massima di peso in chilogrammi. Ogni soglia
+è inclusiva. Non sono inclusi importi di esempio. Il checkout dovrà calcolare
+il peso tariffabile dopo la scelta dei colli e poi applicare la tariffa o
+richiedere un preventivo al corriere.
+
 ## Checkout e configurazione
 
-Il carrello salvato nella sessione rilegge i prezzi e la visibilità delle
-varianti dal catalogo. Il checkout mostra il subtotale dei prodotti. La conferma
+Il carrello salvato nella sessione rilegge i prezzi e la visibilità e la disponibilità dei
+prodotti dal catalogo. Il checkout mostra il subtotale dei prodotti. La conferma
 degli ordini resta disattivata fino alla definizione di pagamento, spedizione e
 scorte, incluse le condizioni per prenotare e rilasciare le quantità.
 

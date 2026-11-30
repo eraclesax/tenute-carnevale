@@ -1,9 +1,9 @@
 <ul class="cart-lines">
 {% for line in lines %}
   <li>
-    <div><a href="{{ line.variant.product.get_absolute_url }}">{{ line.variant.product }}</a> · {{ line.variant.name }}</div>
-    <div>{{ line.quantity }} × {{ line.variant.price }} € · <strong>{{ line.total }} €</strong></div>
-    {% if editable %}<form method="post" action="{% url 'shop:update_cart' line.variant.pk %}">
+    <div><a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a></div>
+    <div>{{ line.quantity }} × {{ line.product.price }} € · <strong>{{ line.total }} €</strong></div>
+    {% if editable %}<form method="post" action="{% url 'shop:update_cart' line.product.pk %}">
       {% csrf_token %}
       <label>Quantità <input type="number" name="quantity" min="1" max="999" required value="{{ line.quantity }}"></label>
       <button>Aggiorna</button>
