@@ -31,7 +31,7 @@ h2 { font-size: clamp(1.45rem, 3vw, 2.5rem); }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: .35rem .5rem;
-  padding-block: .5rem;
+  padding-block: 1rem;
 }
 .brand { justify-self: start; }
 .brand img { width: clamp(7.5rem, 34vw, 12.0625rem); height: auto; }
@@ -56,7 +56,7 @@ h2 { font-size: clamp(1.45rem, 3vw, 2.5rem); }
 #menu-toggle[hidden], .header-actions:has(#menu-toggle:not([hidden])[aria-expanded="false"]) + nav { display: none; }
 
 .header-icon { display: inline-block; position: relative; flex: none; width: 1.15rem; height: 1.15rem; }
-.bag-icon { border: 2px solid currentColor; border-radius: .16rem; height: .9rem; margin-top: .25rem; }
+.bag-icon { border: 2px solid currentColor; border-radius: .16rem; height: .8rem; margin-top: .25rem; }
 .bag-icon::before {
   content: "";
   position: absolute;
