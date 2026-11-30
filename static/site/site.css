@@ -147,7 +147,10 @@ summary { cursor: pointer; }
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
+  opacity: 0;
+  transition: opacity .3s ease;
 }
+.hero-video.is-playing { opacity: 1; }
 .hero-video:has(iframe)::after {
   content: "";
   position: absolute;
@@ -165,7 +168,8 @@ summary { cursor: pointer; }
   transform: translate(-50%, -50%);
   border: 0;
 }
-.hero-video-link { margin-inline-start: .25rem; }
+.hero-video-toggle { margin-inline-start: .25rem; }
+.hero-video-toggle[hidden] { display: none; }
 .hero h1 { font-size: clamp(2.25rem, 5.5vw, 4.75rem); }
 .hero p { max-width: 33rem; font-size: clamp(1.1rem, 2.5vw, 1.45rem); }
 .hero .hero-button { background: var(--surface); border-color: var(--surface); color: var(--wine); }

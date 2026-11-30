@@ -1,29 +1,59 @@
-const videoLink = document.querySelector(".hero-video-link");
-const videoContainer = document.querySelector(".hero-video");
-const videoToggle = document.createElement("button");
+const heroVideo = document.querySelector(".hero-video");
+const videoToggle = document.querySelector(".hero-video-toggle");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const videoId = "0BaCcUcnoLc";
 
-videoToggle.type = "button";
-videoToggle.className = videoLink.className;
-videoToggle.setAttribute("aria-label", "YouTube");
-videoToggle.setAttribute("aria-pressed", "false");
-videoToggle.textContent = videoLink.textContent;
-videoLink.replaceWith(videoToggle);
+/** Carica il player YouTube dopo il caricamento della pagina e avvia il video muto. */
+function loadHeroVideo() {
+  if (reducedMotion.matches) return;
 
-/** Avvia o interrompe il video rimuovendo il player quando viene fermato. */
-function toggleHeroVideo() {
-  const playing = videoToggle.getAttribute("aria-pressed") === "true";
-  if (playing) {
-    videoContainer.replaceChildren();
-  } else {
-    const player = document.createElement("iframe");
-    player.title = "YouTube";
-    player.src = videoLink.dataset.embed;
-    player.allow = "autoplay; encrypted-media";
-    player.tabIndex = -1;
-    videoContainer.append(player);
-  }
-  videoToggle.setAttribute("aria-pressed", String(!playing));
-  videoToggle.textContent = playing ? videoLink.textContent : "■ YouTube";
+  window.onYouTubeIframeAPIReady = () => {
+    const player = new YT.Player("hero-player", {
+      host: "https://www.youtube-nocookie.com",
+      videoId,
+      playerVars: {
+        origin: window.location.origin,
+        playsinline: 1,
+        loop: 1,
+        playlist: videoId,
+        controls: 0,
+        disablekb: 1,
+      },
+      events: {
+        onReady({ target }) {
+          target.getIframe().tabIndex = -1;
+          target.mute();
+          if (!reducedMotion.matches) target.playVideo();
+        },
+        onStateChange({ data }) {
+          // Il caricamento dell'iframe può precedere di molto il primo fotogramma.
+          if (data === YT.PlayerState.PLAYING) {
+            heroVideo.classList.add("is-playing");
+            videoToggle.hidden = false;
+            videoToggle.setAttribute("aria-pressed", "true");
+          } else if (data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) {
+            videoToggle.setAttribute("aria-pressed", "false");
+          }
+        },
+        onError() {
+          heroVideo.classList.remove("is-playing");
+          videoToggle.hidden = true;
+        },
+      },
+    });
+
+    videoToggle.addEventListener("click", () => {
+      if (videoToggle.getAttribute("aria-pressed") === "true") player.pauseVideo();
+      else player.playVideo();
+    });
+    reducedMotion.addEventListener("change", (event) => {
+      if (event.matches && typeof player.pauseVideo === "function") player.pauseVideo();
+    });
+  };
+
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  document.head.append(api);
 }
 
-videoToggle.addEventListener("click", toggleHeroVideo);
+window.addEventListener("load", loadHeroVideo, { once: true });
