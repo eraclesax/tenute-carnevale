@@ -1,5 +1,4 @@
 const heroVideo = document.querySelector(".hero-video");
-const videoToggle = document.querySelector(".hero-video-toggle");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const videoId = "0BaCcUcnoLc";
 
@@ -18,6 +17,7 @@ function loadHeroVideo() {
         playlist: videoId,
         controls: 0,
         disablekb: 1,
+        fs: 0,
       },
       events: {
         onReady({ target }) {
@@ -29,23 +29,14 @@ function loadHeroVideo() {
           // Il caricamento dell'iframe può precedere di molto il primo fotogramma.
           if (data === YT.PlayerState.PLAYING) {
             heroVideo.classList.add("is-playing");
-            videoToggle.hidden = false;
-            videoToggle.setAttribute("aria-pressed", "true");
-          } else if (data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) {
-            videoToggle.setAttribute("aria-pressed", "false");
           }
         },
         onError() {
           heroVideo.classList.remove("is-playing");
-          videoToggle.hidden = true;
         },
       },
     });
 
-    videoToggle.addEventListener("click", () => {
-      if (videoToggle.getAttribute("aria-pressed") === "true") player.pauseVideo();
-      else player.playVideo();
-    });
     reducedMotion.addEventListener("change", (event) => {
       if (event.matches && typeof player.pauseVideo === "function") player.pauseVideo();
     });

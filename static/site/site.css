@@ -168,12 +168,8 @@ summary { cursor: pointer; }
   transform: translate(-50%, -50%);
   border: 0;
 }
-.hero-video-toggle { margin-inline-start: .25rem; }
-.hero-video-toggle[hidden] { display: none; }
 .hero h1 { font-size: clamp(2.25rem, 5.5vw, 4.75rem); }
 .hero p { max-width: 33rem; font-size: clamp(1.1rem, 2.5vw, 1.45rem); }
-.hero .hero-button { background: var(--surface); border-color: var(--surface); color: var(--wine); }
-.hero .hero-button:hover { background: #f0e2d0; }
 .editorial { padding-block: clamp(1.25rem, 4vw, 3.5rem); }
 .editorial h2:first-child { margin-top: 0; }
 .split, .product { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 5vw, 4rem); align-items: center; }
