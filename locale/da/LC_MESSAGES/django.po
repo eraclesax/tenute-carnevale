@@ -1047,3 +1047,15 @@ msgid ""
 msgstr ""
 "Prisen eller lagerbeholdningen er ændret. Gennemgå kurven, før du "
 "fortsætter."
+
+msgid "Annullato"
+msgstr "Annulleret"
+
+msgid "Paga con Stripe"
+msgstr "Betal med Stripe"
+
+msgid "Stripe non è disponibile al momento. Riprova tra poco."
+msgstr "Stripe er midlertidigt utilgængelig. Prøv igen om lidt."
+
+msgid "La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."
+msgstr "Stripe-sessionen er ikke længere åben. Tjek ordrens status."

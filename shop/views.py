@@ -1,5 +1,8 @@
+import logging
 from decimal import Decimal
 from uuid import uuid4
+
+import stripe
 
 from django.contrib import messages
 from django.db import transaction
@@ -19,6 +22,10 @@ from .models import Category, Order, OrderLine, OrderSettings, Product
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_stock
 from .shipping import shipping_quotes
+from .stripe_checkout import start_checkout, stripe_configured
+
+
+logger = logging.getLogger(__name__)
 
 
 def catalog(request, slug=None):
@@ -220,6 +227,7 @@ def checkout_shipping(request):
                         "language": get_language(),
                         "accepted_at": timezone.now() if config.auto_accept_orders else None,
                         "shipping_method": str(rate.servizio),
+                        "stock_reserved": True,
                         "shipping_cost": rate.importo,
                         "subtotal": context["subtotal"],
                     })
@@ -227,7 +235,7 @@ def checkout_shipping(request):
                         deduct_order_stock(lines)
                         OrderLine.objects.bulk_create([
                             OrderLine(
-                                order=order, product_name=line["product"].name,
+                                order=order, product=line["product"], product_name=line["product"].name,
                                 product_sku=line["product"].sku or "", quantity=line["quantity"],
                                 unit_price=line["product"].price,
                             )
@@ -264,10 +272,33 @@ def checkout_payment(request):
     bank_transfer_available = bool(
         config.bank_transfer_enabled and iban and beneficiary
         and order.status == Order.Status.RECEIVED and order.accepted_at
+        and order.payment_method in ("", "bank_transfer")
+    )
+    stripe_available = bool(
+        config.stripe_enabled and stripe_configured() and order.stock_reserved
+        and order.status == Order.Status.RECEIVED and order.accepted_at
+        and order.currency == "EUR" and order.total >= Decimal("0.50")
+        and order.payment_method in ("", "stripe")
     )
     if request.method == "POST":
-        if bank_transfer_available and request.POST.get("method") == "bank_transfer":
-            Order.objects.filter(pk=order.pk, status=Order.Status.RECEIVED).update(payment_method="bank_transfer")
+        method = request.POST.get("method")
+        if stripe_available and method == "stripe":
+            try:
+                stripe_url = start_checkout(order)
+            except stripe.StripeError as exc:
+                logger.warning("Errore Stripe Checkout per l’ordine %s (%s).", order.reference, type(exc).__name__)
+                messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
+            else:
+                if stripe_url:
+                    return redirect(stripe_url)
+                messages.info(request, _("La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."))
+        elif bank_transfer_available and method == "bank_transfer":
+            updated = Order.objects.filter(
+                pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False,
+                payment_method__in=("", "bank_transfer"),
+            ).update(payment_method="bank_transfer")
+            if not updated:
+                messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
         else:
             messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
         return redirect("shop:checkout_payment")
@@ -277,4 +308,5 @@ def checkout_payment(request):
         "iban": iban if bank_transfer_available and order.payment_method == "bank_transfer" else "",
         "beneficiary": beneficiary,
         "awaiting_review": not order.accepted_at,
+        "stripe_available": stripe_available,
     })

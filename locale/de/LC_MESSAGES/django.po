@@ -1073,3 +1073,17 @@ msgid ""
 msgstr ""
 "Ein Preis oder Lagerbestand hat sich geändert. Prüfen Sie Ihren Warenkorb, "
 "bevor Sie fortfahren."
+
+msgid "Annullato"
+msgstr "Storniert"
+
+msgid "Paga con Stripe"
+msgstr "Mit Stripe bezahlen"
+
+msgid "Stripe non è disponibile al momento. Riprova tra poco."
+msgstr ""
+"Stripe ist derzeit nicht verfügbar. Bitte versuchen Sie es in Kürze erneut."
+
+msgid "La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."
+msgstr ""
+"Die Stripe-Sitzung ist nicht mehr geöffnet. Prüfen Sie den Bestellstatus."

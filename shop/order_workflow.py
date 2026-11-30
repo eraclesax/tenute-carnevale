@@ -8,7 +8,9 @@ from .notifications import notify_customer
 
 def next_step(order):
     if order.status == Order.Status.RECEIVED:
-        return "confirm_payment" if order.accepted_at else "accept"
+        if not order.accepted_at:
+            return "accept"
+        return "confirm_payment" if order.payment_method != "stripe" else None
     if order.status == Order.Status.PROCESSING:
         return "ship"
     return None
@@ -22,8 +24,8 @@ def advance_order(order, step, *, notify, tracking_number=""):
         pending = pending.filter(status=Order.Status.RECEIVED, accepted_at__isnull=True)
         fields = {"accepted_at": now}
     elif step == "confirm_payment":
-        pending = pending.filter(status=Order.Status.RECEIVED, accepted_at__isnull=False)
-        fields = {"status": Order.Status.PROCESSING, "payment_confirmed_at": now}
+        pending = pending.filter(status=Order.Status.RECEIVED, accepted_at__isnull=False).exclude(payment_method="stripe")
+        fields = {"status": Order.Status.PROCESSING, "payment_confirmed_at": now, "stock_reserved": False}
     elif step == "ship":
         pending = pending.filter(status=Order.Status.PROCESSING)
         fields = {"status": Order.Status.SHIPPED, "shipped_at": now, "tracking_number": tracking_number}

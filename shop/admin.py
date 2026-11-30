@@ -131,7 +131,7 @@ class OrderAdmin(admin.ModelAdmin):
 class OrderSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
         ("Metodi di pagamento", {"fields": (
-            "bank_transfer_enabled", "bank_transfer_iban", "bank_transfer_beneficiary",
+            "bank_transfer_enabled", "bank_transfer_iban", "bank_transfer_beneficiary", "stripe_enabled",
         )}),
         ("Ordini e avvisi", {"fields": ("auto_accept_orders", "notification_email")}),
     )

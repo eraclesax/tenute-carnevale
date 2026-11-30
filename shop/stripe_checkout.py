@@ -1,0 +1,166 @@
+import logging
+from datetime import timedelta
+from urllib.parse import urlsplit
+from uuid import UUID
+
+import stripe
+from django.conf import settings
+from django.db import transaction
+from django.db.models import F, Q
+from django.http import HttpResponse
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import override
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from .models import Order, Product
+from .notifications import notify_customer
+
+logger = logging.getLogger(__name__)
+CHECKOUT_DURATION = timedelta(hours=1)
+EVENT_TYPES = {"checkout.session.completed", "checkout.session.expired"}
+
+
+def stripe_configured():
+    try:
+        base = urlsplit(settings.STRIPE_PUBLIC_BASE_URL)
+        hostname = base.hostname
+        base.port  # Validate an explicitly configured port.
+    except ValueError:
+        return False
+    return bool(
+        settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET
+        and hostname and not (base.username or base.password or base.query or base.fragment or base.path)
+        and (base.scheme == "https" or (
+            base.scheme == "http" and hostname in {"localhost", "127.0.0.1", "::1"}
+        ))
+    )
+
+
+def eligible_orders():
+    return Order.objects.filter(
+        status=Order.Status.RECEIVED, accepted_at__isnull=False, stock_reserved=True,
+    )
+
+
+def amount_in_cents(order):
+    # Every current order is denominated in EUR, with a two-decimal total.
+    return int(order.total * 100)
+
+
+def start_checkout(order):
+    now = timezone.now()
+    eligible = eligible_orders().filter(pk=order.pk)
+    eligible.filter(payment_method="").update(payment_method="stripe", stripe_started_at=now)
+    order = eligible.filter(payment_method="stripe").first()
+    if order is None:
+        return None
+
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    if order.stripe_session_id:
+        checkout = sessions.retrieve(order.stripe_session_id)
+    else:
+        expires_at = order.stripe_started_at + CHECKOUT_DURATION
+        if now >= expires_at:
+            return None
+        reference = str(order.reference)
+        with override(order.language):
+            return_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:checkout_payment")
+        checkout = sessions.create({
+            "mode": "payment",
+            "payment_method_types": ["card"],
+            "adaptive_pricing": {"enabled": False},
+            "client_reference_id": reference,
+            "metadata": {"tenute_order_reference": reference},
+            "customer_email": order.email,
+            "success_url": return_url,
+            "cancel_url": return_url,
+            "expires_at": int(expires_at.timestamp()),
+            "line_items": [{
+                "quantity": 1,
+                "price_data": {
+                    "currency": order.currency.lower(),
+                    "unit_amount": amount_in_cents(order),
+                    "product_data": {"name": f"Tenute Carnevale · {reference}"},
+                },
+            }],
+        }, options={"idempotency_key": f"tenute-order-{reference}"})
+        attached = eligible.filter(payment_method="stripe", stripe_session_id__isnull=True).update(
+            stripe_session_id=checkout.id,
+        )
+        if not attached and not eligible.filter(payment_method="stripe", stripe_session_id=checkout.id).exists():
+            return None
+
+    if checkout.status == "open" and checkout.url:
+        return checkout.url
+    return None
+
+
+@transaction.atomic
+def apply_checkout_event(event_type, session):
+    metadata = session.get("metadata") or {}
+    reference = metadata.get("tenute_order_reference")
+    if not reference:
+        return
+    try:
+        reference = UUID(reference)
+    except (ValueError, AttributeError, TypeError):
+        return
+
+    order = Order.objects.filter(reference=reference, payment_method="stripe").first()
+    if order is None:
+        return
+    session_id = session.get("id")
+    if (
+        not session_id
+        or session.get("mode") != "payment"
+        or session.get("client_reference_id") != str(reference)
+        or session.get("currency") != order.currency.lower()
+        or session.get("amount_total") != amount_in_cents(order)
+        or (order.stripe_session_id and order.stripe_session_id != session_id)
+    ):
+        logger.warning("Evento Stripe con dati discordanti per l’ordine %s.", reference)
+        return
+
+    pending = eligible_orders().filter(pk=order.pk, payment_method="stripe").filter(
+        Q(stripe_session_id=session_id) | Q(stripe_session_id__isnull=True),
+    )
+    if event_type == "checkout.session.completed" and session.get("payment_status") == "paid" and session.get("status") == "complete":
+        updated = pending.update(
+            stripe_session_id=session_id, status=Order.Status.PROCESSING,
+            payment_confirmed_at=timezone.now(), stock_reserved=False,
+        )
+        if updated:
+            order.refresh_from_db()
+            notify_customer(order)
+    elif event_type == "checkout.session.expired" and session.get("status") == "expired" and session.get("payment_status") == "unpaid":
+        updated = pending.update(
+            stripe_session_id=session_id, status=Order.Status.CANCELLED, stock_reserved=False,
+        )
+        if updated:
+            for line in order.lines.exclude(product_id=None).order_by("product_id"):
+                Product.objects.filter(pk=line.product_id).update(stock_quantity=F("stock_quantity") + line.quantity)
+
+
+@csrf_exempt
+@require_POST
+def stripe_webhook(request):
+    if not settings.STRIPE_WEBHOOK_SECRET:
+        return HttpResponse(status=503)
+    try:
+        event = stripe.Webhook.construct_event(
+            request.body, request.headers.get("Stripe-Signature", ""), settings.STRIPE_WEBHOOK_SECRET,
+        )
+    except (ValueError, stripe.SignatureVerificationError):
+        return HttpResponse(status=400)
+
+    if event["type"] in EVENT_TYPES:
+        key = settings.STRIPE_SECRET_KEY
+        is_live = event["livemode"]
+        if (key.startswith(("sk_test_", "rk_test_")) and is_live) or (
+            key.startswith(("sk_live_", "rk_live_")) and not is_live
+        ):
+            return HttpResponse(status=400)
+        apply_checkout_event(event["type"], event["data"]["object"].to_dict())
+    return HttpResponse(status=200)

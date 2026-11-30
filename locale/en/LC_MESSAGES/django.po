@@ -1048,3 +1048,15 @@ msgid ""
 "Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."
 msgstr ""
 "A price or stock level has changed. Review your cart before continuing."
+
+msgid "Annullato"
+msgstr "Cancelled"
+
+msgid "Paga con Stripe"
+msgstr "Pay with Stripe"
+
+msgid "Stripe non è disponibile al momento. Riprova tra poco."
+msgstr "Stripe is currently unavailable. Please try again shortly."
+
+msgid "La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."
+msgstr "The Stripe session is no longer open. Check the order status."

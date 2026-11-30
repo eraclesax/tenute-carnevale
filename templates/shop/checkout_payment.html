@@ -21,10 +21,11 @@
     <p>IBAN · {{ iban }}</p>
     <p>{% translate "Causale" %} · {{ order.reference }}</p>
     <p>{% translate "L’ordine è in attesa di pagamento." %}</p>
-  {% elif bank_transfer_available %}
+  {% elif bank_transfer_available or stripe_available %}
     <form method="post">
       {% csrf_token %}
-      <button name="method" value="bank_transfer">{% translate "Scegli bonifico bancario" %}</button>
+      {% if stripe_available %}<button name="method" value="stripe">{% translate "Paga con Stripe" %}</button>{% endif %}
+      {% if bank_transfer_available %}<button name="method" value="bank_transfer">{% translate "Scegli bonifico bancario" %}</button>{% endif %}
     </form>
   {% elif order.status == "received" %}
     <p>{% translate "Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento." %}</p>

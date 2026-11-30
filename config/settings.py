@@ -158,3 +158,7 @@ TRUSTED_PROXY_NETWORKS = tuple(
     for network in os.environ.get("DJANGO_TRUSTED_PROXY_NETWORKS", "").split(",")
     if network.strip()
 )
+
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "").strip()
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()
+STRIPE_PUBLIC_BASE_URL = os.environ.get("STRIPE_PUBLIC_BASE_URL", "").strip().rstrip("/")

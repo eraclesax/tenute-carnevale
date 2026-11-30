@@ -203,6 +203,7 @@ class Order(models.Model):
         RECEIVED = "received", _("Ricevuto")
         PROCESSING = "processing", _("In elaborazione")
         SHIPPED = "shipped", _("Spedito")
+        CANCELLED = "cancelled", _("Annullato")
 
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -242,6 +243,9 @@ class Order(models.Model):
 
     shipping_method = models.CharField(max_length=250)
     payment_method = models.CharField(max_length=40, blank=True)
+    stock_reserved = models.BooleanField(default=False, editable=False)
+    stripe_session_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
+    stripe_started_at = models.DateTimeField(null=True, blank=True, editable=False)
     shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
@@ -261,6 +265,7 @@ class Order(models.Model):
 
 class OrderLine(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     product_name = models.CharField(max_length=180)
     product_sku = models.CharField(max_length=64, blank=True)
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
@@ -274,6 +279,7 @@ class OrderLine(models.Model):
 class OrderSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     bank_transfer_enabled = models.BooleanField("bonifico bancario attivo", default=False)
+    stripe_enabled = models.BooleanField("Stripe Checkout attivo", default=False)
     bank_transfer_iban = models.CharField("IBAN", max_length=34, blank=True)
     bank_transfer_beneficiary = models.CharField("intestatario del conto", max_length=200, blank=True)
     notification_email = models.EmailField("email per gli avvisi", blank=True)

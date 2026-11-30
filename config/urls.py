@@ -5,9 +5,11 @@ from django.contrib import admin
 from django.urls import include, path
 
 from pages.views import switch_language
+from shop.stripe_checkout import stripe_webhook
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("stripe/webhook/", stripe_webhook, name="stripe_webhook"),
     path("mail/", include("mail.urls")),
     path("i18n/setlang/", switch_language, name="set_language"),
 ]

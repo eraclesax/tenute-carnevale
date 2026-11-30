@@ -129,8 +129,9 @@ facoltativo dell'email. Le notifiche usano il backend email di Django.
 Alla conferma della spedizione, la creazione dell'ordine e lo scarico delle
 quantità avvengono nella stessa transazione prima del pagamento. Se nel
 frattempo prezzo o disponibilità cambiano, il cliente torna al carrello.
-Gli ordini non pagati o annullati non reintegrano ancora le scorte
-automaticamente.
+La scadenza di una sessione Stripe aperta e non pagata annulla l'ordine
+e reintegra le scorte. Gli ordini senza sessione Stripe richiedono ancora
+una gestione manuale delle scorte.
 
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.
@@ -144,6 +145,43 @@ Per un ambiente HTTPS configura `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` e
 `DJANGO_CONTACT_EMAIL`. Il server di produzione deve servire gli statici
 raccolti con `collectstatic` e conservare separatamente i file caricati in
 `MEDIA_ROOT`.
+
+## Stripe Checkout
+
+Stripe è disattivato per impostazione predefinita. Installa le dipendenze e
+applica le migrazioni con `pip install -r requirements.txt` e
+`python manage.py migrate`. Configura i segreti nell'ambiente di Gunicorn:
+
+```sh
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_PUBLIC_BASE_URL=https://shop.example.com
+```
+
+Usa come URL di base l'origine del sito, senza percorsi. In locale è ammesso
+anche `http://localhost:8000`. Nella Dashboard Stripe, in modalità test,
+crea un webhook di tipo snapshot per il tuo account. Imposta come destinazione
+`https://shop.example.com/stripe/webhook/` e abilita questi eventi:
+
+- `checkout.session.completed`
+- `checkout.session.expired`
+
+Poi attiva **Stripe Checkout** in **Shop → Impostazioni ordini e pagamenti**.
+Prova con un nuovo ordine accettato: Stripe simula il pagamento su una pagina
+ospitata e Django lo conferma solo dopo il webhook. In locale puoi inoltrare
+gli eventi con Stripe CLI e usare il segreto stampato dal comando:
+
+```sh
+stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:8000/stripe/webhook/
+```
+
+La sessione resta aperta per un'ora. Quando arriva un pagamento verificato,
+l'ordine passa a **In elaborazione** e parte l'email. Se arriva la scadenza
+senza incasso, passa ad **Annullato** e i prodotti tornano a magazzino. I
+webhook ripetuti non duplicano queste operazioni. Disattivare Stripe nell'admin
+impedisce di avviare il pagamento dallo shop e lascia operativi i webhook
+per le sessioni già aperte. Gli ordini creati prima di questa integrazione
+non hanno una prenotazione tracciata e continuano con il flusso precedente.
 
 ## Lingue e traduzioni
 
