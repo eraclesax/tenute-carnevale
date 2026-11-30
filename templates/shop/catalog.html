@@ -15,11 +15,7 @@
   </div>
   <div class="cards">
     {% for item in products %}
-    <article class="card">
-      {% if item.image %}<a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img src="{{ item.image.url }}" alt="" loading="lazy"></a>{% endif %}
-      <div><h2><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h2>
-      {% if item.available %}<p>{{ item.price }} €</p>{% else %}<p>Al momento non disponibile.</p>{% endif %}</div>
-    </article>
+    {% include "shop/product_card.html" %}
     {% empty %}<p>Nessun prodotto trovato.</p>{% endfor %}
   </div>
 </div>{% endblock %}

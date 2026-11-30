@@ -6,4 +6,27 @@
   <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}</p>
   {% if post.image %}<img src="{{ post.image.url }}" alt="">{% endif %}
   {{ post.body|linebreaks }}
+  {% if specs %}
+    <section class="detail-section">
+      <h2>Caratteristiche</h2>
+      {% include "characteristics.html" %}
+    </section>
+  {% endif %}
+  <section id="commenti" class="detail-section">
+    <h2>Commenti</h2>
+    {% for comment in comments %}
+      <article class="feedback">
+        <h3>{{ comment.nome_utente }}</h3>
+        <p><time datetime="{{ comment.data|date:'c' }}">{{ comment.data|date:"j F Y" }}</time></p>
+        {{ comment.descrizione|linebreaks }}
+        {% if comment.foto %}<img src="{{ comment.foto.url }}" alt="Foto allegata al commento" loading="lazy">{% endif %}
+      </article>
+    {% empty %}<p>Non ci sono ancora commenti.</p>{% endfor %}
+    <h3>Scrivi un commento</h3>
+    <form method="post" enctype="multipart/form-data" action="#commenti">
+      {% csrf_token %}
+      {{ comment_form.as_p }}
+      <button>Invia commento</button>
+    </form>
+  </section>
 </article>{% endblock %}

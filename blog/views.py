@@ -1,6 +1,9 @@
+from django.contrib import messages
+from django.shortcuts import redirect
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
+from .forms import CommentoForm
 from .models import Post
 
 
@@ -14,4 +17,21 @@ class PostList(PublishedPosts, ListView):
 
 
 class PostDetail(PublishedPosts, DetailView):
-    pass
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if "comment_form" not in context:
+            context["comment_form"] = CommentoForm()
+        context["comments"] = self.object.commenti.filter(approvato=True)
+        context["specs"] = self.object.caratteristiche.select_related("caratteristica")
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        form = CommentoForm(request.POST, request.FILES)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.post = self.object
+            comment.save()
+            messages.success(request, "Commento ricevuto e in attesa di moderazione.")
+            return redirect(f"{self.object.get_absolute_url()}#commenti")
+        return self.render_to_response(self.get_context_data(comment_form=form))

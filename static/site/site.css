@@ -98,3 +98,19 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
   .split, .product { grid-template-columns: 1fr; }
   .split:nth-of-type(odd) > .photos { order: initial; }
 }
+.product-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.product-gallery a:first-child { grid-column: 1 / -1; }
+.product-gallery img { width: 100%; max-height: 34rem; object-fit: contain; }
+.product-card-title { font-size: 1.4rem; margin: 0; }
+.detail-section { margin-top: 3rem; }
+.characteristics > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 2fr;
+  gap: 1rem;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.characteristics dt { font-weight: 600; overflow-wrap: anywhere; }
+.characteristics dd { margin: 0; overflow-wrap: anywhere; }
+.feedback { border-bottom: 1px solid var(--line); padding-block: .75rem; overflow-wrap: anywhere; }
+.feedback img { max-width: min(100%, 20rem); }

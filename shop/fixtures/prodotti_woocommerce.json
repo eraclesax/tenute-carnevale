@@ -53,13 +53,20 @@
     "fields": {
       "name": "Olio Biologico “don Felice” – Lattina da 5 litri",
       "slug": "olio-don-felice-2021-lattina-da-5-litri",
-      "category": 35,
       "description": "Il Formato\n\nLattina da cinque litri.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (vedi anche Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della lattina è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
-      "image": "products/olio-don-felice-2021-lattina-da-5-litri.webp",
       "active": true,
       "sku": "WC-875",
       "price": "75.00",
-      "available": true
+      "available": true,
+      "categories": [
+        35
+      ],
+      "thumbnail": "products/olio-don-felice-2021-lattina-da-5-litri-mini.webp",
+      "related_products": [
+        877,
+        880,
+        1019
+      ]
     }
   },
   {
@@ -68,13 +75,20 @@
     "fields": {
       "name": "Olio Biologico “don Felice” – Bottiglia da 0,75 litri",
       "slug": "olio-don-felice-2021-bottiglia-da-075-litri",
-      "category": 35,
       "description": "Il Formato\n\nBottiglia in vetro opaco da 0,75 litri.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (visita la pagina Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: Il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della bottiglia è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
-      "image": "products/olio-don-felice-2021-bottiglia-da-075-litri.webp",
       "active": true,
       "sku": "WC-877",
       "price": "12.00",
-      "available": false
+      "available": false,
+      "categories": [
+        35
+      ],
+      "thumbnail": "products/olio-don-felice-2021-bottiglia-da-075-litri-mini.webp",
+      "related_products": [
+        875,
+        880,
+        1019
+      ]
     }
   },
   {
@@ -83,13 +97,20 @@
     "fields": {
       "name": "Olio Biologico “don Felice” – Anforetta da 0,25 litri",
       "slug": "olio-don-felice-2021-anforetta-da-025-litri",
-      "category": 35,
       "description": "Il Formato\n\nAnforetta in vetro opaco da 0,25 litri. Ideale come oliera grazie al beccuccio curvo.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (vedi anche Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: Il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della bottiglia è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
-      "image": "products/olio-don-felice-2021-anforetta-da-025-litri.webp",
       "active": true,
       "sku": "WC-880",
       "price": "6.50",
-      "available": false
+      "available": false,
+      "categories": [
+        35
+      ],
+      "thumbnail": "products/olio-don-felice-2021-anforetta-da-025-litri-mini.webp",
+      "related_products": [
+        875,
+        877,
+        1019
+      ]
     }
   },
   {
@@ -98,13 +119,20 @@
     "fields": {
       "name": "Olio Biologico “don Felice” – Bottiglia da 0,25 litri",
       "slug": "olio-don-felice-2021-bottiglia-da-025-litri",
-      "category": 35,
       "description": "Il Formato\n\nBottiglia in vetro opaco da 0,25 litri. Ideale come oliera o per l’uso nella ristorazione.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (vedi anche Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: Il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della bottiglia è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
-      "image": "products/olio-don-felice-2021-bottiglia-da-025-litri.webp",
       "active": true,
       "sku": "WC-1019",
       "price": "5.50",
-      "available": false
+      "available": false,
+      "categories": [
+        35
+      ],
+      "thumbnail": "products/olio-don-felice-2021-bottiglia-da-025-litri-mini.webp",
+      "related_products": [
+        875,
+        877,
+        880
+      ]
     }
   },
   {
@@ -113,13 +141,21 @@
     "fields": {
       "name": "Artemis – Uno sguardo alla Bellezza",
       "slug": "artemis",
-      "category": 96,
       "description": "Uno sguardo alla Bellezza\n\nArtemis è l’Aglianico del Vulture IGT rosato con cui la nostra Azienda esce dagli schemi e reinterpreta l’Aglianico stesso.\n\nArtemis è un rosato leggermente frizzante, dal profumo intenso ma aggraziato e floreale, e dal corpo fresco e vivace. È ottimo da assaporare durante gli aperitivi, e accompagna egregiamente qualsiasi dessert. Ad ogni sorso, il bouquet di profumi richiama i giovani frutti rossi di bosco e la rosa canina, poi invade i sensi, e non è mai soverchiato dall’intensità del sapore. Nonostante sia al 100% uno di loro, non eredita la tipica tannicità o alcolicità degli altri Aglianico, permettendo a questo vitigno di aprirsi ad apprezzamenti e gusti più giovani e moderni.\n\nUn vitigno storicamente protagonista tra i rossi dai toni più intensi nel colore e nel carattere si esprime invece con grande successo, in questa occasione, in una nuova veste di bellezza ed eleganza. Artemis è il perfetto equilibrio tra queste due dimensioni e la durezza dell’Aglianico, ed è per questo che porta il nome della dea della caccia, del tiro con l’arco e delle giovani donne: una entità che in sé convoglia forza e grazia.\n\nL’etichetta, leggera e raffinata anch’essa ma ricca di significato, traduce in senso grafico quello che al palato proverete con questo vino. Su di essa è raffigurata la dea Artemide erta in tutta la sua bellezza, intenta a tendere un ampio arco che diventa calice di vino tra le sue braccia. Rappresenta quindi, per noi, la dualità tra forza ed eleganza che i nostri enologi hanno ottenuto in questo vino.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Aglianico del Vulture 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2024\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 500 metri slm\n\nMaturazione di circa un anno in serbatoi di acciaio dove avviene anche la fermentazione malolattica\n\nAffinato in bottiglia per almeno 6 mesi\n\nCaratteristiche e consumazione\n\nRosato leggermente frizzante di colore rosa brillante, tendente al arancio scuro\n\nProfumi di giovani frutti rossi di bosco e rosa canina\n\nAccompagna egregiamente aperitivi, aperitivi a base di salumi, dessert e dolci\n\nServire ad una temperatura di 14°C",
-      "image": "products/artemis.webp",
       "active": true,
       "sku": "WC-1038",
       "price": "12.00",
-      "available": true
+      "available": true,
+      "categories": [
+        96
+      ],
+      "thumbnail": "products/artemis-mini.webp",
+      "related_products": [
+        1043,
+        1054,
+        1056,
+        1159
+      ]
     }
   },
   {
@@ -128,13 +164,21 @@
     "fields": {
       "name": "Anima Mundi – Un omaggio alla Natura",
       "slug": "anima-mundi",
-      "category": 94,
       "description": "Un omaggio alla Natura\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Aglianico del Vulture 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2018\n\nUve coltivate in C/da Macarico Piccolo e C.da Fontana Bianca – Barile (PZ), zone con terreni rispettivamente vulcanico e tufaceo. L’altitudine varia dai 400 ai 550 metri slm\n\nVinificazione classica in rosso di uve diraspate. Macerazione in acciaio sulle bucce per circa 15 giorni con periodici rimontaggi e follature\n\nMaturazione di circa un anno in serbatoi di acciaio dove avviene anche la fermentazione malolattica\n\nAffinato in bottiglia per almeno 6 mesi\n\nCaratteristiche e consumazione\n\nRosso di medio corpo dal colore rosso porpora con riflessi violacei\n\nProfumi di frutti rossi maturi, con note di mora, prugna e terra\n\nSi abbina ottimamente a primi piatti di carattere, carni rosse, cacciagione e formaggi stagionati\n\nServire ad una temperatura di 18-20°C",
-      "image": "products/anima-mundi.webp",
       "active": true,
       "sku": "WC-1043",
       "price": "14.00",
-      "available": false
+      "available": false,
+      "categories": [
+        94
+      ],
+      "thumbnail": "products/anima-mundi-mini.webp",
+      "related_products": [
+        1038,
+        1054,
+        1056,
+        1159
+      ]
     }
   },
   {
@@ -143,13 +187,21 @@
     "fields": {
       "name": "Prometheus – Una ardente Passione",
       "slug": "prometheus",
-      "category": 95,
       "description": "Una ardente Passione\n\nVino giovane ma di carattere, ottenuto da uve Aglianico coltivate sul Vulture. Vanta una personalità unica, frutto delle sue origini vulcaniche, della raritá del vitigno e della maestria dei popoli che lo hanno perfezionato nei secoli. Caldo e fruttato, è l’ideale per consolidare un’amicizia o celebrare un amore.\n\nDi colore rosso rubino, dalla buona sapidità, con un concentrato ed avvolgente bouquet di ciliegie e frutti rossi. I tannini carezzano palato e contribuiscono alla piacevole e persistente sensazione di calore.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Aglianico del Vulture 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2018\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 550 metri slm\n\nVinificazione classica in rosso di uve diraspate. Macerazione in acciaio sulle bucce per circa 15 giorni con periodici rimontaggi e follature\n\nMaturazione di circa 8 mesi in serbatoi di acciaio dove avviene anche la fermentazione malolattica\n\nAffinato in bottiglia per almeno 4 mesi\n\nCaratteristiche e consumazione\n\nRosso di medio corpo dal colore rosso rubino con riflessi violacei\n\nProfumo ampio e intenso di frutti di bosco, frutti rossi maturi e note di ciliegia\n\nSi abbina ottimamente a primi piatti di carattere, carni rosse, cacciagione e formaggi stagionati\n\nServire ad una temperatura di 18-20°C",
-      "image": "products/prometheus.webp",
       "active": true,
       "sku": "WC-1054",
       "price": "12.00",
-      "available": true
+      "available": true,
+      "categories": [
+        95
+      ],
+      "thumbnail": "products/prometheus-mini.webp",
+      "related_products": [
+        1038,
+        1043,
+        1056,
+        1159
+      ]
     }
   },
   {
@@ -158,13 +210,21 @@
     "fields": {
       "name": "Kairos – Il vino per il momento perfetto",
       "slug": "kairos",
-      "category": 102,
       "description": "Il vino per il momento perfetto\n\nOggi a differenza del passato abbiamo la possibilità di percorrere chilometri in pochi minuti, di comunicare mille parole in un secondo, di compiere in un giorno quello che prima si faceva in un anno. Il nostro tempo si è dilatato e in una vita di ora viviamo cento vite di allora. Ma se abbiamo guadagnato il tempo, abbiamo tuttavia perso i momenti.\n\nKairos è un vino bianco Moscato, dalle tonalità giallo paglierino impreziosite da riflessi dorati. Stupisce con un profumo intenso ed avvolgente di fiori bianchi e miele, e cattura con un sapore dolce ed aromatico. Un vino che non può mancare nei nostri momenti… perfetti.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Moscato 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2024\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 500 metri slm\n\nCaratteristiche e consumazione\n\nBianco fermo, di colore giallo paglierino tendente al dorato\n\nProfumi floreali intensi, leggermente agrumati\n\nAccompagna egregiamente dolci e dessert di tutti i tipi\n\nServire ad una temperatura di 10-12°C",
-      "image": "products/kairos.webp",
       "active": true,
       "sku": "WC-1056",
       "price": "12.00",
-      "available": true
+      "available": true,
+      "categories": [
+        102
+      ],
+      "thumbnail": "products/kairos-mini.webp",
+      "related_products": [
+        1038,
+        1043,
+        1054,
+        1159
+      ]
     }
   },
   {
@@ -173,13 +233,21 @@
     "fields": {
       "name": "Eos – La luce dell’alba",
       "slug": "eos",
-      "category": 117,
       "description": "La luce dell’alba\n\nLe nostre uve, coltivate su colline vulcaniche del Sud Italia baciate dal sole durante l’estate, accarezzate dalla neve d’inverno, danno origine a questo vino giovane, fresco, dal sapore caratteristico ed avvolgente.\n\nEos si presenta con un colore giallo paglierino brillante, con riflessi dorati che richiamano la freschezza e la vivacità del blend. Al naso è intenso e aromatico, con note floreali di fiori bianchi, come il gelsomino e il biancospino, tipiche della Malvasia. Il Moscato aggiunge sentori di frutta esotica e agrumi, come pesca bianca, litchi e scorza di limone, completati da una leggera sfumatura mielata. Al palato è fresco e fragrante, con una dolcezza equilibrata. La Malvasia apporta una struttura morbida e avvolgente, mentre il Moscato dona vivacità e un tocco di aromaticità zuccherina che si bilancia con la freschezza. Finale persistente, con un leggero retrogusto di frutta matura e fiori.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Malvasia 80%, Moscato 20%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2024\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 500 metri slm\n\nCaratteristiche e consumazione\n\nBianco fermo, di colore giallo paglierino tendente al dorato\n\nProfumi floreali intensi\n\nSi sposa bene con antipasti leggeri, piatti di pesce delicati o formaggi freschi. Da provare anche con dessert a base di frutta o dolci non troppo strutturati\n\nServire ad una temperatura di 8-10°C",
-      "image": "products/eos.webp",
       "active": true,
       "sku": "WC-1159",
       "price": "10.00",
-      "available": true
+      "available": true,
+      "categories": [
+        117
+      ],
+      "thumbnail": "products/eos-mini.webp",
+      "related_products": [
+        1038,
+        1043,
+        1054,
+        1056
+      ]
     }
   },
   {
@@ -286,5 +354,1238 @@
       "fascia": 1,
       "importo": "10.00"
     }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 1,
+    "fields": {
+      "nome": "Fruttato"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 2,
+    "fields": {
+      "nome": "Profumo"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 3,
+    "fields": {
+      "nome": "Amaro e piccante"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 4,
+    "fields": {
+      "nome": "Colore"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 5,
+    "fields": {
+      "nome": "Abbinamenti ideali"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 6,
+    "fields": {
+      "nome": "Filtrato"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 7,
+    "fields": {
+      "nome": "Punto di fumo"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 8,
+    "fields": {
+      "nome": "Cultivar"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 9,
+    "fields": {
+      "nome": "Zona di produzione"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 10,
+    "fields": {
+      "nome": "Denominazione"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 11,
+    "fields": {
+      "nome": "Annata"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 12,
+    "fields": {
+      "nome": "Abbinamenti"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 13,
+    "fields": {
+      "nome": "Temperatura di servizio"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 14,
+    "fields": {
+      "nome": "Gradazione alcolica"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 15,
+    "fields": {
+      "nome": "Vitigno"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 16,
+    "fields": {
+      "nome": "Epoca vendemmia"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 17,
+    "fields": {
+      "nome": "Tipo di terreno"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 18,
+    "fields": {
+      "nome": "Altimetria"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 19,
+    "fields": {
+      "nome": "Sistema di allevamento"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 20,
+    "fields": {
+      "nome": "Vinificazione"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 21,
+    "fields": {
+      "nome": "Maturazione"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 22,
+    "fields": {
+      "nome": "Affinamento in bottiglia"
+    }
+  },
+  {
+    "model": "shop.caratteristicaprodotto",
+    "pk": 23,
+    "fields": {
+      "nome": "Superficie e densità"
+    }
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 875,
+      "immagine": "products/olio-don-felice-2021-lattina-da-5-litri.webp",
+      "posizione": 0,
+      "testo_alternativo": "Olio Biologico “don Felice” – Lattina da 5 litri"
+    },
+    "pk": 1
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 1,
+      "valore": "Medio"
+    },
+    "pk": 2
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 2,
+      "valore": "Gradevole di olive appena frante"
+    },
+    "pk": 3
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 3,
+      "valore": "Leggero"
+    },
+    "pk": 4
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 4,
+      "valore": "Oro intenso, Verde oliva"
+    },
+    "pk": 5
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 5,
+      "valore": "A crudo su legumi, insalate, verdure, carni grigliate e bruschette. Il suo sapore e la sua fragranza vengono esaltati\nparticolarmente sui piatti caldi."
+    },
+    "pk": 6
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 6,
+      "valore": "No"
+    },
+    "pk": 7
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 7,
+      "valore": "210°C"
+    },
+    "pk": 8
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 8,
+      "valore": "Ogliarola del Vulture, Leccino"
+    },
+    "pk": 9
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 875,
+      "caratteristica": 9,
+      "valore": "Barile (PZ)"
+    },
+    "pk": 10
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 877,
+      "immagine": "products/olio-don-felice-2021-bottiglia-da-075-litri.webp",
+      "posizione": 0,
+      "testo_alternativo": "Immagine esemplificativa del prodotto: Bottiglia di olio opaca da 750 millilitri."
+    },
+    "pk": 11
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 1,
+      "valore": "Medio"
+    },
+    "pk": 12
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 2,
+      "valore": "Gradevole di olive appena frante"
+    },
+    "pk": 13
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 3,
+      "valore": "Leggero"
+    },
+    "pk": 14
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 4,
+      "valore": "Oro intenso, Verde oliva"
+    },
+    "pk": 15
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 5,
+      "valore": "A crudo su legumi, insalate, verdure, carni grigliate e bruschette. Il suo sapore e la sua fragranza vengono esaltati\nparticolarmente sui piatti caldi."
+    },
+    "pk": 16
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 6,
+      "valore": "No"
+    },
+    "pk": 17
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 7,
+      "valore": "210°C"
+    },
+    "pk": 18
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 8,
+      "valore": "Ogliarola del Vulture, Leccino"
+    },
+    "pk": 19
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 877,
+      "caratteristica": 9,
+      "valore": "Barile (PZ)"
+    },
+    "pk": 20
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 880,
+      "immagine": "products/olio-don-felice-2021-anforetta-da-025-litri.webp",
+      "posizione": 0,
+      "testo_alternativo": "Immagine esemplificativa del prodotto: Anforetta di olio opaca da 250 millilitri."
+    },
+    "pk": 21
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 1,
+      "valore": "Medio"
+    },
+    "pk": 22
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 2,
+      "valore": "Gradevole di olive appena frante"
+    },
+    "pk": 23
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 3,
+      "valore": "Leggero"
+    },
+    "pk": 24
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 4,
+      "valore": "Oro intenso, Verde oliva"
+    },
+    "pk": 25
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 5,
+      "valore": "A crudo su legumi, insalate, verdure, carni grigliate e bruschette. Il suo sapore e la sua fragranza vengono esaltati\nparticolarmente sui piatti caldi."
+    },
+    "pk": 26
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 6,
+      "valore": "No"
+    },
+    "pk": 27
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 7,
+      "valore": "210°C"
+    },
+    "pk": 28
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 8,
+      "valore": "Ogliarola del Vulture, Leccino"
+    },
+    "pk": 29
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 880,
+      "caratteristica": 9,
+      "valore": "Barile (PZ)"
+    },
+    "pk": 30
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "immagine": "products/olio-don-felice-2021-bottiglia-da-025-litri.webp",
+      "posizione": 0,
+      "testo_alternativo": "Immagine esemplificativa del prodotto: Anforetta di olio opaca da 250 millilitri."
+    },
+    "pk": 31
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 1,
+      "valore": "Medio"
+    },
+    "pk": 32
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 2,
+      "valore": "Gradevole di olive appena frante"
+    },
+    "pk": 33
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 3,
+      "valore": "Leggero"
+    },
+    "pk": 34
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 4,
+      "valore": "Oro intenso, Verde oliva"
+    },
+    "pk": 35
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 5,
+      "valore": "A crudo su legumi, insalate, verdure, carni grigliate e bruschette. Il suo sapore e la sua fragranza vengono esaltati\nparticolarmente sui piatti caldi."
+    },
+    "pk": 36
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 6,
+      "valore": "No"
+    },
+    "pk": 37
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 7,
+      "valore": "210°C"
+    },
+    "pk": 38
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 8,
+      "valore": "Ogliarola del Vulture, Leccino"
+    },
+    "pk": 39
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1019,
+      "caratteristica": 9,
+      "valore": "Barile (PZ)"
+    },
+    "pk": 40
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "immagine": "products/artemis.webp",
+      "posizione": 0,
+      "testo_alternativo": "Artemis IGT rosato bottiglia"
+    },
+    "pk": 41
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 10,
+      "valore": "Aglianico del Vulture IGT"
+    },
+    "pk": 42
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 11,
+      "valore": "2024"
+    },
+    "pk": 43
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 4,
+      "valore": "Rosa brillante, tendente all'arancio scuro"
+    },
+    "pk": 44
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 2,
+      "valore": "Giovani frutti rossi di bosco, Rosa canina"
+    },
+    "pk": 45
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 12,
+      "valore": "Aperitivi, Aperitivi a base di salumi, Dessert, Dolci"
+    },
+    "pk": 46
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 13,
+      "valore": "14°C"
+    },
+    "pk": 47
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 14,
+      "valore": "14,5%"
+    },
+    "pk": 48
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 15,
+      "valore": "Aglianico del Vulture"
+    },
+    "pk": 49
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 16,
+      "valore": "Fine Ottobre"
+    },
+    "pk": 50
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 9,
+      "valore": "C/da Macarico Piccolo - Barile (PZ)"
+    },
+    "pk": 51
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 17,
+      "valore": "Vulcanico"
+    },
+    "pk": 52
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 18,
+      "valore": "400-550 metri slm"
+    },
+    "pk": 53
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1038,
+      "caratteristica": 19,
+      "valore": "Guyot"
+    },
+    "pk": 54
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "immagine": "products/anima-mundi.webp",
+      "posizione": 0,
+      "testo_alternativo": "Anima Mundi, bottiglia da 0,75l"
+    },
+    "pk": 55
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 10,
+      "valore": "Aglianico del Vulture D.O.C."
+    },
+    "pk": 56
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 11,
+      "valore": "2018"
+    },
+    "pk": 57
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 4,
+      "valore": "Rosso porpora, tendente al violetto"
+    },
+    "pk": 58
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 2,
+      "valore": "Frutti di bosco, Mora, Prugna, Visciola"
+    },
+    "pk": 59
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 12,
+      "valore": "Cacciagione, Carne rossa, Formaggi stagionati, Primi piatti di carattere"
+    },
+    "pk": 60
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 13,
+      "valore": "18-20°C"
+    },
+    "pk": 61
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 14,
+      "valore": "14,5%"
+    },
+    "pk": 62
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 15,
+      "valore": "Aglianico del Vulture"
+    },
+    "pk": 63
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 20,
+      "valore": "Classica in rosso di uve diraspate. Macerazione in acciaio sulle bucce per circa 15 giorni con periodici rimontaggi e follature."
+    },
+    "pk": 64
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 21,
+      "valore": "Circa un anno in serbatoi di acciaio dove avviene anche la fermentazione malolattica."
+    },
+    "pk": 65
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 22,
+      "valore": "Minimo 6 mesi"
+    },
+    "pk": 66
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 16,
+      "valore": "Fine Ottobre"
+    },
+    "pk": 67
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 9,
+      "valore": "C/da Fontana Bianca - Barile (PZ), C/da Macarico Piccolo - Barile (PZ)"
+    },
+    "pk": 68
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 17,
+      "valore": "Tufaceo, Vulcanico"
+    },
+    "pk": 69
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 23,
+      "valore": "5 HA, 4500 ceppi/HA"
+    },
+    "pk": 70
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 18,
+      "valore": "400-550 metri slm"
+    },
+    "pk": 71
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1043,
+      "caratteristica": 19,
+      "valore": "Guyot"
+    },
+    "pk": 72
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "immagine": "products/prometheus.webp",
+      "posizione": 0,
+      "testo_alternativo": "Prometheus IGT Aglianico del Vulture"
+    },
+    "pk": 73
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 10,
+      "valore": "Aglianico del Vulture IGT"
+    },
+    "pk": 74
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 11,
+      "valore": "2018"
+    },
+    "pk": 75
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 4,
+      "valore": "Rosso rubino, tendente al violetto"
+    },
+    "pk": 76
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 2,
+      "valore": "Frutti di bosco, Frutti rossi maturi, Visciola"
+    },
+    "pk": 77
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 12,
+      "valore": "Cacciagione, Carne rossa, Formaggi stagionati, Primi piatti di carattere"
+    },
+    "pk": 78
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 13,
+      "valore": "18-20°C"
+    },
+    "pk": 79
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 14,
+      "valore": "13,5%"
+    },
+    "pk": 80
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 15,
+      "valore": "Aglianico del Vulture"
+    },
+    "pk": 81
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 20,
+      "valore": "Classica in rosso di uve diraspate. Macerazione in acciaio sulle bucce per circa 15 giorni con periodici rimontaggi e follature."
+    },
+    "pk": 82
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 21,
+      "valore": "Circa 8 mesi in serbatoi di acciaio dove avviene anche la fermentazione malolattica"
+    },
+    "pk": 83
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 22,
+      "valore": "Minimo 4 mesi"
+    },
+    "pk": 84
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 16,
+      "valore": "Fine Ottobre"
+    },
+    "pk": 85
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 9,
+      "valore": "C/da Macarico Piccolo - Barile (PZ)"
+    },
+    "pk": 86
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 17,
+      "valore": "Vulcanico"
+    },
+    "pk": 87
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 23,
+      "valore": "5 HA, 4500 ceppi/HA"
+    },
+    "pk": 88
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 18,
+      "valore": "400-550 metri slm"
+    },
+    "pk": 89
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1054,
+      "caratteristica": 19,
+      "valore": "Guyot"
+    },
+    "pk": 90
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "immagine": "products/kairos.webp",
+      "posizione": 0,
+      "testo_alternativo": "Kairos moscato bottiglia"
+    },
+    "pk": 91
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 10,
+      "valore": "Moscato"
+    },
+    "pk": 92
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 11,
+      "valore": "2024"
+    },
+    "pk": 93
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 4,
+      "valore": "Giallo paglerino, tendente al dorato"
+    },
+    "pk": 94
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 2,
+      "valore": "Floreale, Intenso, Leggermente agrumato"
+    },
+    "pk": 95
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 12,
+      "valore": "Dessert, Dolci"
+    },
+    "pk": 96
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 13,
+      "valore": "10-12°C"
+    },
+    "pk": 97
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 14,
+      "valore": "13,5%"
+    },
+    "pk": 98
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 15,
+      "valore": "Moscato"
+    },
+    "pk": 99
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 16,
+      "valore": "Inizio Ottobre"
+    },
+    "pk": 100
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 9,
+      "valore": "C/da Macarico Piccolo - Barile (PZ)"
+    },
+    "pk": 101
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 17,
+      "valore": "Vulcanico"
+    },
+    "pk": 102
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 18,
+      "valore": "400-550 metri slm"
+    },
+    "pk": 103
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1056,
+      "caratteristica": 19,
+      "valore": "Guyot"
+    },
+    "pk": 104
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "immagine": "products/eos.webp",
+      "posizione": 0,
+      "testo_alternativo": "Eos bianco bottiglia fronte"
+    },
+    "pk": 105
+  },
+  {
+    "model": "shop.immagineprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "immagine": "products/eos-2.webp",
+      "posizione": 1,
+      "testo_alternativo": "Eos bianco bottiglia retro"
+    },
+    "pk": 106
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 10,
+      "valore": "Moscato"
+    },
+    "pk": 107
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 11,
+      "valore": "2024"
+    },
+    "pk": 108
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 4,
+      "valore": "Giallo paglerino, tendente al dorato"
+    },
+    "pk": 109
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 2,
+      "valore": "Floreale, Intenso"
+    },
+    "pk": 110
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 12,
+      "valore": "Antipasti leggeri, Aperitivi, Dessert, Formaggi freschi, Pesce"
+    },
+    "pk": 111
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 13,
+      "valore": "8-10°C"
+    },
+    "pk": 112
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 14,
+      "valore": "13,5%"
+    },
+    "pk": 113
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 16,
+      "valore": "Inizio Ottobre"
+    },
+    "pk": 114
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 9,
+      "valore": "C/da Macarico Piccolo - Barile (PZ)"
+    },
+    "pk": 115
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 17,
+      "valore": "Vulcanico"
+    },
+    "pk": 116
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 18,
+      "valore": "400-550 metri slm"
+    },
+    "pk": 117
+  },
+  {
+    "model": "shop.valorecaratteristicaprodotto",
+    "fields": {
+      "prodotto": 1159,
+      "caratteristica": 19,
+      "valore": "Guyot"
+    },
+    "pk": 118
   }
 ]

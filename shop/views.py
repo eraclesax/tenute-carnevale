@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import QuantityForm
+from .forms import QuantityForm, RecensioneForm
 from .models import Category, Product
 
 
@@ -13,7 +13,7 @@ def catalog(request, slug=None):
     category = get_object_or_404(Category, slug=slug) if slug else None
     products = Product.objects.filter(active=True)
     if category:
-        products = products.filter(category=category)
+        products = products.filter(categories=category)
     query = request.GET.get("q", "").strip()
     if query:
         products = products.filter(Q(name__icontains=query) | Q(description__icontains=query))
@@ -24,8 +24,18 @@ def catalog(request, slug=None):
 
 def product(request, slug):
     item = get_object_or_404(Product, slug=slug, active=True)
-    form = QuantityForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and item.available and form.is_valid():
+    review_post = request.method == "POST" and request.POST.get("action") == "review"
+    review_form = RecensioneForm(request.POST, request.FILES) if review_post else RecensioneForm()
+    if review_post and review_form.is_valid():
+        review = review_form.save(commit=False)
+        review.prodotto = item
+        review.save()
+        messages.success(request, "Recensione ricevuta e in attesa di moderazione.")
+        return redirect(f"{item.get_absolute_url()}#recensioni")
+
+    cart_post = request.method == "POST" and not review_post
+    form = QuantityForm(request.POST if cart_post else None)
+    if cart_post and item.available and form.is_valid():
         cart = request.session.get("product_cart", {})
         key = str(item.pk)
         quantity = cart.get(key, 0) + form.cleaned_data["quantity"]
@@ -34,7 +44,14 @@ def product(request, slug):
             request.session["product_cart"] = cart
             return redirect("shop:cart")
         form.add_error("quantity", "Puoi aggiungere al massimo 999 unità per prodotto.")
-    return render(request, "shop/product.html", {"product": item, "form": form})
+    return render(request, "shop/product.html", {
+        "product": item,
+        "form": form,
+        "review_form": review_form,
+        "reviews": item.recensioni.filter(approvata=True),
+        "related": item.related_products.filter(active=True).exclude(pk=item.pk),
+        "specs": item.caratteristiche.select_related("caratteristica"),
+    })
 
 
 def cart_context(request):

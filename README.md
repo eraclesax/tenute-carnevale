@@ -31,8 +31,8 @@ cp shop/fixtures/media/products/*.webp media/products/
 python manage.py loaddata prodotti_woocommerce
 ```
 
-La fixture contiene nove prodotti, le rispettive immagini principali, sei
-categorie. Gli SKU assenti nel catalogo pubblico
+La fixture contiene nove prodotti, le miniature, le foto disponibili nella galleria, le caratteristiche
+tecniche e sei categorie. I correlati iniziali sono raggruppati tra vini e oli. Gli SKU assenti nel catalogo pubblico
 sono generati come `WC-<id WooCommerce>`. I prodotti esauriti restano visibili
 nelle relative schede prodotto come non disponibili. La fixture contiene uno
 snapshot dei prezzi e della disponibilità pubblici, senza quantità di magazzino.
@@ -52,6 +52,21 @@ sovrascrive i record con le stesse chiavi primarie.
 - `blog` contiene articoli, bozze, pubblicazione programmata e immagini.
   La data di pubblicazione vuota mantiene l’articolo in bozza.
 - `pages` contiene le pagine istituzionali e il modulo di contatto.
+
+## Catalogo, schede e contenuti degli utenti
+
+In admin puoi assegnare più categorie e scegliere prodotti correlati. La
+correlazione è reciproca. La miniatura del prodotto compare negli elenchi e
+nelle schede dei correlati. Aggiungi e ordina separatamente le foto della
+galleria nella scheda prodotto.
+
+Crea le caratteristiche riutilizzabili nello shop o nel blog, poi assegna un
+valore a ciascuna caratteristica nella scheda prodotto o articolo. Una stessa
+caratteristica può comparire una volta per prodotto o articolo.
+
+Recensioni e commenti sono visibili dopo l'approvazione nell'admin. Le email
+sono a uso della moderazione. Il contrassegno «Acquisto verificato» si assegna
+dall'admin, in attesa del collegamento agli ordini.
 
 ## Listini e tariffe di spedizione
 

@@ -1,6 +1,9 @@
 from django.contrib import admin
 
-from .models import Category, FasciaPrezzo, PaeseFasciaPrezzo, PrezzoProdotto, Product
+from .models import (
+    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo,
+    PrezzoProdotto, Product, Recensione, ValoreCaratteristicaProdotto,
+)
 
 
 @admin.register(Category)
@@ -13,13 +16,24 @@ class PrezzoProdottoInline(admin.TabularInline):
     extra = 0
 
 
+class ImmagineProdottoInline(admin.TabularInline):
+    model = ImmagineProdotto
+    extra = 0
+
+
+class ValoreCaratteristicaProdottoInline(admin.TabularInline):
+    model = ValoreCaratteristicaProdotto
+    extra = 0
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "price", "active", "available")
-    list_filter = ("active", "available", "category")
+    list_display = ("name", "price", "active", "available")
+    list_filter = ("active", "available", "categories")
     search_fields = ("name", "sku")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = (PrezzoProdottoInline,)
+    filter_horizontal = ("categories", "related_products")
+    inlines = (ImmagineProdottoInline, ValoreCaratteristicaProdottoInline, PrezzoProdottoInline)
 
 
 class PaeseFasciaPrezzoInline(admin.TabularInline):
@@ -31,3 +45,16 @@ class PaeseFasciaPrezzoInline(admin.TabularInline):
 class FasciaPrezzoAdmin(admin.ModelAdmin):
     list_display = ("nome", "predefinita")
     inlines = (PaeseFasciaPrezzoInline,)
+
+
+admin.site.register(CaratteristicaProdotto)
+
+
+@admin.register(Recensione)
+class RecensioneAdmin(admin.ModelAdmin):
+    list_display = ("nome_utente", "prodotto", "rating", "approvata", "acquisto_verificato", "data")
+    list_filter = ("approvata", "acquisto_verificato", "rating")
+    list_editable = ("approvata", "acquisto_verificato")
+    list_select_related = ("prodotto",)
+    search_fields = ("nome_utente", "email", "prodotto__name")
+    autocomplete_fields = ("prodotto",)

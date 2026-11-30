@@ -1,4 +1,4 @@
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django_countries import countries
@@ -24,9 +24,10 @@ class Category(models.Model):
 class Product(models.Model):
     name = models.CharField("nome", max_length=180)
     slug = models.SlugField(unique=True, max_length=180)
-    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
+    categories = models.ManyToManyField(Category, verbose_name="categorie", related_name="products", blank=True)
     description = models.TextField("descrizione", blank=True)
-    image = models.ImageField("immagine", upload_to="products/", blank=True)
+    thumbnail = models.ImageField("miniatura", upload_to="products/thumbnails/", blank=True)
+    related_products = models.ManyToManyField("self", verbose_name="prodotti correlati", blank=True)
     active = models.BooleanField("visibile", default=False)
     available = models.BooleanField("acquistabile", default=False)
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
@@ -111,3 +112,67 @@ class PrezzoProdotto(models.Model):
         if fascia is None:
             return None
         return cls.objects.filter(prodotto=prodotto, fascia=fascia).values_list("importo", flat=True).first()
+
+
+class ImmagineProdotto(models.Model):
+    prodotto = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="immagini")
+    immagine = models.ImageField(upload_to="products/gallery/")
+    testo_alternativo = models.CharField(max_length=180, blank=True)
+    posizione = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ("posizione", "pk")
+        verbose_name = "immagine prodotto"
+        verbose_name_plural = "immagini prodotto"
+
+
+class CaratteristicaProdotto(models.Model):
+    nome = models.CharField(max_length=120, unique=True)
+
+    class Meta:
+        ordering = ("nome",)
+        verbose_name = "caratteristica prodotto"
+        verbose_name_plural = "caratteristiche prodotto"
+
+    def __str__(self):
+        return self.nome
+
+
+class ValoreCaratteristicaProdotto(models.Model):
+    prodotto = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="caratteristiche")
+    caratteristica = models.ForeignKey(CaratteristicaProdotto, on_delete=models.PROTECT)
+    valore = models.TextField()
+
+    class Meta:
+        ordering = ("caratteristica__nome",)
+        verbose_name = "valore della caratteristica"
+        verbose_name_plural = "valori delle caratteristiche"
+        constraints = [
+            models.UniqueConstraint(fields=("prodotto", "caratteristica"), name="caratteristica_unica_per_prodotto"),
+        ]
+
+
+class Recensione(models.Model):
+    prodotto = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="recensioni")
+    data = models.DateTimeField(auto_now_add=True)
+    descrizione = models.TextField(max_length=4000)
+    rating = models.PositiveSmallIntegerField(
+        "valutazione", choices=[(n, str(n)) for n in range(1, 6)],
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
+    foto = models.ImageField(upload_to="reviews/", blank=True)
+    nome_utente = models.CharField(max_length=120)
+    acquisto_verificato = models.BooleanField(default=False)
+    email = models.EmailField()
+    approvata = models.BooleanField(default=False, db_index=True)
+
+    class Meta:
+        ordering = ("-data", "-pk")
+        verbose_name = "recensione"
+        verbose_name_plural = "recensioni"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(rating__range=(1, 5)), name="rating_recensione_da_uno_a_cinque"),
+        ]
+
+    def __str__(self):
+        return f"{self.nome_utente} · {self.prodotto}"

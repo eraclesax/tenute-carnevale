@@ -1,14 +1,60 @@
 {% extends "base.html" %}
 {% block title %}{{ product.name }} | Tenute Carnevale{% endblock %}
-{% block content %}<article class="wrap page product">
-  {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
-  <div>
-    <p><a href="{{ product.category.get_absolute_url }}">{{ product.category }}</a></p>
-    <h1>{{ product.name }}</h1>
-    {{ product.description|linebreaks }}
-    {% if product.available %}
-    <p>{{ product.price }} €</p>
-    <form method="post">{% csrf_token %}{{ form.as_p }}<button>Aggiungi al carrello</button></form>
-    {% else %}<p>Al momento non disponibile.</p>{% endif %}
+{% block content %}
+<article class="wrap page">
+  <div class="product">
+    <div class="product-gallery">
+      {% for image in product.immagini.all %}
+        <a href="{{ image.immagine.url }}">
+          <img src="{{ image.immagine.url }}" alt="{{ image.testo_alternativo|default:product.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+        </a>
+      {% endfor %}
+    </div>
+    <div>
+      {% if product.categories.all %}<p>
+        {% for category in product.categories.all %}
+          <a href="{{ category.get_absolute_url }}">{{ category }}</a>{% if not forloop.last %} · {% endif %}
+        {% endfor %}
+      </p>{% endif %}
+      <h1>{{ product.name }}</h1>
+      {{ product.description|linebreaks }}
+      {% if product.available %}
+        <p>{{ product.price }} €</p>
+        <form method="post">{% csrf_token %}{{ form.as_p }}<button>Aggiungi al carrello</button></form>
+      {% else %}<p>Al momento non disponibile.</p>{% endif %}
+    </div>
   </div>
-</article>{% endblock %}
+  {% if specs %}
+    <section class="detail-section">
+      <h2>Scheda tecnica</h2>
+      {% include "characteristics.html" %}
+    </section>
+  {% endif %}
+  <section id="recensioni" class="detail-section">
+    <h2>Recensioni</h2>
+    {% for review in reviews %}
+      <article class="feedback">
+        <h3>{{ review.nome_utente }}</h3>
+        <p><time datetime="{{ review.data|date:'c' }}">{{ review.data|date:"j F Y" }}</time> · {{ review.rating }}/5{% if review.acquisto_verificato %} · Acquisto verificato{% endif %}</p>
+        {{ review.descrizione|linebreaks }}
+        {% if review.foto %}<img src="{{ review.foto.url }}" alt="Foto allegata alla recensione" loading="lazy">{% endif %}
+      </article>
+    {% empty %}<p>Non ci sono ancora recensioni.</p>{% endfor %}
+    <h3>Scrivi una recensione</h3>
+    <form method="post" enctype="multipart/form-data" action="#recensioni">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="review">
+      {{ review_form.as_p }}
+      <button>Invia recensione</button>
+    </form>
+  </section>
+  {% if related %}
+    <section class="detail-section">
+      <h2>Prodotti correlati</h2>
+      <div class="cards">
+        {% for item in related %}{% include "shop/product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</article>
+{% endblock %}

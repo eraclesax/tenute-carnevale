@@ -1,0 +1,8 @@
+<dl class="characteristics">
+  {% for spec in specs %}
+    <div>
+      <dt>{{ spec.caratteristica }}</dt>
+      <dd>{{ spec.valore|linebreaksbr }}</dd>
+    </div>
+  {% endfor %}
+</dl>
