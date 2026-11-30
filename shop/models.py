@@ -26,9 +26,13 @@ class Product(models.Model):
     description = models.TextField("descrizione", blank=True)
     image = models.ImageField("immagine", upload_to="products/", blank=True)
     active = models.BooleanField("visibile", default=False)
+    available = models.BooleanField("acquistabile", default=False)
+    sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
+    price = models.DecimalField("prezzo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
 
     class Meta:
         ordering = ("name",)
+        constraints = [models.CheckConstraint(condition=models.Q(price__gte=0), name="product_nonnegative_price")]
         verbose_name = "prodotto"
         verbose_name_plural = "prodotti"
 
@@ -37,20 +41,3 @@ class Product(models.Model):
 
     def get_absolute_url(self):
         return reverse("shop:product", args=[self.slug])
-
-
-class Variant(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
-    name = models.CharField("formato", max_length=120)
-    sku = models.CharField("SKU", max_length=64, unique=True)
-    price = models.DecimalField("prezzo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    active = models.BooleanField("selezionabile", default=True)
-
-    class Meta:
-        ordering = ("price", "pk")
-        verbose_name = "variante"
-        verbose_name_plural = "varianti"
-        constraints = [models.CheckConstraint(condition=models.Q(price__gte=0), name="variant_nonnegative_price")]
-
-    def __str__(self):
-        return f"{self.product} – {self.name}"

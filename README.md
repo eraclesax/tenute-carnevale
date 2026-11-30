@@ -32,8 +32,8 @@ python manage.py loaddata prodotti_woocommerce
 ```
 
 La fixture contiene nove prodotti, le rispettive immagini principali, sei
-categorie e una variante per prodotto. Gli SKU assenti nel catalogo pubblico
-sono generati come `WC-<id WooCommerce>`. Le varianti esaurite restano visibili
+categorie. Gli SKU assenti nel catalogo pubblico
+sono generati come `WC-<id WooCommerce>`. I prodotti esauriti restano visibili
 nelle relative schede prodotto come non disponibili. La fixture contiene uno
 snapshot dei prezzi e della disponibilità pubblici, senza quantità di magazzino.
 Caricala prima di modificare il catalogo dall’admin, poiché `loaddata`
@@ -44,18 +44,19 @@ sovrascrive i record con le stesse chiavi primarie.
 - `accounts` contiene il modello utente basato su `AbstractUser`, amministrato
   tramite `UserAdmin`. Django gestisce hash, validazione password, sessioni,
   gruppi, permessi, cambio e recupero password.
-- `shop` contiene categorie, prodotti, varianti e carrello. In admin crea una
-  categoria, poi un prodotto con lo slug WooCommerce e almeno una variante con
-  SKU e prezzo. Per un prodotto semplice è sufficiente una variante. Attiva il
-  prodotto per renderlo visibile.
+- `shop` contiene categorie, prodotti e carrello. Prezzo, SKU, visibilità e
+  disponibilità si impostano direttamente sul prodotto.
+- `confezionamento` contiene le confezioni collegate ai prodotti. In admin si
+  impostano disponibilità, costo in euro, dimensioni in centimetri e peso in
+  chilogrammi. L'assegnazione automatica sarà definita insieme al checkout.
 - `blog` contiene articoli, bozze, pubblicazione programmata e immagini.
   La data di pubblicazione vuota mantiene l’articolo in bozza.
 - `pages` contiene le pagine istituzionali e il modulo di contatto.
 
 ## Checkout e configurazione
 
-Il carrello salvato nella sessione rilegge i prezzi e la visibilità delle
-varianti dal catalogo. Il checkout mostra il subtotale dei prodotti. La conferma
+Il carrello salvato nella sessione rilegge i prezzi e la visibilità e la disponibilità dei
+prodotti dal catalogo. Il checkout mostra il subtotale dei prodotti. La conferma
 degli ordini resta disattivata fino alla definizione di pagamento, spedizione e
 scorte, incluse le condizioni per prenotare e rilasciare le quantità.
 
