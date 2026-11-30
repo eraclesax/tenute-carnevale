@@ -1,8 +1,9 @@
 import logging
-from ipaddress import ip_address
 
 from django.conf import settings
 from django.db import transaction
+
+from config.geoip import parse_ip
 
 from .models import Logger, LoggerMessage, REV_LOGGER_LEVEL, WebRequest
 
@@ -32,11 +33,8 @@ def add_log(level, message=None, user=None, custom_message=None, request=None, e
 
 
 def save_request_metadata(request):
-    remote_addr = request.META.get("REMOTE_ADDR")
-    try:
-        remote_addr = str(ip_address(remote_addr))
-    except ValueError:
-        remote_addr = None
+    address = parse_ip(getattr(request, "client_ip", request.META.get("REMOTE_ADDR")))
+    remote_addr = str(address) if address is not None else None
     match = getattr(request, "resolver_match", None)
     route = (match.route if match else "") or ""
     user = getattr(request, "user", None)

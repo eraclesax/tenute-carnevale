@@ -224,3 +224,6 @@ __marimo__/
 
 /media/
 /staticfiles/
+
+# Local GeoIP database files
+*.mmdb

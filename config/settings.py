@@ -31,6 +31,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    "config.geoip.ClientGeoIPMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -149,3 +150,10 @@ CLOG_LEVEL = os.environ.get("DJANGO_DATABASE_LOG_LEVEL", "INFO").upper()
 DEFAULT_REPLY_TO_EMAIL = os.environ.get("DJANGO_REPLY_TO_EMAIL", DEFAULT_FROM_EMAIL)
 MAIL_REDIRECT_TO = os.environ.get("DJANGO_MAIL_REDIRECT_TO", "").strip()
 MAIL_ATTACHMENTS_ROOT = os.environ.get("DJANGO_MAIL_ATTACHMENTS_ROOT", "")
+
+GEOIP_PATH = os.environ.get("DJANGO_GEOIP_PATH", "").strip()
+TRUSTED_PROXY_NETWORKS = tuple(
+    network.strip()
+    for network in os.environ.get("DJANGO_TRUSTED_PROXY_NETWORKS", "").split(",")
+    if network.strip()
+)

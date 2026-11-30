@@ -180,3 +180,61 @@ metodo e pattern della rotta, escludendo credenziali, cookie, query string e
 contenuto dei moduli. Imposta `DJANGO_DATABASE_LOG_LEVEL` per scegliere il
 livello minimo (predefinito `INFO`). I file delle campagne del progetto
 precedente sono conservati in `mail/legacy/`.
+
+## IP del visitatore e GeoIP locale
+
+Django usa GeoIP2 per ottenere il codice paese ISO a partire da un database
+locale. Il middleware espone `request.client_ip` e
+`request.client_country_code`. Quando il paese non è rilevabile, il codice è
+`None` e il sito rimane accessibile. Il paese stimato può servire per proporre
+un listino. Per la conferma dell'ordine occorre usare l'indirizzo di spedizione.
+
+### Gunicorn e Nginx sullo stesso server
+
+1. Installa le dipendenze con `pip install -r requirements.txt`. Scarica ed
+   estrai il file binario **GeoLite2 Country** da MaxMind, oppure **DB-IP Country
+   Lite** in formato MMDB. Salvalo in un percorso leggibile dall'utente di
+   Gunicorn, fuori dalla directory pubblica e dal repository.
+2. Fai ascoltare Gunicorn su `127.0.0.1:8000`, ad esempio con
+   `gunicorn --bind 127.0.0.1:8000 config.wsgi:application`. Nel servizio
+   Gunicorn imposta queste variabili e riavvialo:
+
+   ```sh
+   DJANGO_GEOIP_PATH=/var/lib/geoip/GeoLite2-Country.mmdb
+   DJANGO_TRUSTED_PROXY_NETWORKS=127.0.0.1/32
+   ```
+
+3. Nel blocco `location` di Nginx che inoltra le richieste a Django, aggiungi
+   o aggiorna queste direttive. Mantieni le altre direttive già necessarie
+   per TLS, file statici e media:
+
+   ```nginx
+   location / {
+       proxy_pass http://127.0.0.1:8000;
+       proxy_set_header Host $host;
+       proxy_set_header X-Real-IP $remote_addr;
+       proxy_set_header X-Forwarded-Proto $scheme;
+   }
+   ```
+
+   `X-Real-IP` viene sovrascritto da Nginx a ogni richiesta. Django lo legge
+   solo quando `REMOTE_ADDR` appartiene alle reti fidate; non usa
+   `X-Forwarded-For`. Se Nginx e Gunicorn sono su host distinti o in container,
+   inserisci nelle reti fidate solo gli indirizzi sorgente effettivi di Nginx
+   e limita l'accesso alla porta di Gunicorn a quei proxy. Se davanti a Nginx
+   c'è un CDN o un bilanciatore, configura prima il
+   [modulo Real IP](https://nginx.org/en/docs/http/ngx_http_realip_module.html)
+   con gli indirizzi di quel proxy e con l'header che esso sovrascrive. Questo
+   fa sì che `$remote_addr` contenga l'indirizzo del visitatore.
+4. Controlla e ricarica Nginx con `sudo nginx -t` e
+   `sudo systemctl reload nginx`. Per verificare il file sul server, esegui
+   dalla stessa virtualenv e con le stesse variabili di Gunicorn:
+
+   ```sh
+   python manage.py shell -c 'from django.contrib.gis.geoip2 import GeoIP2; print(GeoIP2().country_code("8.8.8.8"))'
+   ```
+
+Aggiorna il file periodicamente, ad esempio con
+[GeoIP Update](https://dev.maxmind.com/geoip/updating-databases/) per MaxMind,
+e riavvia i worker Gunicorn dopo la sostituzione. Ogni worker riutilizza il
+lettore locale e non invia gli indirizzi IP a un servizio esterno.
