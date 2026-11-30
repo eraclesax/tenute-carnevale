@@ -181,5 +181,110 @@
       "price": "10.00",
       "available": true
     }
+  },
+  {
+    "model": "shop.fasciaprezzo",
+    "pk": 1,
+    "fields": {
+      "nome": "Italia",
+      "predefinita": false
+    }
+  },
+  {
+    "model": "shop.fasciaprezzo",
+    "pk": 2,
+    "fields": {
+      "nome": "Altri",
+      "predefinita": true
+    }
+  },
+  {
+    "model": "shop.paesefasciaprezzo",
+    "pk": 1,
+    "fields": {
+      "paese": "IT",
+      "fascia": 1
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 875,
+    "fields": {
+      "prodotto": 875,
+      "fascia": 1,
+      "importo": "75.00"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 877,
+    "fields": {
+      "prodotto": 877,
+      "fascia": 1,
+      "importo": "12.00"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 880,
+    "fields": {
+      "prodotto": 880,
+      "fascia": 1,
+      "importo": "6.50"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 1019,
+    "fields": {
+      "prodotto": 1019,
+      "fascia": 1,
+      "importo": "5.50"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 1038,
+    "fields": {
+      "prodotto": 1038,
+      "fascia": 1,
+      "importo": "12.00"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 1043,
+    "fields": {
+      "prodotto": 1043,
+      "fascia": 1,
+      "importo": "14.00"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 1054,
+    "fields": {
+      "prodotto": 1054,
+      "fascia": 1,
+      "importo": "12.00"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 1056,
+    "fields": {
+      "prodotto": 1056,
+      "fascia": 1,
+      "importo": "12.00"
+    }
+  },
+  {
+    "model": "shop.prezzoprodotto",
+    "pk": 1159,
+    "fields": {
+      "prodotto": 1159,
+      "fascia": 1,
+      "importo": "10.00"
+    }
   }
 ]

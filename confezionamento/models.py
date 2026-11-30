@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.validators import MinValueValidator
 from django.db import models
+from django_countries.fields import CountryField
 
 
 class Confezione(models.Model):
@@ -28,3 +29,64 @@ class Confezione(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class ZonaSpedizione(models.Model):
+    nome = models.CharField(max_length=120, unique=True)
+
+    class Meta:
+        verbose_name = "zona di spedizione"
+        verbose_name_plural = "zone di spedizione"
+
+    def __str__(self):
+        return self.nome
+
+
+class PaeseZonaSpedizione(models.Model):
+    paese = CountryField(unique=True)
+    zona = models.ForeignKey(ZonaSpedizione, on_delete=models.PROTECT, related_name="paesi")
+
+    class Meta:
+        verbose_name = "paese della zona di spedizione"
+        verbose_name_plural = "paesi delle zone di spedizione"
+
+
+class ServizioSpedizione(models.Model):
+    corriere = models.CharField(max_length=120)
+    nome = models.CharField(max_length=120)
+    attivo = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "servizio di spedizione"
+        verbose_name_plural = "servizi di spedizione"
+        constraints = [
+            models.UniqueConstraint(fields=("corriere", "nome"), name="servizio_unico_per_corriere"),
+        ]
+
+    def __str__(self):
+        return f"{self.corriere} · {self.nome}"
+
+
+class TariffaSpedizione(models.Model):
+    servizio = models.ForeignKey(ServizioSpedizione, on_delete=models.PROTECT, related_name="tariffe")
+    zona = models.ForeignKey(ZonaSpedizione, on_delete=models.PROTECT, related_name="tariffe")
+    fino_a_kg = models.DecimalField(
+        "peso massimo incluso (kg)", max_digits=8, decimal_places=3,
+        validators=[MinValueValidator(Decimal("0.001"))],
+    )
+    importo = models.DecimalField(
+        "tariffa in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)],
+    )
+
+    class Meta:
+        ordering = ("servizio", "zona", "fino_a_kg")
+        verbose_name = "tariffa di spedizione"
+        verbose_name_plural = "tariffe di spedizione"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("servizio", "zona", "fino_a_kg"), name="tariffa_unica_per_soglia",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(fino_a_kg__gt=0, importo__gte=0), name="tariffa_spedizione_valida",
+            ),
+        ]

@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category, Product
+from .models import Category, FasciaPrezzo, PrezzoProdotto, Product
 
 
 class CartTests(TestCase):
@@ -28,3 +28,18 @@ class CartTests(TestCase):
         self.assertRedirects(self.client.get(checkout_url), cart_url)
         self.client.post(update_url, {"remove": "1"})
         self.assertEqual(self.client.session["product_cart"], {})
+
+
+class CountryPricingTests(TestCase):
+    fixtures = ("prodotti_woocommerce",)
+
+    def test_explicit_country_and_default_have_distinct_prices(self):
+        product = Product.objects.get(slug="eos")
+        fallback = FasciaPrezzo.objects.get(predefinita=True)
+        self.assertEqual(PrezzoProdotto.per_paese(product, " it "), product.price)
+        self.assertIsNone(PrezzoProdotto.per_paese(product, "FR"))
+        PrezzoProdotto.objects.create(prodotto=product, fascia=fallback, importo=Decimal("12.50"))
+        self.assertEqual(PrezzoProdotto.per_paese(product, "FR"), Decimal("12.50"))
+        self.assertEqual(PrezzoProdotto.per_paese(product, "IT"), product.price)
+        self.assertIsNone(PrezzoProdotto.per_paese(product, "XX"))
+        self.assertIsNone(PrezzoProdotto.per_paese(product, None))

@@ -53,6 +53,21 @@ sovrascrive i record con le stesse chiavi primarie.
   La data di pubblicazione vuota mantiene l’articolo in bozza.
 - `pages` contiene le pagine istituzionali e il modulo di contatto.
 
+## Listini e tariffe di spedizione
+
+In admin, configura le fasce e associa a ciascuna i suoi paesi. La fascia
+predefinita copre i paesi validi senza associazione. Un paese sconosciuto o un
+prezzo mancante non produce un prezzo per fascia. La fixture usa i prezzi
+WooCommerce per il listino **Italia** e configura **Altri** come fascia
+predefinita, con importi da compilare. Catalogo e carrello attuali continuano
+a usare il campo prezzo del prodotto fino all'integrazione del paese di consegna.
+
+In `confezionamento`, assegna i paesi alle zone di spedizione e inserisci le
+tariffe per servizio, zona e soglia massima di peso in chilogrammi. Ogni soglia
+è inclusiva. Non sono inclusi importi di esempio. Il checkout dovrà calcolare
+il peso tariffabile dopo la scelta dei colli e poi applicare la tariffa o
+richiedere un preventivo al corriere.
+
 ## Checkout e configurazione
 
 Il carrello salvato nella sessione rilegge i prezzi e la visibilità e la disponibilità dei
