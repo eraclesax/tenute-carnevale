@@ -1,12 +1,12 @@
-{% extends "base.html" %}
-{% block title %}Accedi | Tenute Carnevale{% endblock %}
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Accedi" %} | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap narrow page">
-  <h1>Accedi</h1>
+  <h1>{% translate "Accedi" %}</h1>
   <form method="post">
     {% csrf_token %}{{ form.as_p }}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    <button>Accedi</button>
+    <button>{% translate "Accedi" %}</button>
   </form>
-  <p><a href="{% url 'accounts:password_reset' %}">Hai dimenticato la password?</a></p>
-  <p><a href="{% url 'accounts:register' %}">Registrati</a></p>
+  <p><a href="{% url 'accounts:password_reset' %}">{% translate "Hai dimenticato la password?" %}</a></p>
+  <p><a href="{% url 'accounts:register' %}">{% translate "Registrati" %}</a></p>
 </div>{% endblock %}

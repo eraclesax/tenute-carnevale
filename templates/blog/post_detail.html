@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}{{ post.title }} | Tenute Carnevale{% endblock %}
 {% block content %}<article class="wrap narrow page">
   <a href="{% url 'blog:list' %}">Blog</a>
@@ -8,25 +8,25 @@
   {{ post.body|linebreaks }}
   {% if specs %}
     <section class="detail-section">
-      <h2>Caratteristiche</h2>
+      <h2>{% translate "Caratteristiche" %}</h2>
       {% include "characteristics.html" %}
     </section>
   {% endif %}
   <section id="commenti" class="detail-section">
-    <h2>Commenti</h2>
+    <h2>{% translate "Commenti" %}</h2>
     {% for comment in comments %}
       <article class="feedback">
         <h3>{{ comment.nome_utente }}</h3>
         <p><time datetime="{{ comment.data|date:'c' }}">{{ comment.data|date:"j F Y" }}</time></p>
         {{ comment.descrizione|linebreaks }}
-        {% if comment.foto %}<img src="{{ comment.foto.url }}" alt="Foto allegata al commento" loading="lazy">{% endif %}
+        {% if comment.foto %}<img src="{{ comment.foto.url }}" alt="{% translate 'Foto allegata al commento' %}" loading="lazy">{% endif %}
       </article>
-    {% empty %}<p>Non ci sono ancora commenti.</p>{% endfor %}
-    <h3>Scrivi un commento</h3>
+    {% empty %}<p>{% translate "Non ci sono ancora commenti." %}</p>{% endfor %}
+    <h3>{% translate "Scrivi un commento" %}</h3>
     <form method="post" enctype="multipart/form-data" action="#commenti">
       {% csrf_token %}
       {{ comment_form.as_p }}
-      <button>Invia commento</button>
+      <button>{% translate "Invia commento" %}</button>
     </form>
   </section>
 </article>{% endblock %}

@@ -1,6 +1,6 @@
-{% extends "base.html" %}
-{% block title %}Registrazione | Tenute Carnevale{% endblock %}
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Registrazione" %} | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap narrow page">
-  <h1>Registrazione</h1>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Registrati</button></form>
+  <h1>{% translate "Registrazione" %}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Registrati" %}</button></form>
 </div>{% endblock %}

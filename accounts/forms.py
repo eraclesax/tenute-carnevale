@@ -1,11 +1,12 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.utils.translation import gettext_lazy as _
 
 from .models import User
 
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField(label="Email")
+    email = forms.EmailField(label=_("Email"))
 
     class Meta(UserCreationForm.Meta):
         model = User

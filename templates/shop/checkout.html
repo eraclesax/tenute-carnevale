@@ -1,9 +1,9 @@
-{% extends "base.html" %}
-{% block title %}Riepilogo acquisto | Tenute Carnevale{% endblock %}
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Riepilogo acquisto" %} | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap page">
-  <h1>Riepilogo acquisto</h1>
+  <h1>{% translate "Riepilogo acquisto" %}</h1>
   {% include "shop/cart_lines.html" %}
-  <p><strong>Subtotale prodotti {{ subtotal }} €</strong></p>
-  <p>La conferma degli ordini è attualmente disattivata.</p>
-  <a href="{% url 'shop:cart' %}">Torna al carrello</a>
+  <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
+  <p>{% translate "La conferma degli ordini è attualmente disattivata." %}</p>
+  <a href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a>
 </div>{% endblock %}

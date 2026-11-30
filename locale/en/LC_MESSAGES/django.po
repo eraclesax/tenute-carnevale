@@ -1,0 +1,776 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tenute Carnevale\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+", per organizzare una visita guidata nella nostra cantina o una passeggiata "
+"tra i nostri vigneti ed oliveti."
+msgstr ""
+" to arrange a guided tour of our cellar or a walk through our vineyards and "
+"olive groves."
+
+msgid "AZIENDA AGRICOLA ANDREA CARNEVALE"
+msgstr "ANDREA CARNEVALE FARM"
+
+msgid "Accedi"
+msgstr "Sign in"
+
+msgid "Acquisto verificato"
+msgstr "Verified purchase"
+
+msgid "Aggiorna"
+msgstr "Update"
+
+msgid "Aggiungi al carrello"
+msgstr "Add to cart"
+
+msgid "Al momento non disponibile."
+msgstr "Currently unavailable."
+
+msgid "Azienda Agricola Andrea Carnevale"
+msgstr "Andrea Carnevale Farm"
+
+msgid "CONTATTI"
+msgstr "CONTACT"
+
+msgid "CONTATTI RAPIDI"
+msgstr "CONTACT DETAILS"
+
+msgid "Caratteristiche"
+msgstr "Details"
+
+msgid "Carrello"
+msgstr "Cart"
+
+msgid "Categorie"
+msgstr "Categories"
+
+msgid "Cerca"
+msgstr "Search"
+
+msgid "Cerca prodotti"
+msgstr "Search products"
+
+msgid "Chi siamo"
+msgstr "About us"
+
+msgid "Ciao,"
+msgstr "Hello,"
+
+msgid "Commenti"
+msgstr "Comments"
+
+msgid "Commento"
+msgstr "Comment"
+
+msgid "Commento ricevuto e in attesa di moderazione."
+msgstr "Your comment was submitted and is awaiting moderation."
+
+msgid ""
+"Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei "
+"nostri canali social."
+msgstr ""
+"Leave your contact details in the form or get in touch on social media."
+
+msgid "Contatti"
+msgstr "Contact"
+
+msgid "Continua gli acquisti"
+msgstr "Continue shopping"
+
+msgid ""
+"Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti "
+"genuini e di qualità."
+msgstr ""
+"From the slopes of Mount Vulture, where our passion brings authentic, high-"
+"quality products to life."
+
+msgid "Descrizione"
+msgstr "Description"
+
+msgid "Dolce ma con Personalità"
+msgstr "Sweet with character"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Esci"
+msgstr "Sign out"
+
+msgid "Fai Clic Qui!"
+msgstr "Browse the shop"
+
+msgid "Fondatore"
+msgstr "Founder"
+
+msgid "Foto"
+msgstr "Photo"
+
+msgid "Foto allegata al commento"
+msgstr "Photo attached to the comment"
+
+msgid "Foto allegata alla recensione"
+msgstr "Photo attached to the review"
+
+msgid "Grazie per averci scritto."
+msgstr "Thank you for writing to us."
+
+msgid "Hai dimenticato la password?"
+msgstr "Forgot your password?"
+
+msgid "I NOSTRI PRODOTTI"
+msgstr "OUR PRODUCTS"
+
+msgid "I nostri Vini"
+msgstr "Our Wines"
+
+msgid "Il Territorio"
+msgstr "The region"
+
+msgid ""
+"Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e "
+"secoli di tradizione enologica ed olearia conferiscono ai nostri prodotti un"
+" equilibro raro ed un sapore unico."
+msgstr ""
+"The Mediterranean climate, altitude, volcanic soils and centuries of "
+"winemaking and olive-growing tradition give our products their distinctive "
+"balance and flavour."
+
+msgid "Il link è scaduto o è già stato usato."
+msgstr "The link has expired or has already been used."
+
+msgid "Il mio account"
+msgstr "My account"
+
+msgid "Il territorio del Vulture"
+msgstr "The Vulture region"
+
+msgid "Il tuo carrello è vuoto."
+msgstr "Your cart is empty."
+
+msgid "Imposta una nuova password"
+msgstr "Set a new password"
+
+msgid "Inserisci una quantità da 1 a 999."
+msgstr "Enter a quantity between 1 and 999."
+
+msgid "Invia"
+msgstr "Send"
+
+msgid "Invia commento"
+msgstr "Submit comment"
+
+msgid "Invia il link"
+msgstr "Send link"
+
+msgid "Invia recensione"
+msgstr "Submit review"
+
+msgid "Invio non riuscito. Riprova o contattaci via email."
+msgstr "Your message could not be sent. Try again or email us directly."
+
+msgid "LA NOSTRA FILOSOFIA"
+msgstr "OUR PHILOSOPHY"
+
+msgid "La Luce dell’Alba"
+msgstr "The Light of Dawn"
+
+msgid "La conferma degli ordini è attualmente disattivata."
+msgstr "Order confirmation is currently disabled."
+
+msgid "La foto non è valida."
+msgstr "The photo is invalid."
+
+msgid "La foto può avere al massimo 24 megapixel."
+msgstr "The photo must be 24 megapixels or smaller."
+
+msgid "La foto può pesare al massimo 5 MB."
+msgstr "The photo must be 5 MB or smaller."
+
+msgid "La nostra Azienda BIO"
+msgstr "Our Organic Farm"
+
+msgid ""
+"Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo "
+"esperti da 3 generazioni. Malvasia e Moscato per i vini bianchi e spumanti."
+msgstr ""
+"We have grown Aglianico del Vulture for three generations. We use Malvasia "
+"and Moscato for our white and sparkling wines."
+
+msgid "L’Azienda"
+msgstr "The farm"
+
+msgid "L’indirizzo email non sarà pubblicato."
+msgstr "Your email address will not be published."
+
+msgid "Menu principale"
+msgstr "Main navigation"
+
+msgid "Messaggio"
+msgstr "Message"
+
+msgid "Modifica password"
+msgstr "Change password"
+
+msgid "Nessun prodotto trovato."
+msgstr "No products found."
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Nome utente"
+msgstr "Username"
+
+msgid "Non ci sono ancora articoli pubblicati."
+msgstr "There are no published posts yet."
+
+msgid "Non ci sono ancora commenti."
+msgstr "There are no comments yet."
+
+msgid "Non ci sono ancora recensioni."
+msgstr "There are no reviews yet."
+
+msgid "OLIO EXTRA VERGINE DI OLIVA BIOLOGICO"
+msgstr "ORGANIC EXTRA VIRGIN OLIVE OIL"
+
+msgid "Olio Extra Vergine di Oliva BIologico"
+msgstr "Organic Extra Virgin Olive Oil"
+
+msgid "Olio Extra Vergine “don Felice”"
+msgstr "“Don Felice” Extra Virgin Olive Oil"
+
+msgid "Paginazione"
+msgstr "Pagination"
+
+msgid "Password aggiornata"
+msgstr "Password updated"
+
+msgid ""
+"Per reimpostare la password del tuo account Tenute Carnevale, apri questo "
+"collegamento:"
+msgstr ""
+"To reset the password for your Tenute Carnevale account, open this link:"
+
+msgid ""
+"Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, "
+"situata nel cuore della Basilicata, sulle pendici laviche dell’antico "
+"vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed "
+"uliveti storici di rara bellezza."
+msgstr ""
+"Founded in 1962 and organic since 2001, our small farm sits in the heart of "
+"Basilicata on the volcanic slopes of Mount Vulture, amid historic vineyards "
+"and olive groves."
+
+msgid "Precedente"
+msgstr "Previous"
+
+msgid "Prodotti"
+msgstr "Products"
+
+msgid "Prodotti correlati"
+msgstr "Related products"
+
+msgid "Puoi aggiungere al massimo 999 unità per prodotto."
+msgstr "You can add up to 999 units per product."
+
+msgid "Quantità"
+msgstr "Quantity"
+
+msgid "Recensione ricevuta e in attesa di moderazione."
+msgstr "Your review was submitted and is awaiting moderation."
+
+msgid "Recensioni"
+msgstr "Reviews"
+
+msgid "Registrati"
+msgstr "Create an account"
+
+msgid "Registrazione"
+msgstr "Create an account"
+
+msgid "Reimposta la password"
+msgstr "Reset your password"
+
+msgid "Reimposta la password di Tenute Carnevale"
+msgstr "Reset your Tenute Carnevale password"
+
+msgid "Richiedi un nuovo link"
+msgstr "Request a new link"
+
+msgid "Richiesta ricevuta"
+msgstr "Request received"
+
+msgid "Riepilogo acquisto"
+msgstr "Order summary"
+
+msgid "Rimuovi"
+msgstr "Remove"
+
+msgid "Salva"
+msgstr "Save"
+
+msgid "Scheda tecnica"
+msgstr "Technical details"
+
+msgid "Scrivi un commento"
+msgstr "Write a comment"
+
+msgid "Scrivi una recensione"
+msgstr "Write a review"
+
+msgid "Scrivici"
+msgstr "Write to us"
+
+msgid ""
+"Se l’indirizzo è associato a un account, riceverai un link per reimpostare "
+"la password."
+msgstr ""
+"If the address is associated with an account, you will receive a password "
+"reset link."
+
+msgid "Se non hai richiesto il ripristino, ignora questa email."
+msgstr "If you did not request a password reset, ignore this email."
+
+msgid "Siamo a Barile, piccola comunità ai piedi del Monte Vulture"
+msgstr "We are in Barile, a small community at the foot of Mount Vulture"
+
+msgid "Subtotale prodotti"
+msgstr "Product subtotal"
+
+msgid "Successiva"
+msgstr "Next"
+
+msgid "TERRITORI DEL MONTE VULTURE"
+msgstr "THE MOUNT VULTURE REGION"
+
+msgid "TERRITORIO"
+msgstr "THE REGION"
+
+msgid "Torna al carrello"
+msgstr "Back to cart"
+
+msgid "Torna al tuo account"
+msgstr "Back to your account"
+
+msgid ""
+"Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con "
+"cura e passione oliveti che danno origine a questo Olio E.V.O. Biologico e "
+"rigorosamente estratto a freddo."
+msgstr ""
+"In the hills of Barile, Andrea Carnevale Farm tends the olive groves that "
+"produce this organic, cold-extracted extra virgin olive oil."
+
+msgid "Tutti i prodotti"
+msgstr "All products"
+
+msgid "VUOI CONOSCERE I NOSTRI PRODOTTI?"
+msgstr "DISCOVER OUR PRODUCTS"
+
+msgid "VUOI ESPLORARE I NOSTRI PRODOTTI?"
+msgstr "EXPLORE OUR PRODUCTS"
+
+msgid "VUOI PROVARE I NOSTRI VINI?"
+msgstr "TRY OUR WINES"
+
+msgid "Vai al contenuto"
+msgstr "Skip to content"
+
+msgid "Vai al riepilogo"
+msgstr "View order summary"
+
+msgid "Valutazione"
+msgstr "Rating"
+
+msgid "Vieni a trovarci! Compila il modulo di contatto in basso, o"
+msgstr "Come and visit us! Fill in the form below or"
+
+msgid ""
+"Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi "
+"nostri prodotti?"
+msgstr "Would you like to know more about our farm and products?"
+
+msgid "contattaci via WhatsApp"
+msgstr "contact us on WhatsApp"
+
+#, python-format
+msgid "Pagina %(page)s di %(total)s"
+msgstr "Page %(page)s of %(total)s"
+
+msgid ""
+"<em>“Et pero credo che molta felicità sia agli homini che nascono dove si "
+"trovano i vini buoni”</em><br/>(Leonardo da Vinci 1452-1519)"
+msgstr ""
+"<em>“I believe that people born where good wines are found are fortunate "
+"indeed.”</em><br/>(Leonardo da Vinci, 1452–1519)"
+
+msgid ""
+"L’<em><strong>Azienda Agricola  Andrea Carnevale </strong></em>è situata a "
+"Barile, un piccolo paese dell’Italia meridionale dove la vita, scandita da "
+"ritmi secolari, scorre lenta sulle pendici del monte Vulture, un antico "
+"vulcano ormai estinto."
+msgstr ""
+"Andrea Carnevale Farm is in Barile, a small town in southern Italy where "
+"life follows age-old rhythms on the slopes of Mount Vulture, an extinct "
+"volcano."
+
+msgid ""
+"Il clima mediterraneo ed il suolo vulcanico hanno favorito la coltivazione "
+"della vite e dell’ulivo sin dall’epoca romana. "
+msgstr ""
+"The Mediterranean climate and volcanic soil have favoured grape and olive "
+"growing since Roman times."
+
+msgid ""
+"I nostri vigneti ed uliveti sono baciati dal sole per gran parte dell’anno. "
+"Immersi nella natura incontaminata del Vulture, sorgono su delle colline che"
+" vantano terreni tufacei-vulcanici ed una ventilazione costante ad "
+"un’altitudine compresa tra i 400 e 550 metri sul livello del mare."
+msgstr ""
+"The vineyards and olive groves receive sunshine for much of the year. They "
+"sit on the unspoilt slopes of Mount Vulture, on breezy volcanic hills with "
+"tuff soils at 400 to 550 metres above sea level."
+
+msgid ""
+"Il clima mediterraneo, l’altitudine e la natura vulcanica dei terreni "
+"conferiscono ai nostri prodotti un equilibrio unico e un sapore raro e "
+"prezioso."
+msgstr ""
+"The Mediterranean climate, altitude and volcanic soil give our products "
+"their distinctive balance and flavour."
+
+msgid ""
+"AZIENDA AGRICOLA<br/>\n"
+"ANDREA CARNEVALE "
+msgstr "ANDREA CARNEVALE<br/>FARM"
+
+msgid ""
+"L’azienda è gestita da Andrea Carnevale che la fondò nel 1997 a coronamento "
+"della sua passione per la terra ed i suoi frutti."
+msgstr ""
+"Andrea Carnevale runs the farm, which he founded in 1997 to pursue his "
+"passion for the land and what it produces."
+
+msgid ""
+"Andrea ha saputo proseguire con impegno certosino e scrupolosa dedizione "
+"l’attività di famiglia tramandata da generazioni, abbracciando sapientemente"
+" i più antichi valori della tradizione contadina ed integrandoli con i "
+"metodi produttivi più innovativi."
+msgstr ""
+"Andrea has carried on a family tradition passed down through generations, "
+"combining long-established farming values with modern production methods."
+
+msgid ""
+"L’<em><strong>Azienda Agricola Andrea Carnevale </strong></em>è una piccola "
+"azienda agricola sita a <strong>Barile</strong>, nel cuore della Basilicata,"
+" sulle pendici dell’antico vulcano Vulture. "
+msgstr ""
+"Andrea Carnevale Farm is a small farm in Barile, in the heart of Basilicata,"
+" on the slopes of the ancient Mount Vulture volcano."
+
+#, python-format
+msgid ""
+"Premiata da una clientela sempre più esperta ed intenditrice, alla ricerca "
+"di prodotti nostrani e di alta qualità, l’azienda è cresciuta ed in pochi "
+"anni ha raggiunto risultati notevoli, passando dalla sola produzione e "
+"vendita di <strong>uva</strong> ed <strong>olive</strong> alla "
+"<strong>lavorazione</strong> e, successivamente, "
+"all’<strong>imbottigliamento</strong> e vendita di <a "
+"href=\"%(wine)s\"><strong>vino di Aglianico del Vulture</strong></a> e di <a"
+" href=\"%(oil)s\"><strong>olio extravergine di oliva</strong>.</a>"
+msgstr ""
+"Supported by customers looking for high-quality local produce, the farm grew"
+" from selling grapes and olives to processing and bottling its own <a "
+"href=\"%(wine)s\"><strong>Aglianico del Vulture wine</strong></a> and <a "
+"href=\"%(oil)s\"><strong>extra virgin olive oil</strong></a>."
+
+msgid ""
+"Inoltre con la sua attività l’azienda <strong>si propone di mantenere vive "
+"le tradizioni della Basilicata</strong>, una delle regioni più "
+"<strong>belle</strong> ed <strong>incontaminate d’Italia</strong> "
+"storicamente dedita all’agricoltura."
+msgstr ""
+"The farm also aims to keep alive the traditions of Basilicata, one of "
+"Italy’s most beautiful and unspoilt farming regions."
+
+msgid ""
+"Il <strong>nostro impegno</strong> è volto a ridimensionare la filiera e "
+"<strong>ristabilire un legame diretto tra produttore e consumatore</strong> "
+"al fine di <strong>tutelare</strong> quest’ultimo dalle mistificazioni che "
+"ledono l’industria agroalimentare ed in particolare il settore olivicolo e "
+"vitivinicolo."
+msgstr ""
+"We aim to shorten the supply chain and restore a direct link between "
+"producers and customers, helping protect consumers against misleading "
+"practices in food production, especially in wine and olive oil."
+
+msgid ""
+"I <strong>nostri principi morali</strong> e la nostra filosofia di mercato "
+"ci consentono inoltre di <strong>offrire un prodotto genuino</strong> e di "
+"<strong>alta qualità</strong> ad un <strong>prezzo onesto e "
+"concorrenziale.</strong>"
+msgstr ""
+"Our principles guide us in offering authentic, high-quality products at a "
+"fair and competitive price."
+
+msgid ""
+"La <strong>nostra ambizione è di promuovere</strong> e "
+"<strong>tutelare</strong> attraverso il nostro vino ed olio extravergine di "
+"oliva, <strong>prodotti antichi come il mondo</strong>, l’intero "
+"<strong>patrimonio di gusti e sapori</strong> apprezzati in tutto il mondo e"
+" di cui l’Italia è sinonimo e standard di eccellenza da secoli."
+msgstr ""
+"Through our wines and extra virgin olive oil, we aim to protect and promote "
+"the heritage of flavours for which Italy has been renowned for centuries."
+
+msgid ""
+"<em>“Non bisogna essere italiani per poter gustare del buon olio d’oliva ma "
+"bisogna essere italiani per riconoscerne la caratura”</em>"
+msgstr ""
+"“You don’t have to be Italian to enjoy good olive oil, but you have to be "
+"Italian to recognise its quality.”"
+
+msgid ""
+"Olio extravergine<strong> 100 %% Biologico</strong> certificato Codex, "
+"<strong>estratto a freddo</strong>, direttamente dalle olive "
+"ed unicamente mediante procedimenti meccanici. "
+msgstr ""
+"Extra virgin olive oil, <strong>100%% organic</strong> and certified by "
+"Codex, extracted cold from olives using only mechanical methods."
+
+msgid ""
+"L’Olio E.V.O. dell’Az. Agr. Andrea Carnevale è prodotto da "
+"<strong>olive </strong><strong>coltivate nell’azienda</strong>. La molitura "
+"delle olive avviene con <strong>molazze in granito</strong> a temperature "
+"basse, per <strong>ridurre l’emulsione </strong>e garantire "
+"il <strong>massimo livello qualitativo</strong>. "
+msgstr ""
+"Andrea Carnevale Farm produces its extra virgin olive oil from its own "
+"olives. They are milled with granite wheels at low temperatures to reduce "
+"emulsification and preserve quality."
+
+msgid ""
+"L’<strong><em>olio extravergine di oliva</em></strong> è ottenuto "
+"principalmente da uno degli uliveti storici dell’Azienda Agricola Andrea "
+"Carnevale: il “<em><strong>don Felice” </strong></em>situato sulle colline "
+"del Monte Vulture, a Barile nel cuore della Basilicata."
+msgstr ""
+"The oil comes mainly from Don Felice, one of the farm’s historic olive "
+"groves, on the hills of Mount Vulture in Barile, Basilicata."
+
+msgid ""
+"Tra gli impianti il più antico, è stato fonte di infinita "
+"<strong>gioia</strong> e <strong>soddisfazione</strong> ed è proprio per "
+"questo che abbiamo voluto dedicargli il nome di quest’olio."
+msgstr ""
+"Our oldest grove has given us great joy and satisfaction, which is why we "
+"named this oil after it."
+
+msgid ""
+"<em><strong>Don Felice</strong></em> è prodotto in quantità limitate ed è "
+"disponibile sia al dettaglio che alle aziende che si occupano di "
+"ristorazione."
+msgstr ""
+"Don Felice is produced in limited quantities and is available to both retail"
+" and food-service customers."
+
+msgid ""
+"Don Felice non è filtrato, dunque mantiene integre tutte le sue qualità "
+"organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione."
+msgstr ""
+"Don Felice is unfiltered and retains its sensory, nutritional and aromatic "
+"qualities for 18 months after production."
+
+msgid "È disponibile in diversi formati: "
+msgstr "It is available in several sizes:"
+
+msgid "Anfora in vetro 0,25 l;"
+msgstr "250 ml glass amphora"
+
+msgid "Bottiglia da 0,25 l;"
+msgstr "250 ml bottle"
+
+msgid "Bottiglia da 0,50 l;"
+msgstr "500 ml bottle"
+
+msgid "Bottiglia da 0,75 l;"
+msgstr "750 ml bottle"
+
+msgid "Lattina da 3 l"
+msgstr "3 L tin"
+
+msgid "Lattina da 5 l"
+msgstr "5 L tin"
+
+msgid "CARATTERISTICHE DELL'OLIO EXTRAVERGINE \"don Felice\""
+msgstr "TASTING NOTES FOR “DON FELICE” EXTRA VIRGIN OLIVE OIL"
+
+msgid ""
+"All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde "
+"ulivo</b>.<br/>All’olfatto è fruttato ed il suo profumo è gradevole e "
+"rievoca la <b>fragranza delle olive appena spremute</b>."
+msgstr ""
+"It is deep gold with olive-green highlights. Its fruity aroma recalls "
+"freshly pressed olives."
+
+msgid ""
+"Il gusto è generalmente armonico e ben equilibrato. Il sapore è <b>intenso "
+"</b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina "
+"al palato con una punta di <b>piccante</b>. È consigliato anche per le "
+"<b>fritture </b>grazie al suo punto di fumo elevato (circa 210°C)"
+msgstr ""
+"Balanced on the palate, it has an intense, persistent flavour with medium "
+"fruitiness, gentle bitterness and a peppery finish. Its high smoke point of "
+"around 210°C also makes it suitable for frying."
+
+msgid ""
+"Vuoi acquistare l'Olio Extravergine Biologico dell' Az. Agr. Andrea "
+"Carnevale?"
+msgstr ""
+"Would you like to buy Andrea Carnevale Farm’s organic extra virgin olive "
+"oil?"
+
+msgid ""
+"VINI\n"
+"AZ. AGR.\n"
+"ANDREA CARNEVALE"
+msgstr "WINES FROM<br/>ANDREA CARNEVALE FARM"
+
+msgid ""
+"I vini dell’<em><strong>Azienda Agricola Andrea Carnevale</strong></em> e "
+"nascono nel cuore della Basilicata, sulle pendici laviche dell’antico "
+"vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed "
+"uliveti storici di rara bellezza."
+msgstr ""
+"Andrea Carnevale Farm’s wines come from Basilicata, from the volcanic slopes"
+" of Mount Vulture and a landscape of historic vineyards and olive groves."
+
+msgid ""
+"Aglianico Del vulture doc\n"
+"\"Anima Mundi\" "
+msgstr "Aglianico del Vulture DOC<br/>“Anima Mundi”"
+
+msgid "Lo Spirito tenace dei contadini del Vulcano "
+msgstr "The enduring spirit of the farmers of Mount Vulture"
+
+msgid "Aglianico igt \"Prometheus\""
+msgstr "Aglianico IGT “Prometheus”"
+
+msgid "Il suo fuoco riscaldò gli uomini, il suo vino I loro cuori"
+msgstr "His fire warmed people. His wine warmed their hearts."
+
+msgid ""
+"Vino giovane ma di carattere, ottenuto da uve Aglianico coltivate sul "
+"Vulture. Vanta una personalità unica, frutto delle sue origini vulcaniche, "
+"della raritá del vitigno e della maestria dei popoli che lo hanno "
+"perfezionato nei secoli. Caldo e fruttato, è l’ideale per consolidare "
+"un’amicizia o celebrare un amore."
+msgstr ""
+"This young, distinctive wine is made from Aglianico grapes grown on Mount "
+"Vulture. Its character comes from the volcanic soils, the grape variety and "
+"centuries of winemaking expertise. Warm and fruity, it is a wine for "
+"celebrating friendship or love."
+
+msgid ""
+"Di colore rosso rubino, dalla buona sapidità, con un concentrato ed "
+"avvolgente bouquet di ciliegie e frutti rossi. I tannini carezzano palato e "
+"contribuiscono alla piacevole e persistente sensazione di calore."
+msgstr ""
+"Ruby red and savoury, with a full bouquet of cherries and red fruit. Gentle "
+"tannins and a lingering warmth round out the palate."
+
+msgid "IGT Rosato <br/>\"Artemis\" "
+msgstr "IGT Rosé<br/>“Artemis”"
+
+msgid ""
+"Personificazione dello spirito femminile guerriero ed indipendente, "
+"protettrice delle giovani donne. Ed è a loro che questo vino rosato vuole "
+"rendere omaggio. "
+msgstr ""
+"Artemis embodies courage and independence and is the protector of young "
+"women. This rosé pays tribute to them."
+
+msgid ""
+"Fresco, lievemente frizzante, dall’elegante vivacità e delicate note "
+"floreali, è l’ideale per aperitivi e desserts."
+msgstr ""
+"Fresh and lightly sparkling, with fine floral notes. Enjoy as an aperitif or"
+" with dessert."
+
+msgid "IGT MOSCATO \"KAIROS\"\n"
+msgstr "IGT MOSCATO “KAIROS”"
+
+msgid "Il Vino per il momento Perfetto"
+msgstr "The wine for the perfect moment"
+
+msgid ""
+"Oggi a differenza del passato abbiamo la possibilità di percorrere "
+"chilometri in pochi minuti, di comunicare mille parole in un secondo, di "
+"compiere in un giorno quello che prima si faceva in un anno. Il nostro tempo"
+" si è dilatato e in una vita di ora viviamo cento vite di allora. Ma se "
+"abbiamo guadagnato il tempo, abbiamo tuttavia perso i momenti."
+msgstr ""
+"Today we can travel miles in minutes, send a thousand words in a second and "
+"do in a day what once took a year. We fit more into our lives, but in "
+"gaining time we have lost some of the moments that make it matter."
+
+msgid ""
+"Kairos è un vino bianco Moscato, dalle tonalità giallo paglierino "
+"impreziosite da riflessi dorati. Stupisce con un profumo intenso ed "
+"avvolgente di fiori bianchi e miele, e cattura con un sapore dolce ed "
+"aromatico. Un vino che non può mancare nei nostri momenti… perfetti."
+msgstr ""
+"Kairos is a straw-yellow white Moscato with golden highlights. White flowers"
+" and honey give it an expressive bouquet, followed by a sweet, aromatic "
+"palate. A wine for those perfect moments."
+
+msgid " IGT Bianco<br/>\"EOS\" "
+msgstr "IGT White<br/>“EOS”"
+
+msgid ""
+" Le nostre uve sono baciate dal sole durante l’estate, accarezzate dalla "
+"neve d’inverno. Danno origine a questo vino giovane, fresco, dal sapore "
+"caratteristico ed avvolgente."
+msgstr ""
+"Our vines bask in the summer sun and feel the winter snow. They give us a "
+"young, fresh wine with a distinctive, rounded flavour."
+
+msgid ""
+"Di colore giallo paglierino brillante, con riflessi dorati che richiamano la"
+" freschezza e la vivacità del blend. Al naso è intenso e aromatico, con note"
+" floreali di fiori bianchi, come il gelsomino e il biancospino, tipiche "
+"della Malvasia. Il Moscato aggiunge sentori di frutta esotica e agrumi, come"
+" pesca bianca, litchi e scorza di limone, completati da una leggera "
+"sfumatura mielata. Al palato è fresco e fragrante, con una dolcezza "
+"equilibrata. La Malvasia apporta una struttura morbida e avvolgente, mentre "
+"il Moscato dona vivacità e un tocco di aromaticità zuccherina che si "
+"bilancia con la freschezza. Finale persistente, con un leggero retrogusto di"
+" frutta matura e fiori."
+msgstr ""
+"Bright straw yellow with golden highlights. Malvasia contributes jasmine, "
+"hawthorn and a soft texture. Moscato brings white peach, lychee, lemon zest "
+"and a touch of honey. Fresh and fragrant, with balanced sweetness and a "
+"lingering finish of ripe fruit and flowers."
+
+msgid ""
+"Vino corposo ed elegante evoca il temperamento tenace tipico del luogo "
+"d’origine e rende omaggio alla natura, principio unificante ed equilibrio da"
+" cui prendono vita e dipendono tutte le cose.<br/><br/>Rosso porpora con "
+"riflessi violacei. Denso, profondo, con note di mora, prugna e terra, uniti "
+"in un sottile gioco di fruttato e mineralità. La buona struttura e "
+"l’eleganza dei tannini rendono questo vino complesso armonioso e facile da "
+"degustare."
+msgstr ""
+"A full-bodied, elegant wine that reflects the tenacity of its birthplace and"
+" pays homage to nature. Purple red with violet highlights, it combines notes"
+" of blackberry, plum and earth with subtle minerality. Its structure and "
+"fine tannins make it complex and balanced."
+
+msgid "Territori Del Monte Vulture"
+msgstr "The Mount Vulture region"
+
+msgid "Olio Extra Vergine Di Oliva Biologico"
+msgstr "Organic extra virgin olive oil"

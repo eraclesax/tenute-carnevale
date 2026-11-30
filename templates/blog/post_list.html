@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}Blog | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap page">
   <h1>Blog</h1>
@@ -12,11 +12,11 @@
           <p>{{ post.excerpt|default:post.body|truncatewords:25 }}</p>
         </div>
       </article>
-    {% empty %}<p>Non ci sono ancora articoli pubblicati.</p>{% endfor %}
+    {% empty %}<p>{% translate "Non ci sono ancora articoli pubblicati." %}</p>{% endfor %}
   </div>
-  {% if is_paginated %}<nav aria-label="Paginazione">
-    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Precedente</a>{% endif %}
-    <span>Pagina {{ page_obj.number }} di {{ paginator.num_pages }}</span>
-    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Successiva</a>{% endif %}
+  {% if is_paginated %}<nav aria-label="{% translate 'Paginazione' %}">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Precedente" %}</a>{% endif %}
+    <span>{% blocktranslate with page=page_obj.number total=paginator.num_pages %}Pagina {{ page }} di {{ total }}{% endblocktranslate %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Successiva" %}</a>{% endif %}
   </nav>{% endif %}
 </div>{% endblock %}

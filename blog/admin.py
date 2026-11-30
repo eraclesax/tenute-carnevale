@@ -1,22 +1,23 @@
 from django.contrib import admin
+from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 
 from .models import CaratteristicaPost, Commento, Post, ValoreCaratteristicaPost
 
 
-class ValoreCaratteristicaPostInline(admin.TabularInline):
+class ValoreCaratteristicaPostInline(TranslationTabularInline):
     model = ValoreCaratteristicaPost
     extra = 0
 
 
 @admin.register(Post)
-class PostAdmin(admin.ModelAdmin):
+class PostAdmin(TranslationAdmin):
     list_display = ("title", "author", "published_at")
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "body")
     inlines = (ValoreCaratteristicaPostInline,)
 
 
-admin.site.register(CaratteristicaPost)
+admin.site.register(CaratteristicaPost, TranslationAdmin)
 
 
 @admin.register(Commento)

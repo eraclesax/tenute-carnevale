@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 
 from .forms import ContactForm
 
@@ -17,7 +18,7 @@ def contact(request):
             reply_to=[data["email"]],
         )
         if message.send(fail_silently=True) == 1:
-            messages.success(request, "Grazie per averci scritto.")
+            messages.success(request, _("Grazie per averci scritto."))
             return redirect("pages:contact")
-        form.add_error(None, "Invio non riuscito. Riprova o contattaci via email.")
+        form.add_error(None, _("Invio non riuscito. Riprova o contattaci via email."))
     return render(request, "pages/contatti.html", {"form": form})

@@ -1,6 +1,7 @@
-{% load static %}
+{% load static i18n %}
 <!doctype html>
-<html lang="it">
+{% get_current_language as current_language %}
+<html lang="{{ current_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,25 +9,36 @@
   <link rel="stylesheet" href="{% static 'site/site.css' %}">
 </head>
 <body>
-<a class="skip" href="#contenuto">Vai al contenuto</a>
+<a class="skip" href="#contenuto">{% translate "Vai al contenuto" %}</a>
 <header class="site-header">
   <div class="wrap topbar">
     <a href="{% url 'pages:home' %}">{% include 'pages/logo.html' %}</a>
-    <nav aria-label="Menu principale">
+    <nav aria-label="{% translate 'Menu principale' %}">
       <a href="{% url 'pages:home' %}">Home</a>
-      <details><summary>Prodotti</summary><div>
+      <details><summary>{% translate "Prodotti" %}</summary><div>
         <a href="{% url 'pages:wine' %}">Aglianico del Vulture Carnevale</a>
-        <a href="{% url 'pages:oil' %}">Olio Extra Vergine “don Felice”</a>
+        <a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine “don Felice”" %}</a>
       </div></details>
       <a href="{% url 'shop:catalog' %}">Shop</a>
-      <details><summary>Chi siamo</summary><div>
-        <a href="{% url 'pages:territory' %}">Il Territorio</a>
-        <a href="{% url 'pages:estate' %}">L’Azienda</a>
-        <a href="{% url 'pages:contact' %}">Contatti</a>
+      <details><summary>{% translate "Chi siamo" %}</summary><div>
+        <a href="{% url 'pages:territory' %}">{% translate "Il Territorio" %}</a>
+        <a href="{% url 'pages:estate' %}">{% translate "L’Azienda" %}</a>
+        <a href="{% url 'pages:contact' %}">{% translate "Contatti" %}</a>
       </div></details>
       <a href="{% url 'blog:list' %}">Blog</a>
-      <a href="{% url 'accounts:home' %}">Il mio account</a>
-      <a href="{% url 'shop:cart' %}">Carrello</a>
+      <a href="{% url 'accounts:home' %}">{% translate "Il mio account" %}</a>
+      <a href="{% url 'shop:cart' %}">{% translate "Carrello" %}</a>
+      <form class="language-switch" method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if current_language == "it" %}
+          <span lang="it" aria-current="true">Italiano</span>
+          <button type="submit" name="language" value="en" lang="en">English</button>
+        {% else %}
+          <button type="submit" name="language" value="it" lang="it">Italiano</button>
+          <span lang="en" aria-current="true">English</span>
+        {% endif %}
+      </form>
     </nav>
   </div>
 </header>
@@ -36,7 +48,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <strong>Azienda Agricola Andrea Carnevale</strong>
+    <strong>{% translate "Azienda Agricola Andrea Carnevale" %}</strong>
     <p>C.da Macarico Piccolo · 85022 Barile (PZ)</p>
     <p><a href="mailto:info@tenute-carnevale.it">info@tenute-carnevale.it</a> · <a href="tel:+393472951853">347 2951853</a></p>
   </div>

@@ -1,44 +1,44 @@
-{% extends "base.html" %}{% load static %}
+{% extends "base.html" %}{% load i18n %}{% load static %}
 {% block title %}Tenute Carnevale{% endblock %}
 {% block content %}
 <section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')" ><div class="wrap">
-<h1>AZIENDA AGRICOLA ANDREA CARNEVALE</h1>
-<h2>Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità.</h2> </div></section>
+<h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
+<h2>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità." %}</h2> </div></section>
 <section class="editorial split wrap">
 <div>
-<h2><a href="/olio-extravergine-oliva-don-felice/">Olio Extra Vergine di Oliva BIologico</a></h2>
-<p>Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con cura e passione oliveti che danno origine a questo Olio E.V.O. Biologico e rigorosamente estratto a freddo.</p> </div>
+<h2><a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine di Oliva BIologico" %}</a></h2>
+<p>{% translate "Tra le colline di Barile, l’Azienda Agricola Andrea Carnevale coltiva con cura e passione oliveti che danno origine a questo Olio E.V.O. Biologico e rigorosamente estratto a freddo." %}</p> </div>
 <div class="photos">
 <img src="{% static 'site/photos/bottiglie-olio-extra-vergine-don-felice-e7f7bab.webp' %}" alt="" loading="lazy">
 </div>
 </section>
 <section class="editorial split wrap">
 <div>
-<h2><a href="/aglianico-del-vulture/">I nostri Vini</a></h2>
-<p>Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo esperti da 3 generazioni. Malvasia e Moscato per i vini bianchi e spumanti.</p> </div>
+<h2><a href="{% url 'pages:wine' %}">{% translate "I nostri Vini" %}</a></h2>
+<p>{% translate "Lavoriamo principalmente col vitigno Aglianico del Vulture di cui siamo esperti da 3 generazioni. Malvasia e Moscato per i vini bianchi e spumanti." %}</p> </div>
 <div class="photos">
 <img src="{% static 'site/photos/img-20230506-120927962-removebg-preview-8defff6.webp' %}" alt="" loading="lazy">
 </div>
 </section>
 <section class="editorial split wrap">
 <div>
-<h2><a href="/olio-extravergine-oliva-don-felice-2/">La nostra Azienda BIO</a></h2>
-<p>Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, situata nel cuore della Basilicata, sulle pendici laviche dell’antico vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed uliveti storici di rara bellezza.</p><p> </p> </div>
+<h2><a href="{% url 'pages:estate' %}">{% translate "La nostra Azienda BIO" %}</a></h2>
+<p>{% translate "Piccola azienda agricola fondata nel 1962, a regime Biologico dal 2001, situata nel cuore della Basilicata, sulle pendici laviche dell’antico vulcano Vulture, in un territorio incontaminato e costellato di vigneti ed uliveti storici di rara bellezza." %}</p><p> </p> </div>
 <div class="photos">
 <img src="{% static 'site/photos/tree-az-agricola-carnevale-845x1024-ad5d96b.webp' %}" alt="" loading="lazy">
 </div>
 </section>
 <section class="editorial split wrap">
 <div>
-<h2><a href="/il-territorio/">Il territorio del Vulture</a></h2>
-<p>Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e secoli di tradizione enologica ed olearia conferiscono ai nostri prodotti un equilibro raro ed un sapore unico.</p> </div>
+<h2><a href="{% url 'pages:territory' %}">{% translate "Il territorio del Vulture" %}</a></h2>
+<p>{% translate "Il clima Mediterraneo, l’altitudine, la natura vulcanica dei terreni, e secoli di tradizione enologica ed olearia conferiscono ai nostri prodotti un equilibro raro ed un sapore unico." %}</p> </div>
 <div class="photos">
 <img src="{% static 'site/photos/volcano-with-grapes-768x1024-0584b10.webp' %}" alt="" loading="lazy">
 </div>
 </section>
 <section class="editorial single wrap">
 <div>
-<h2>VUOI ESPLORARE I NOSTRI PRODOTTI?</h2> <p><a class="button" href="/shop/">Fai Clic Qui!</a></p></div>
+<h2>{% translate "VUOI ESPLORARE I NOSTRI PRODOTTI?" %}</h2> <p><a class="button" href="{% url 'shop:catalog' %}">{% translate "Fai Clic Qui!" %}</a></p></div>
 </section>
 <section class="editorial gallery-section wrap">
 <div class="photos">

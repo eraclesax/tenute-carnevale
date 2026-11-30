@@ -1,18 +1,18 @@
-{% extends "base.html" %}{% load static %}
-{% block title %}Contatti | Tenute Carnevale{% endblock %}
+{% extends "base.html" %}{% load i18n %}{% load static %}
+{% block title %}{% translate "Contatti" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <section class="hero"><div class="wrap">
-<h1>CONTATTI</h1> </div></section>
+<h1>{% translate "CONTATTI" %}</h1> </div></section>
 <section class="editorial single wrap">
 <div>
-<h2>Siamo a Barile, piccola comunità ai piedi del Monte Vulture</h2>
-<p>Vieni a trovarci! Compila il modulo di contatto in basso, o <a href="https://wa.me/393472951853">contattaci via WhatsApp</a>, per organizzare una visita guidata nella nostra cantina o una passeggiata tra i nostri vigneti ed oliveti.</p> </div>
+<h2>{% translate "Siamo a Barile, piccola comunità ai piedi del Monte Vulture" %}</h2>
+<p>{% translate "Vieni a trovarci! Compila il modulo di contatto in basso, o" %} <a href="https://wa.me/393472951853">{% translate "contattaci via WhatsApp" %}</a>{% translate ", per organizzare una visita guidata nella nostra cantina o una passeggiata tra i nostri vigneti ed oliveti." %}</p> </div>
 </section>
 <section class="editorial single wrap">
 <div>
-<p>Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi nostri prodotti? <br/>Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei nostri canali social. </p>
-<h2>CONTATTI RAPIDI</h2>
-<p>Azienda Agricola Andrea Carnevale<br/>C.da Macarico Piccolo<br/>Barile (PZ) – 85022</p>
+<p>{% translate "Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi nostri prodotti?" %} <br/>{% translate "Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei nostri canali social." %} </p>
+<h2>{% translate "CONTATTI RAPIDI" %}</h2>
+<p>{% translate "Azienda Agricola Andrea Carnevale" %}<br/>C.da Macarico Piccolo<br/>Barile (PZ) – 85022</p>
 <ul>
 <li>
 <a href="mailto:info@tenute-carnevale.it">

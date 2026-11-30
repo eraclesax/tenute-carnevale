@@ -1,14 +1,14 @@
-{% extends "base.html" %}{% load static %}
-{% block title %}Olio Extra Vergine Di Oliva Biologico | Tenute Carnevale{% endblock %}
+{% extends "base.html" %}{% load i18n %}{% load static %}
+{% block title %}{% translate "Olio Extra Vergine Di Oliva Biologico" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <section class="hero" style="--hero-image: url('{% static 'site/photos/olio-don-felice-0e67b6f.webp' %}')" ><div class="wrap">
-<h1>OLIO EXTRA VERGINE DI OLIVA BIOLOGICO</h1>
-<p><em>“Non bisogna essere italiani per poter gustare del buon olio d’oliva ma bisogna essere italiani per riconoscerne la caratura”</em></p> </div></section>
+<h1>{% translate "OLIO EXTRA VERGINE DI OLIVA BIOLOGICO" %}</h1>
+<p>{% blocktranslate %}<em>“Non bisogna essere italiani per poter gustare del buon olio d’oliva ma bisogna essere italiani per riconoscerne la caratura”</em>{% endblocktranslate %}</p> </div></section>
 <section class="editorial split wrap">
 <div>
 <h2>"don Felice"</h2>
-<p>Olio extravergine<strong> 100 % Biologico</strong> certificato Codex, <strong>estratto a freddo</strong>, direttamente dalle olive ed unicamente mediante procedimenti meccanici. </p><p>L’Olio E.V.O. dell’Az. Agr. Andrea Carnevale è prodotto da <strong>olive </strong><strong>coltivate nell’azienda</strong>. La molitura delle olive avviene con <strong>molazze in granito</strong> a temperature basse, per <strong>ridurre l’emulsione </strong>e garantire il <strong>massimo livello qualitativo</strong>. </p>
-<p>L’<strong><em>olio extravergine di oliva</em></strong> è ottenuto principalmente da uno degli uliveti storici dell’Azienda Agricola Andrea Carnevale: il “<em><strong>don Felice” </strong></em>situato sulle colline del Monte Vulture, a Barile nel cuore della Basilicata.</p><p>Tra gli impianti il più antico, è stato fonte di infinita <strong>gioia</strong> e <strong>soddisfazione</strong> ed è proprio per questo che abbiamo voluto dedicargli il nome di quest’olio.</p><p><em><strong>Don Felice</strong></em> è prodotto in quantità limitate ed è disponibile sia al dettaglio che alle aziende che si occupano di ristorazione.</p><p>Don Felice non è filtrato, dunque mantiene integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.</p><p>È disponibile in diversi formati: </p><ul><li>Anfora in vetro 0,25 l;</li><li>Bottiglia da 0,25 l;</li><li>Bottiglia da 0,50 l;</li><li>Bottiglia da 0,75 l;</li><li>Lattina da 3 l</li><li>Lattina da 5 l</li></ul> </div>
+<p>{% blocktranslate %}Olio extravergine<strong> 100 % Biologico</strong> certificato Codex, <strong>estratto a freddo</strong>, direttamente dalle olive ed unicamente mediante procedimenti meccanici. {% endblocktranslate %}</p><p>{% blocktranslate %}L’Olio E.V.O. dell’Az. Agr. Andrea Carnevale è prodotto da <strong>olive </strong><strong>coltivate nell’azienda</strong>. La molitura delle olive avviene con <strong>molazze in granito</strong> a temperature basse, per <strong>ridurre l’emulsione </strong>e garantire il <strong>massimo livello qualitativo</strong>. {% endblocktranslate %}</p>
+<p>{% blocktranslate %}L’<strong><em>olio extravergine di oliva</em></strong> è ottenuto principalmente da uno degli uliveti storici dell’Azienda Agricola Andrea Carnevale: il “<em><strong>don Felice” </strong></em>situato sulle colline del Monte Vulture, a Barile nel cuore della Basilicata.{% endblocktranslate %}</p><p>{% blocktranslate %}Tra gli impianti il più antico, è stato fonte di infinita <strong>gioia</strong> e <strong>soddisfazione</strong> ed è proprio per questo che abbiamo voluto dedicargli il nome di quest’olio.{% endblocktranslate %}</p><p>{% blocktranslate %}<em><strong>Don Felice</strong></em> è prodotto in quantità limitate ed è disponibile sia al dettaglio che alle aziende che si occupano di ristorazione.{% endblocktranslate %}</p><p>{% blocktranslate %}Don Felice non è filtrato, dunque mantiene integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.{% endblocktranslate %}</p><p>{% blocktranslate %}È disponibile in diversi formati: {% endblocktranslate %}</p><ul><li>{% blocktranslate %}Anfora in vetro 0,25 l;{% endblocktranslate %}</li><li>{% blocktranslate %}Bottiglia da 0,25 l;{% endblocktranslate %}</li><li>{% blocktranslate %}Bottiglia da 0,50 l;{% endblocktranslate %}</li><li>{% blocktranslate %}Bottiglia da 0,75 l;{% endblocktranslate %}</li><li>{% blocktranslate %}Lattina da 3 l{% endblocktranslate %}</li><li>{% blocktranslate %}Lattina da 5 l{% endblocktranslate %}</li></ul> </div>
 <div class="photos">
 <img src="{% static 'site/photos/g1019-d9b9af0.webp' %}" alt="" loading="lazy">
 <img src="{% static 'site/photos/anfora-olio-extravergine-di-oliva-don-felice-988ccb8.webp' %}" alt="" loading="lazy">
@@ -16,8 +16,8 @@
 </section>
 <section class="editorial split wrap">
 <div>
-<h2>CARATTERISTICHE DELL'OLIO EXTRAVERGINE "don Felice"</h2>
-<p>All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde ulivo</b>.<br/>All’olfatto è fruttato ed il suo profumo è gradevole e rievoca la <b>fragranza delle olive appena spremute</b>.</p><p>Il gusto è generalmente armonico e ben equilibrato. Il sapore è <b>intenso </b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina al palato con una punta di <b>piccante</b>. È consigliato anche per le <b>fritture </b>grazie al suo punto di fumo elevato (circa 210°C)</p> </div>
+<h2>{% blocktranslate %}CARATTERISTICHE DELL'OLIO EXTRAVERGINE "don Felice"{% endblocktranslate %}</h2>
+<p>{% blocktranslate %}All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde ulivo</b>.<br/>All’olfatto è fruttato ed il suo profumo è gradevole e rievoca la <b>fragranza delle olive appena spremute</b>.{% endblocktranslate %}</p><p>{% blocktranslate %}Il gusto è generalmente armonico e ben equilibrato. Il sapore è <b>intenso </b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina al palato con una punta di <b>piccante</b>. È consigliato anche per le <b>fritture </b>grazie al suo punto di fumo elevato (circa 210°C){% endblocktranslate %}</p> </div>
 <div class="photos">
 <img src="{% static 'site/photos/anfora-olio-extravergine-di-oliva-don-felice-128x300-0a61192.webp' %}" alt="" loading="lazy">
 <img src="{% static 'site/photos/bottiglia-olio-extravergine-di-oliva-don-felice-250-105-9900a17.webp' %}" alt="" loading="lazy">
@@ -27,6 +27,6 @@
 </section>
 <section class="editorial single wrap">
 <div>
-<h2>Vuoi acquistare l'Olio Extravergine Biologico dell' Az. Agr. Andrea Carnevale?</h2> <p><a class="button" href="/shop/">Fai Clic Qui!</a></p></div>
+<h2>{% blocktranslate %}Vuoi acquistare l'Olio Extravergine Biologico dell' Az. Agr. Andrea Carnevale?{% endblocktranslate %}</h2> <p><a class="button" href="{% url 'shop:catalog' %}">{% translate "Fai Clic Qui!" %}</a></p></div>
 </section>
 {% endblock %}

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
+from django.utils.translation import gettext as _
 
 from .forms import CommentoForm
 from .models import Post
@@ -32,6 +33,6 @@ class PostDetail(PublishedPosts, DetailView):
             comment = form.save(commit=False)
             comment.post = self.object
             comment.save()
-            messages.success(request, "Commento ricevuto e in attesa di moderazione.")
+            messages.success(request, _("Commento ricevuto e in attesa di moderazione."))
             return redirect(f"{self.object.get_absolute_url()}#commenti")
         return self.render_to_response(self.get_context_data(comment_form=form))

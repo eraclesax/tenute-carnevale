@@ -114,3 +114,12 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
 .characteristics dd { margin: 0; overflow-wrap: anywhere; }
 .feedback { border-bottom: 1px solid var(--line); padding-block: .75rem; overflow-wrap: anywhere; }
 .feedback img { max-width: min(100%, 20rem); }
+
+.language-switch { display: flex; align-items: center; gap: .5rem; }
+.language-switch button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wine);
+  text-decoration: underline;
+}

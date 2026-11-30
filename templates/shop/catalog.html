@@ -1,21 +1,21 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}{{ category.name|default:"Shop" }} | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap page">
   <h1>{{ category.name|default:"Shop" }}</h1>
   <div class="catalog-tools">
-    <nav aria-label="Categorie">
-      <a href="{% url 'shop:catalog' %}">Tutti i prodotti</a>
+    <nav aria-label="{% translate 'Categorie' %}">
+      <a href="{% url 'shop:catalog' %}">{% translate "Tutti i prodotti" %}</a>
       {% for item in categories %}<a href="{{ item.get_absolute_url }}"{% if item == category %} aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}
     </nav>
     <form method="get" role="search">
-      <label for="cerca">Cerca prodotti</label>
+      <label for="cerca">{% translate "Cerca prodotti" %}</label>
       <input id="cerca" type="search" name="q" value="{{ query }}">
-      <button>Cerca</button>
+      <button>{% translate "Cerca" %}</button>
     </form>
   </div>
   <div class="cards">
     {% for item in products %}
     {% include "shop/product_card.html" %}
-    {% empty %}<p>Nessun prodotto trovato.</p>{% endfor %}
+    {% empty %}<p>{% translate "Nessun prodotto trovato." %}</p>{% endfor %}
   </div>
 </div>{% endblock %}

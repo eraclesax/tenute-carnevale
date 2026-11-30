@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext as _
 
 from .forms import QuantityForm, RecensioneForm
 from .models import Category, Product
@@ -30,7 +31,7 @@ def product(request, slug):
         review = review_form.save(commit=False)
         review.prodotto = item
         review.save()
-        messages.success(request, "Recensione ricevuta e in attesa di moderazione.")
+        messages.success(request, _("Recensione ricevuta e in attesa di moderazione."))
         return redirect(f"{item.get_absolute_url()}#recensioni")
 
     cart_post = request.method == "POST" and not review_post
@@ -43,7 +44,7 @@ def product(request, slug):
             cart[key] = quantity
             request.session["product_cart"] = cart
             return redirect("shop:cart")
-        form.add_error("quantity", "Puoi aggiungere al massimo 999 unità per prodotto.")
+        form.add_error("quantity", _("Puoi aggiungere al massimo 999 unità per prodotto."))
     return render(request, "shop/product.html", {
         "product": item,
         "form": form,
@@ -80,7 +81,7 @@ def update_cart(request, pk):
             if form.is_valid():
                 stored[key] = form.cleaned_data["quantity"]
             else:
-                messages.error(request, "Inserisci una quantità da 1 a 999.")
+                messages.error(request, _("Inserisci una quantità da 1 a 999."))
         request.session["product_cart"] = stored
     return redirect("shop:cart")
 
