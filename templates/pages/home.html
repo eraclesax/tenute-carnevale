@@ -1,10 +1,15 @@
 {% extends "base.html" %}{% load i18n %}{% load static %}
 {% block title %}Tenute Carnevale{% endblock %}
 {% block content %}
-<section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')" ><div class="wrap">
+<section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')">
+<div class="hero-video" aria-hidden="true"></div>
+<div class="wrap">
 <h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
 <p>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità." %}</p>
 <a class="button hero-button" href="{% url 'shop:catalog' %}">Shop</a>
+<a class="button hero-button hero-video-link" href="https://www.youtube.com/watch?v=0BaCcUcnoLc"
+   data-embed="https://www.youtube-nocookie.com/embed/0BaCcUcnoLc?autoplay=1&amp;mute=1&amp;playsinline=1&amp;loop=1&amp;playlist=0BaCcUcnoLc&amp;controls=0&amp;disablekb=1">▶ YouTube</a>
+<script src="{% static 'site/hero-video.js' %}" defer></script>
 </div></section>
 <section class="editorial split wrap">
 <div>
