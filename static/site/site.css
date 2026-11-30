@@ -139,7 +139,7 @@ summary { cursor: pointer; }
   place-items: center;
   background: linear-gradient(90deg, #21150ee6, #27190e80), var(--hero-image, none) center / cover, #581313;
   color: #fff;
-  padding-block: 3rem;
+  /* padding-block: 3rem; */
 }
 .hero-video {
   position: absolute;
