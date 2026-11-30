@@ -143,15 +143,48 @@ gestito manualmente.
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.
 
-In locale il database è SQLite e le email vengono stampate in console.
-Per un ambiente HTTPS configura `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` e
-`DJANGO_ALLOWED_HOSTS` (host separati da virgole). Per l’invio effettivo imposta
-`DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e i parametri
-`DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_USER`,
-`DJANGO_EMAIL_PASSWORD`, `DJANGO_EMAIL_TLS`, `DJANGO_FROM_EMAIL` e
-`DJANGO_CONTACT_EMAIL`. Il server di produzione deve servire gli statici
-raccolti con `collectstatic` e conservare separatamente i file caricati in
-`MEDIA_ROOT`.
+## Configurazione tramite variabili d'ambiente
+
+In locale puoi usare questi valori. Esportali nella shell che avvia Django
+oppure inseriscili nel file `EnvironmentFile` del servizio Gunicorn.
+
+```dotenv
+ALLOW_LOCAL_HOSTS=True
+DEBUG=True
+LOG_TYPE=CONSOLE
+LOG_LEVEL=INFO
+CLOG_LEVEL=INFO
+DB_IS_SQLITE=True
+DEBUG_DOMAIN=debug.domain.it
+CONSOLE_EMAIL=True
+DEBUG_EMAIL=False
+FULL_URL=http://127.0.0.1:8000/
+```
+
+- **Host e debug.** `ALLOW_LOCAL_HOSTS` aggiunge localhost e gli indirizzi
+  loopback. `DEBUG_DOMAIN` aggiunge un host di sviluppo solo con `DEBUG=True`.
+  Usa `DJANGO_ALLOWED_HOSTS` per gli host espliciti, separati da virgole.
+  In produzione imposta `DEBUG=False`, `DJANGO_SECRET_KEY` e gli host pubblici.
+- **Log.** `LOG_TYPE` accetta `CONSOLE` o `FILE`. Con `FILE`, indica il
+  percorso scrivibile in `LOG_FILE` (predefinito `debug.log` nella radice).
+  `LOG_LEVEL` regola il logging Python/Django e `CLOG_LEVEL` quello salvato
+  dall'app Logger.
+- **Database.** `DB_IS_SQLITE=True` usa il file locale `db.sqlite3`.
+  Con `False` Django usa PostgreSQL e legge `DB_NAME`, `DB_USER`,
+  `DB_PASSWORD`, `DB_HOST` e `DB_PORT`.
+- **Email.** `CONSOLE_EMAIL=True` scrive le email in console. Con `False`,
+  configura SMTP usando `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`,
+  `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, `DJANGO_EMAIL_TLS`,
+  `DJANGO_FROM_EMAIL` e `DJANGO_CONTACT_EMAIL`. Per inoltrare tutte le email
+  a una casella di prova, imposta `DEBUG_EMAIL=True` e
+  `DJANGO_MAIL_REDIRECT_TO` (oppure un `DJANGO_REPLY_TO_EMAIL` esplicito).
+- **URL pubblico.** `FULL_URL` è l'origine del sito. Stripe la usa per il
+  ritorno al checkout quando `STRIPE_PUBLIC_BASE_URL` è assente.
+
+`DJANGO_DEBUG`, `DJANGO_DATABASE_LOG_LEVEL` e `DJANGO_EMAIL_BACKEND` restano
+utilizzabili come fallback quando il rispettivo nuovo nome non è impostato.
+In produzione il server deve servire gli statici raccolti con `collectstatic`
+e conservare separatamente i file caricati in `MEDIA_ROOT`.
 
 ## Stripe Checkout
 

@@ -1,0 +1,53 @@
+import os
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+
+from django.core.exceptions import ImproperlyConfigured
+from django.test import SimpleTestCase
+
+
+class EnvironmentSettingsTests(SimpleTestCase):
+    def load(self, **variables):
+        with patch.dict(os.environ, variables, clear=True):
+            return runpy.run_path(str(Path(__file__).with_name("settings.py")))
+
+    def test_project_defaults_and_requested_overrides(self):
+        defaults = self.load()
+        self.assertTrue(defaults["DEBUG"])
+        self.assertTrue(defaults["DB_IS_SQLITE"])
+        self.assertEqual(defaults["FULL_URL"], "http://127.0.0.1:8000/")
+        self.assertEqual(defaults["EMAIL_BACKEND"], "django.core.mail.backends.console.EmailBackend")
+
+        configured = self.load(
+            DEBUG="True", ALLOW_LOCAL_HOSTS="False", DEBUG_DOMAIN="debug.domain.it",
+            LOG_TYPE="file", LOG_LEVEL="warning", CLOG_LEVEL="error",
+            CONSOLE_EMAIL="False", DEBUG_EMAIL="True", DJANGO_MAIL_REDIRECT_TO="dev@example.com",
+            FULL_URL="https://debug.domain.it/",
+        )
+        self.assertEqual(configured["ALLOWED_HOSTS"], ["debug.domain.it"])
+        self.assertEqual(configured["LOGGING"]["handlers"]["application"]["class"], "logging.FileHandler")
+        self.assertEqual(configured["LOGGING"]["root"]["level"], "WARNING")
+        self.assertEqual(configured["CLOG_LEVEL"], "ERROR")
+        self.assertEqual(configured["EMAIL_TRANSPORT_BACKEND"], "django.core.mail.backends.smtp.EmailBackend")
+        self.assertEqual(configured["EMAIL_BACKEND"], "mail.backends.DebugEmailBackend")
+        self.assertEqual(configured["STRIPE_PUBLIC_BASE_URL"], "https://debug.domain.it")
+
+    def test_legacy_names_continue_to_work_and_postgres_can_be_selected(self):
+        configured = self.load(
+            DJANGO_DEBUG="0", DJANGO_SECRET_KEY="test-config-key", DEBUG_DOMAIN="debug.domain.it",
+            DJANGO_DATABASE_LOG_LEVEL="WARNING", DB_IS_SQLITE="False", DB_NAME="shop",
+            DJANGO_EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+            STRIPE_PUBLIC_BASE_URL="https://payments.example.com/",
+        )
+        self.assertFalse(configured["DEBUG"])
+        self.assertNotIn("debug.domain.it", configured["ALLOWED_HOSTS"])
+        self.assertEqual(configured["DATABASES"]["default"]["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual(configured["DATABASES"]["default"]["NAME"], "shop")
+        self.assertEqual(configured["CLOG_LEVEL"], "WARNING")
+        self.assertEqual(configured["EMAIL_BACKEND"], "django.core.mail.backends.locmem.EmailBackend")
+        self.assertEqual(configured["STRIPE_PUBLIC_BASE_URL"], "https://payments.example.com")
+
+    def test_debug_email_requires_a_destination(self):
+        with self.assertRaisesMessage(ImproperlyConfigured, "DJANGO_MAIL_REDIRECT_TO"):
+            self.load(DEBUG_EMAIL="True")
