@@ -17,7 +17,10 @@ from django.utils.translation import get_language, gettext as _
 
 from django_countries.fields import Country
 
-from .forms import CheckoutForm, CustomerTypeForm, QuantityForm, RecensioneForm, ShippingMethodForm
+from accounts.address_book import address_values, save_order_address
+from accounts.forms import CustomerTypeForm
+
+from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import Category, Order, OrderLine, OrderSettings, Product
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_stock
@@ -167,30 +170,47 @@ def checkout(request):
     if draft.get("owner") != checkout_owner(request):
         draft = {}
     saved = draft.get("details", {})
-    customer_type = request.GET.get("customer_type") or saved.get("customer_type")
-    if customer_type not in Order.CustomerType.values:
-        return render(request, "shop/checkout.html", {**context, "type_form": CustomerTypeForm()})
-
     initial = dict(saved)
-    if request.user.is_authenticated and not saved:
-        initial = {
-            "shipping_first_name": request.user.first_name, "shipping_last_name": request.user.last_name,
-            "email": request.user.email,
-        }
-    form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial, customer_type=customer_type)
+    addresses = []
+    selected = None
+    if request.user.is_authenticated:
+        addresses = list(request.user.saved_addresses.all())
+        selected_id = request.GET.get("saved_address")
+        if selected_id and selected_id.isdecimal() and len(selected_id) <= 18:
+            selected = get_object_or_404(request.user.saved_addresses, pk=selected_id)
+        elif not saved and not request.GET.get("customer_type"):
+            selected = next((address for address in addresses if address.is_default), None)
+        if selected:
+            initial.update(address_values(selected), customer_type=selected.customer_type)
+        if not saved:
+            initial["email"] = request.user.email
+            if not selected:
+                initial.update(shipping_first_name=request.user.first_name, shipping_last_name=request.user.last_name)
+
+    customer_type = selected.customer_type if selected else request.GET.get("customer_type") or saved.get("customer_type")
+    page_context = {
+        **context, "saved_addresses": addresses, "selected_address": selected,
+        "type_form": CustomerTypeForm(initial={"customer_type": customer_type}),
+    }
+    if customer_type not in Order.CustomerType.values:
+        return render(request, "shop/checkout.html", page_context)
+    initial["save_address"] = draft.get("save_address", False)
+    form = CheckoutForm(
+        request.POST if request.method == "POST" else None, initial=initial,
+        customer_type=customer_type, user=request.user,
+    )
     if request.method == "POST":
         if form.is_valid():
-            details = {key: str(value) for key, value in form.cleaned_data.items()}
+            save_address = form.cleaned_data.get("save_address", False)
+            details = {key: str(value) for key, value in form.cleaned_data.items() if key != "save_address"}
             details["customer_type"] = customer_type
             request.session["checkout_draft"] = {
                 "owner": checkout_owner(request), "details": details, "reference": str(uuid4()),
+                "save_address": save_address,
             }
             return redirect("shop:checkout_shipping")
         messages.error(request, _("Controlla i dati di spedizione evidenziati prima di continuare."))
-    return render(request, "shop/checkout.html", {
-        **context, "form": form, "type_form": CustomerTypeForm(initial={"customer_type": customer_type}),
-    })
-
+    return render(request, "shop/checkout.html", {**page_context, "form": form})
 
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -241,6 +261,8 @@ def checkout_shipping(request):
                             )
                             for line in context["lines"]
                         ])
+                        if draft.get("save_address") and request.user.is_authenticated:
+                            save_order_address(request.user, order)
                         notify_customer(order)
                         notify_store(order, config)
             except OrderStockChanged:

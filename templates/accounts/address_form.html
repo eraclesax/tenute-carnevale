@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Indirizzi" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  {% include "accounts/navigation.html" %}
+  <h1>{% if is_edit %}{% translate "Modifica indirizzo" %}{% else %}{% translate "Aggiungi indirizzo" %}{% endif %}</h1>
+  {% if not is_edit %}
+    <form method="get">{{ type_form.as_div }}<button>{% translate "Mostra i campi" %}</button></form>
+  {% endif %}
+  {% if form %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <p>{{ form.label.label_tag }} {{ form.label }} {{ form.label.errors }}</p>
+      {% include "accounts/address_fields.html" %}
+      <button>{% translate "Salva" %}</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

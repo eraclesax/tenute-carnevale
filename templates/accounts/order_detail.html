@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Dettagli ordine" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  {% include "accounts/navigation.html" %}
+  <h1>{% translate "Dettagli ordine" %}</h1>
+  <p>{% translate "Riferimento ordine" %} · {{ order.reference }}</p>
+  <p><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time> · {{ order.get_status_display }}</p>
+  <ul class="cart-lines">
+    {% for line in order.lines.all %}
+      <li><strong>{{ line.product_name }}</strong> · {{ line.quantity }} × {{ line.unit_price|floatformat:2 }} {{ order.currency }}</li>
+    {% endfor %}
+  </ul>
+  <p>{% translate "Subtotale prodotti" %} · {{ order.subtotal|floatformat:2 }} {{ order.currency }}</p>
+  <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ order.shipping_cost|floatformat:2 }} {{ order.currency }}</p>
+  <p><strong>{% translate "Totale con spedizione" %} · {{ order.total|floatformat:2 }} {{ order.currency }}</strong></p>
+  {% if refunded %}<p>{% translate "Totale rimborsato" %} · {{ refunded|floatformat:2 }} {{ order.currency }}</p>{% endif %}
+  {% if order.payment_method == "stripe" %}<p>{% translate "Pagamento" %} · Stripe</p>{% endif %}
+  {% if order.payment_method == "bank_transfer" %}<p>{% translate "Pagamento" %} · {% translate "Bonifico bancario" %}</p>{% endif %}
+  {% if order.tracking_number %}<p>{% translate "Numero di tracciamento" %} · {{ order.tracking_number }}</p>{% endif %}
+  {% if order.status == "received" %}
+    <form method="post" action="{% url 'accounts:resume_payment' order.reference %}">
+      {% csrf_token %}<button>{% translate "Vai al pagamento" %}</button>
+    </form>
+  {% endif %}
+
+  <h2>{% translate "Dati di spedizione" %}</h2>
+  <address>
+    {{ order.shipping_first_name }} {{ order.shipping_last_name }}<br>
+    {{ order.shipping_address_line_1 }}<br>
+    {% if order.shipping_address_line_2 %}{{ order.shipping_address_line_2 }}<br>{% endif %}
+    {{ order.shipping_postal_code }} {{ order.shipping_city }} {{ order.shipping_region }}<br>
+    {{ order.shipping_country.name }}<br>
+    {{ order.email }}
+  </address>
+  <h2>{% translate "Dati di fatturazione" %}</h2>
+  <address>
+    {% if order.billing_company_name %}{{ order.billing_company_name }}{% else %}{{ order.billing_first_name }} {{ order.billing_last_name }}{% endif %}<br>
+    {{ order.billing_address_line_1 }}<br>
+    {% if order.billing_address_line_2 %}{{ order.billing_address_line_2 }}<br>{% endif %}
+    {{ order.billing_postal_code }} {{ order.billing_city }} {{ order.billing_region }}<br>
+    {{ order.billing_country.name }}
+  </address>
+  {% if order.billing_tax_id %}<p>{% translate "Codice fiscale" %} · {{ order.billing_tax_id }}</p>{% endif %}
+  {% if order.billing_vat_number %}<p>{% translate "Partita IVA" %} · {{ order.billing_vat_number }}</p>{% endif %}
+  {% if order.billing_recipient_code %}<p>{% translate "Codice destinatario" %} · {{ order.billing_recipient_code }}</p>{% endif %}
+</div>
+{% endblock %}

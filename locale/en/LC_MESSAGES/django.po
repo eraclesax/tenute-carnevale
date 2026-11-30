@@ -1080,3 +1080,87 @@ msgstr "+ shipping"
 
 msgid "Il costo di spedizione viene calcolato al checkout."
 msgstr "Shipping is calculated at checkout."
+
+msgid "Aggiungi indirizzo"
+msgstr "Add address"
+
+msgid "Area account"
+msgstr "Account area"
+
+msgid "Bonifico bancario"
+msgstr "Bank transfer"
+
+msgid "Dettagli ordine"
+msgstr "Order details"
+
+msgid "Fatturazione"
+msgstr "Billing"
+
+msgid "Imposta come predefinito"
+msgstr "Set as default"
+
+msgid "Indirizzi"
+msgstr "Addresses"
+
+msgid "Indirizzo predefinito aggiornato."
+msgstr "Default address updated."
+
+msgid "Indirizzo rimosso."
+msgstr "Address removed."
+
+msgid "Indirizzo salvato."
+msgstr "Address saved."
+
+msgid "Informazioni account"
+msgstr "Account details"
+
+msgid "Informazioni account aggiornate."
+msgstr "Account details updated."
+
+msgid "Inserisci la password attuale per cambiare l’email."
+msgstr "Enter your current password to change your email address."
+
+msgid "Modifica"
+msgstr "Edit"
+
+msgid "Modifica indirizzo"
+msgstr "Edit address"
+
+msgid "Nome dell’indirizzo"
+msgstr "Address label"
+
+msgid "Non ci sono ancora indirizzi salvati."
+msgstr "You have no saved addresses yet."
+
+msgid "Non hai ancora effettuato ordini."
+msgstr "You have not placed any orders yet."
+
+msgid "Numero di tracciamento"
+msgstr "Tracking number"
+
+msgid "Ordini"
+msgstr "Orders"
+
+msgid "Password attuale"
+msgstr "Current password"
+
+msgid "Predefinito"
+msgstr "Default"
+
+msgid "Salva questi dati per i prossimi ordini"
+msgstr "Save these details for future orders"
+
+msgid "Scegli un indirizzo"
+msgstr "Choose an address"
+
+msgid "Totale rimborsato"
+msgstr "Total refunded"
+
+msgid "Usa indirizzo"
+msgstr "Use address"
+
+msgid "Usa un indirizzo salvato"
+msgstr "Use a saved address"
+
+msgid "Vai al pagamento"
+msgstr "Go to payment"

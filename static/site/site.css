@@ -144,3 +144,5 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
 .notice-success { border-color: #2e6c41; background: #eaf4ea; }
 .notice-warning { border-color: #a35f06; background: #fcf1d9; }
 .notice-error { border-color: #a5262d; background: #fae9e9; }
+
+.account-nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-block: 0 1.5rem; }

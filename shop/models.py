@@ -2,6 +2,8 @@ import uuid
 from decimal import Decimal
 
 from django.conf import settings
+
+from accounts.models import AddressDetails
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -195,11 +197,7 @@ class Recensione(models.Model):
         return f"{self.nome_utente} · {self.prodotto}"
 
 
-class Order(models.Model):
-    class CustomerType(models.TextChoices):
-        PRIVATE = "private", "Privato"
-        BUSINESS = "business", "Azienda"
-
+class Order(AddressDetails):
     class Status(models.TextChoices):
         RECEIVED = "received", _("Ricevuto")
         PROCESSING = "processing", _("In elaborazione")
@@ -220,29 +218,6 @@ class Order(models.Model):
     shipped_at = models.DateTimeField(null=True, blank=True)
     tracking_number = models.CharField(max_length=120, blank=True)
     cancellation_reason = models.TextField(max_length=2000, blank=True)
-    customer_type = models.CharField(max_length=10, choices=CustomerType.choices)
-
-    shipping_first_name = models.CharField(max_length=100)
-    shipping_last_name = models.CharField(max_length=100)
-    shipping_address_line_1 = models.CharField(max_length=200)
-    shipping_address_line_2 = models.CharField(max_length=200, blank=True)
-    shipping_city = models.CharField(max_length=100)
-    shipping_postal_code = models.CharField(max_length=20, blank=True)
-    shipping_region = models.CharField(max_length=100, blank=True)
-    shipping_country = CountryField()
-
-    billing_first_name = models.CharField(max_length=100, blank=True)
-    billing_last_name = models.CharField(max_length=100, blank=True)
-    billing_tax_id = models.CharField(max_length=50, blank=True)
-    billing_address_line_1 = models.CharField(max_length=200)
-    billing_address_line_2 = models.CharField(max_length=200, blank=True)
-    billing_city = models.CharField(max_length=100)
-    billing_postal_code = models.CharField(max_length=20, blank=True)
-    billing_region = models.CharField(max_length=100, blank=True)
-    billing_country = CountryField()
-    billing_company_name = models.CharField(max_length=200, blank=True)
-    billing_vat_number = models.CharField(max_length=50, blank=True)
-    billing_recipient_code = models.CharField(max_length=30, blank=True)
 
     shipping_method = models.CharField(max_length=250)
     payment_method = models.CharField(max_length=40, blank=True)

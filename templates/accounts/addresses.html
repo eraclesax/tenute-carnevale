@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Indirizzi" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  {% include "accounts/navigation.html" %}
+  <h1>{% translate "Indirizzi" %}</h1>
+  <p><a class="button" href="{% url 'accounts:address_add' %}">{% translate "Aggiungi indirizzo" %}</a></p>
+  {% for address in addresses %}
+    <article class="feedback">
+      <h2>{{ address.label }}{% if address.is_default %} · {% translate "Predefinito" %}{% endif %}</h2>
+      <p>{{ address.shipping_first_name }} {{ address.shipping_last_name }} · {{ address.shipping_address_line_1 }} · {{ address.shipping_city }}, {{ address.shipping_country.name }}</p>
+      <p>{% translate "Fatturazione" %} · {{ address.billing_address_line_1 }} · {{ address.billing_city }}, {{ address.billing_country.name }}</p>
+      <p><a href="{% url 'accounts:address_edit' address.pk %}">{% translate "Modifica" %}</a></p>
+      <form method="post" action="{% url 'accounts:address_action' address.pk %}">
+        {% csrf_token %}
+        {% if not address.is_default %}<button name="action" value="default">{% translate "Imposta come predefinito" %}</button>{% endif %}
+        <button name="action" value="remove">{% translate "Rimuovi" %}</button>
+      </form>
+    </article>
+  {% empty %}
+    <p>{% translate "Non ci sono ancora indirizzi salvati." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

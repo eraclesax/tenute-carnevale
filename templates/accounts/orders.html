@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Ordini" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap page">
+  {% include "accounts/navigation.html" %}
+  <h1>{% translate "Ordini" %}</h1>
+  <ul class="cart-lines">
+    {% for order in page_obj %}
+      <li>
+        <a href="{% url 'accounts:order_detail' order.reference %}">{{ order.reference }}</a>
+        <div><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time> · {{ order.get_status_display }} · {{ order.total|floatformat:2 }} {{ order.currency }}</div>
+      </li>
+    {% empty %}
+      <li>{% translate "Non hai ancora effettuato ordini." %}</li>
+    {% endfor %}
+  </ul>
+  {% if page_obj.has_other_pages %}
+    <nav aria-label="{% translate 'Paginazione' %}">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Precedente" %}</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Successiva" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

@@ -95,6 +95,15 @@ tariffe per servizio, zona e soglia massima di peso in chilogrammi. Ogni soglia
 è inclusiva. Il campo vuoto identifica la tariffa fissa. Gli importi si
 configurano in base al listino del proprio corriere.
 
+## Area account
+
+Il profilo permette di modificare nome ed email e accedere al cambio password
+di Django. La rubrica contiene coppie di dati di spedizione e fatturazione
+private o aziendali. Il primo indirizzo salvato diventa predefinito.
+Nel checkout si può usare un indirizzo della rubrica o salvare i dati
+inseriti al momento dell'invio dell'ordine. Lo storico mostra gli ordini
+associati all'account, con i dettagli conservati al momento dell'acquisto.
+
 ## Checkout e configurazione
 
 Il carrello conserva gli ID, le quantità e gli ultimi prezzi mostrati nella

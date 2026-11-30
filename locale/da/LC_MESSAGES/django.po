@@ -1079,3 +1079,87 @@ msgstr "+ fragt"
 
 msgid "Il costo di spedizione viene calcolato al checkout."
 msgstr "Fragten beregnes ved kassen."
+
+msgid "Aggiungi indirizzo"
+msgstr "Tilføj adresse"
+
+msgid "Area account"
+msgstr "Kontoområde"
+
+msgid "Bonifico bancario"
+msgstr "Bankoverførsel"
+
+msgid "Dettagli ordine"
+msgstr "Ordreoplysninger"
+
+msgid "Fatturazione"
+msgstr "Fakturering"
+
+msgid "Imposta come predefinito"
+msgstr "Angiv som standard"
+
+msgid "Indirizzi"
+msgstr "Adresser"
+
+msgid "Indirizzo predefinito aggiornato."
+msgstr "Standardadressen er opdateret."
+
+msgid "Indirizzo rimosso."
+msgstr "Adressen er fjernet."
+
+msgid "Indirizzo salvato."
+msgstr "Adressen er gemt."
+
+msgid "Informazioni account"
+msgstr "Kontooplysninger"
+
+msgid "Informazioni account aggiornate."
+msgstr "Kontooplysningerne er opdateret."
+
+msgid "Inserisci la password attuale per cambiare l’email."
+msgstr "Indtast din nuværende adgangskode for at ændre din e-mailadresse."
+
+msgid "Modifica"
+msgstr "Rediger"
+
+msgid "Modifica indirizzo"
+msgstr "Rediger adresse"
+
+msgid "Nome dell’indirizzo"
+msgstr "Navn på adressen"
+
+msgid "Non ci sono ancora indirizzi salvati."
+msgstr "Du har endnu ingen gemte adresser."
+
+msgid "Non hai ancora effettuato ordini."
+msgstr "Du har endnu ikke afgivet nogen ordrer."
+
+msgid "Numero di tracciamento"
+msgstr "Sporingsnummer"
+
+msgid "Ordini"
+msgstr "Ordrer"
+
+msgid "Password attuale"
+msgstr "Nuværende adgangskode"
+
+msgid "Predefinito"
+msgstr "Standard"
+
+msgid "Salva questi dati per i prossimi ordini"
+msgstr "Gem disse oplysninger til fremtidige ordrer"
+
+msgid "Scegli un indirizzo"
+msgstr "Vælg en adresse"
+
+msgid "Totale rimborsato"
+msgstr "Samlet refusion"
+
+msgid "Usa indirizzo"
+msgstr "Brug adresse"
+
+msgid "Usa un indirizzo salvato"
+msgstr "Brug en gemt adresse"
+
+msgid "Vai al pagamento"
+msgstr "Gå til betaling"

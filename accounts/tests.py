@@ -41,3 +41,43 @@ class AccountMessageTests(TestCase):
         response = self.client.post(reverse("accounts:register"), {"username": "cliente"})
         self.assertContains(response, "Correggi i campi indicati.")
         self.assertContains(response, 'class="notice notice-error"')
+
+
+class CustomerAreaTests(TestCase):
+    def setUp(self):
+        self.customer = get_user_model().objects.create_user("cliente", email="old@example.com", password="test-pass-123")
+        self.other = get_user_model().objects.create_user("altro")
+        self.client.force_login(self.customer)
+
+    def test_profile_requires_current_password_for_email_changes(self):
+        url = reverse("accounts:profile")
+        fields = {"first_name": "Mario", "last_name": "Rossi", "email": "new@example.com"}
+        self.assertContains(self.client.post(url, fields), "Inserisci la password attuale")
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.email, "old@example.com")
+        self.assertRedirects(self.client.post(url, {**fields, "current_password": "test-pass-123"}), url)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.email, "new@example.com")
+
+    def test_default_address_and_ownership(self):
+        url = reverse("accounts:address_add") + "?customer_type=private"
+        fields = {
+            "label": "Casa", "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
+            "shipping_address_line_1": "Via Roma 1", "shipping_city": "Barile", "shipping_country": "IT",
+            "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_address_line_1": "Via Roma 1",
+            "billing_city": "Barile", "billing_country": "IT", "billing_tax_id": "TESTCF",
+        }
+        self.assertRedirects(self.client.post(url, fields), reverse("accounts:addresses"))
+        self.assertTrue(self.customer.saved_addresses.get(label="Casa").is_default)
+        self.client.post(url, {**fields, "label": "Ufficio"})
+        office = self.customer.saved_addresses.get(label="Ufficio")
+        action = reverse("accounts:address_action", args=[office.pk])
+        self.client.post(action, {"action": "default"})
+        self.assertEqual(self.customer.saved_addresses.get(is_default=True).pk, office.pk)
+        self.client.post(action, {"action": "remove"})
+        self.assertEqual(self.customer.saved_addresses.get(is_default=True).label, "Casa")
+
+        self.client.force_login(self.other)
+        pk = self.customer.saved_addresses.get().pk
+        self.assertEqual(self.client.get(reverse("accounts:address_edit", args=[pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("accounts:address_action", args=[pk]), {"action": "remove"}).status_code, 404)

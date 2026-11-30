@@ -7,6 +7,14 @@ app_name = "accounts"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("profilo/", views.profile, name="profile"),
+    path("indirizzi/", views.addresses, name="addresses"),
+    path("indirizzi/nuovo/", views.edit_address, name="address_add"),
+    path("indirizzi/<int:pk>/", views.edit_address, name="address_edit"),
+    path("indirizzi/<int:pk>/azione/", views.address_action, name="address_action"),
+    path("ordini/", views.orders, name="orders"),
+    path("ordini/<uuid:reference>/", views.order_detail, name="order_detail"),
+    path("ordini/<uuid:reference>/paga/", views.resume_payment, name="resume_payment"),
     path("registrazione/", views.register, name="register"),
     path("login/", views.SignInView.as_view(), name="login"),
     path("logout/", auth.LogoutView.as_view(), name="logout"),

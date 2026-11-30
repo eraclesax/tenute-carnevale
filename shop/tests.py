@@ -315,3 +315,32 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.tracking_number, "TRACK123")
         self.assertIn("TRACK123", mail.outbox[-1].body)
         self.assertNotContains(self.client.get(change), "Aggiorna e invia email")
+
+
+    def test_opt_in_saves_completed_checkout_and_orders_are_private(self):
+        user = get_user_model().objects.create_user("account-customer", email="saved@example.com")
+        self.client.force_login(user)
+        url = self.checkout + "?customer_type=business"
+        details = {
+            **self.address, "billing_company_name": "Azienda SRL",
+            "billing_vat_number": "IT123", "save_address": "on",
+        }
+        self.assertRedirects(self.client.post(url, details), self.shipping)
+        self.assertFalse(user.saved_addresses.exists())
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        address = user.saved_addresses.get(is_default=True)
+        self.assertEqual(address.shipping_address_line_1, "Via Roma 25")
+        order = user.orders.get()
+        address.shipping_address_line_1 = "Via Nuova 1"
+        address.save()
+        self.assertContains(self.client.get(reverse("accounts:orders")), str(order.reference))
+        order_url = reverse("accounts:order_detail", args=[order.reference])
+        self.assertContains(self.client.get(order_url), "Via Roma 25")
+        self.client.post(self.item.get_absolute_url(), {"quantity": 1})
+        self.assertContains(self.client.get(self.checkout), 'value="Via Nuova 1"')
+        self.client.force_login(get_user_model().objects.create_user("other-customer"))
+        self.assertEqual(self.client.get(order_url).status_code, 404)
+        self.assertEqual(
+            self.client.post(reverse("accounts:resume_payment", args=[order.reference])).status_code, 404,
+        )

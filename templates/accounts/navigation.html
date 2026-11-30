@@ -1,0 +1,6 @@
+{% load i18n %}
+<nav class="account-nav" aria-label="{% translate 'Area account' %}">
+  <a href="{% url 'accounts:profile' %}">{% translate "Informazioni account" %}</a>
+  <a href="{% url 'accounts:addresses' %}">{% translate "Indirizzi" %}</a>
+  <a href="{% url 'accounts:orders' %}">{% translate "Ordini" %}</a>
+</nav>

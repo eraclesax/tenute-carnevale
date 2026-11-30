@@ -1,11 +1,21 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.shortcuts import redirect, render
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.translation import gettext as _
 
-from .forms import RegistrationForm
+from shop.models import Order
+
+from .address_book import locked_address_book
+from .forms import AccountProfileForm, CustomerTypeForm, RegistrationForm, SavedAddressForm
+from .models import SavedAddress
 
 
 @login_required
@@ -31,3 +41,94 @@ class SignInView(LoginView):
     def form_invalid(self, form):
         messages.error(self.request, _("Accesso non riuscito. Controlla i dati inseriti."))
         return super().form_invalid(form)
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def profile(request):
+    form = AccountProfileForm(request.POST if request.method == "POST" else None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Informazioni account aggiornate."))
+        return redirect("accounts:profile")
+    return render(request, "accounts/profile.html", {"form": form})
+
+
+@login_required
+@never_cache
+def addresses(request):
+    return render(request, "accounts/addresses.html", {"addresses": request.user.saved_addresses.all()})
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def edit_address(request, pk=None):
+    existing = get_object_or_404(request.user.saved_addresses, pk=pk) if pk is not None else None
+    customer_type = existing.customer_type if existing else request.GET.get("customer_type")
+    form = None
+    if customer_type in SavedAddress.CustomerType.values:
+        form = SavedAddressForm(
+            request.POST if request.method == "POST" else None, instance=existing, customer_type=customer_type,
+        )
+        if request.method == "POST" and form.is_valid():
+            address = form.save(commit=False)
+            with transaction.atomic():
+                book = locked_address_book(request.user)
+                if existing:
+                    current = get_object_or_404(book, pk=pk)
+                    address.is_default = current.is_default
+                else:
+                    address.user = request.user
+                    address.is_default = not book.exists()
+                address.save()
+            messages.success(request, _("Indirizzo salvato."))
+            return redirect("accounts:addresses")
+    return render(request, "accounts/address_form.html", {
+        "form": form, "is_edit": existing is not None,
+        "type_form": CustomerTypeForm(initial={"customer_type": customer_type}),
+    })
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def address_action(request, pk):
+    book = locked_address_book(request.user)
+    address = get_object_or_404(book, pk=pk)
+    action = request.POST.get("action")
+    if action == "default":
+        book.filter(is_default=True).exclude(pk=pk).update(is_default=False)
+        book.filter(pk=pk).update(is_default=True)
+        messages.success(request, _("Indirizzo predefinito aggiornato."))
+    elif action == "remove":
+        address.delete()
+        if address.is_default:
+            replacement = book.first()
+            if replacement:
+                book.filter(pk=replacement.pk).update(is_default=True)
+        messages.success(request, _("Indirizzo rimosso."))
+    return redirect("accounts:addresses")
+
+
+@login_required
+@never_cache
+def orders(request):
+    page = Paginator(request.user.orders.all().order_by("-created_at", "-pk"), 20).get_page(request.GET.get("page"))
+    return render(request, "accounts/orders.html", {"page_obj": page})
+
+
+@login_required
+@never_cache
+def order_detail(request, reference):
+    order = get_object_or_404(request.user.orders.prefetch_related("lines", "stripe_refunds"), reference=reference)
+    refunded_cents = sum(refund.amount_cents for refund in order.stripe_refunds.all() if refund.status == "succeeded")
+    return render(request, "accounts/order_detail.html", {"order": order, "refunded": Decimal(refunded_cents) / 100})
+
+
+@login_required
+@require_POST
+def resume_payment(request, reference):
+    order = get_object_or_404(request.user.orders, reference=reference, status=Order.Status.RECEIVED)
+    request.session["checkout_order"] = str(order.reference)
+    return redirect("shop:checkout_payment")

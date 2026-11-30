@@ -1107,3 +1107,88 @@ msgstr "+ Versand"
 
 msgid "Il costo di spedizione viene calcolato al checkout."
 msgstr "Die Versandkosten werden an der Kasse berechnet."
+
+msgid "Aggiungi indirizzo"
+msgstr "Adresse hinzufügen"
+
+msgid "Area account"
+msgstr "Kontobereich"
+
+msgid "Bonifico bancario"
+msgstr "Banküberweisung"
+
+msgid "Dettagli ordine"
+msgstr "Bestelldetails"
+
+msgid "Fatturazione"
+msgstr "Rechnung"
+
+msgid "Imposta come predefinito"
+msgstr "Als Standard festlegen"
+
+msgid "Indirizzi"
+msgstr "Adressen"
+
+msgid "Indirizzo predefinito aggiornato."
+msgstr "Standardadresse aktualisiert."
+
+msgid "Indirizzo rimosso."
+msgstr "Adresse entfernt."
+
+msgid "Indirizzo salvato."
+msgstr "Adresse gespeichert."
+
+msgid "Informazioni account"
+msgstr "Kontodaten"
+
+msgid "Informazioni account aggiornate."
+msgstr "Kontodaten aktualisiert."
+
+msgid "Inserisci la password attuale per cambiare l’email."
+msgstr ""
+"Geben Sie Ihr aktuelles Passwort ein, um Ihre E-Mail-Adresse zu ändern."
+
+msgid "Modifica"
+msgstr "Bearbeiten"
+
+msgid "Modifica indirizzo"
+msgstr "Adresse bearbeiten"
+
+msgid "Nome dell’indirizzo"
+msgstr "Bezeichnung der Adresse"
+
+msgid "Non ci sono ancora indirizzi salvati."
+msgstr "Sie haben noch keine gespeicherten Adressen."
+
+msgid "Non hai ancora effettuato ordini."
+msgstr "Sie haben noch keine Bestellungen aufgegeben."
+
+msgid "Numero di tracciamento"
+msgstr "Sendungsnummer"
+
+msgid "Ordini"
+msgstr "Bestellungen"
+
+msgid "Password attuale"
+msgstr "Aktuelles Passwort"
+
+msgid "Predefinito"
+msgstr "Standard"
+
+msgid "Salva questi dati per i prossimi ordini"
+msgstr "Diese Daten für künftige Bestellungen speichern"
+
+msgid "Scegli un indirizzo"
+msgstr "Adresse auswählen"
+
+msgid "Totale rimborsato"
+msgstr "Erstatteter Gesamtbetrag"
+
+msgid "Usa indirizzo"
+msgstr "Adresse verwenden"
+
+msgid "Usa un indirizzo salvato"
+msgstr "Gespeicherte Adresse verwenden"
+
+msgid "Vai al pagamento"
+msgstr "Zur Zahlung"
