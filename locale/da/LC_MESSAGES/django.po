@@ -1073,3 +1073,9 @@ msgstr "Din ordre %(reference)s er blevet annulleret."
 #, python-format
 msgid "Motivo dell’annullamento: %(reason)s"
 msgstr "Årsag til annullering: %(reason)s"
+
+msgid "+ spedizione"
+msgstr "+ fragt"
+
+msgid "Il costo di spedizione viene calcolato al checkout."
+msgstr "Fragten beregnes ved kassen."

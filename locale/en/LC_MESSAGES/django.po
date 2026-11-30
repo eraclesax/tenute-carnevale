@@ -1074,3 +1074,9 @@ msgstr "Your order %(reference)s has been cancelled."
 #, python-format
 msgid "Motivo dell’annullamento: %(reason)s"
 msgstr "Reason for cancellation: %(reason)s"
+
+msgid "+ spedizione"
+msgstr "+ shipping"
+
+msgid "Il costo di spedizione viene calcolato al checkout."
+msgstr "Shipping is calculated at checkout."

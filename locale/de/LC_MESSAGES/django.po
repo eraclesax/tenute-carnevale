@@ -1101,3 +1101,9 @@ msgstr "Ihre Bestellung %(reference)s wurde storniert."
 #, python-format
 msgid "Motivo dell’annullamento: %(reason)s"
 msgstr "Grund der Stornierung: %(reason)s"
+
+msgid "+ spedizione"
+msgstr "+ Versand"
+
+msgid "Il costo di spedizione viene calcolato al checkout."
+msgstr "Die Versandkosten werden an der Kasse berechnet."
