@@ -151,23 +151,13 @@ summary { cursor: pointer; }
   transition: opacity .3s ease;
 }
 .hero-video.is-playing { opacity: 1; }
-.hero-video:has(iframe)::after {
+.hero-video::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, #21150ee6, #27190e80);
 }
-.hero-video iframe {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, calc(var(--hero-height) * 16 / 9));
-  height: auto;
-  min-height: 100%;
-  aspect-ratio: 16 / 9;
-  transform: translate(-50%, -50%);
-  border: 0;
-}
+.hero-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero h1 { font-size: clamp(2.25rem, 5.5vw, 4.75rem); }
 .hero p { max-width: 33rem; font-size: clamp(1.1rem, 2.5vw, 1.45rem); }
 .editorial { padding-block: clamp(1.25rem, 4vw, 3.5rem); }

@@ -3,7 +3,7 @@
 {% block content %}
 <section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')">
 <div class="hero-video" aria-hidden="true">
-  <div id="hero-player"></div>
+  <video data-src="{% static 'site/photos/hero.mp4' %}" preload="none" muted playsinline loop></video>
 </div>
 <div class="wrap">
 <h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
