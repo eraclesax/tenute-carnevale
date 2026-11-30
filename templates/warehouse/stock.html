@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate "Home" %}</a> &rsaquo; {{ title }}
+</div>
+{% endblock %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.snapshot }}
+  {{ form.snapshot.errors }}
+  {{ form.non_field_errors }}
+  {% for title, model, rows in form.sections %}
+    <fieldset class="module">
+      <h2>{{ title }}</h2>
+      {% for item, field in rows %}
+        <div class="form-row">
+          {{ field.errors }}
+          {{ field.label_tag }} {{ field }}
+        </div>
+      {% empty %}
+        <p>Nessuna voce disponibile.</p>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <div class="submit-row"><input type="submit" class="default" value="Salva quantità"></div>
+</form>
+{% endblock %}

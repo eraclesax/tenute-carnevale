@@ -9,6 +9,7 @@ class Confezione(models.Model):
     nome = models.CharField(max_length=150)
     prodotto = models.ForeignKey("shop.Product", on_delete=models.PROTECT, related_name="confezioni")
     disponibile = models.BooleanField(default=False)
+    stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
     costo = models.DecimalField("costo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     altezza = models.DecimalField("altezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
     larghezza = models.DecimalField("larghezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])

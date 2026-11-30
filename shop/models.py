@@ -30,6 +30,7 @@ class Product(models.Model):
     related_products = models.ManyToManyField("self", verbose_name="prodotti correlati", blank=True)
     active = models.BooleanField("visibile", default=False)
     available = models.BooleanField("acquistabile", default=False)
+    stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
     price = models.DecimalField("prezzo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
 

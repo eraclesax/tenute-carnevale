@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('confezionamento', '0001_initial'),
+        ('packaging', '0001_initial'),
     ]
 
     operations = [
@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('paese', django_countries.fields.CountryField(max_length=2, unique=True)),
-                ('zona', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='paesi', to='confezionamento.zonaspedizione')),
+                ('zona', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='paesi', to='packaging.zonaspedizione')),
             ],
             options={
                 'verbose_name': 'paese della zona di spedizione',
@@ -57,8 +57,8 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('fino_a_kg', models.DecimalField(decimal_places=3, max_digits=8, validators=[django.core.validators.MinValueValidator(Decimal('0.001'))], verbose_name='peso massimo incluso (kg)')),
                 ('importo', models.DecimalField(decimal_places=2, max_digits=10, validators=[django.core.validators.MinValueValidator(0)], verbose_name='tariffa in EUR')),
-                ('servizio', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='tariffe', to='confezionamento.serviziospedizione')),
-                ('zona', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='tariffe', to='confezionamento.zonaspedizione')),
+                ('servizio', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='tariffe', to='packaging.serviziospedizione')),
+                ('zona', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='tariffe', to='packaging.zonaspedizione')),
             ],
             options={
                 'verbose_name': 'tariffa di spedizione',

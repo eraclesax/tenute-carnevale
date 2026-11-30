@@ -1,0 +1,9 @@
+{% extends "admin/index.html" %}
+{% block content %}
+  {% if can_manage_stock %}
+    <div class="module"><h2>Magazzino</h2>
+      <p><a href="{% url 'admin:warehouse_stock' %}">Gestisci le quantità in magazzino</a></p>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

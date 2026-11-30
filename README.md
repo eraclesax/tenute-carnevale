@@ -46,12 +46,19 @@ sovrascrive i record con le stesse chiavi primarie.
   gruppi, permessi, cambio e recupero password.
 - `shop` contiene categorie, prodotti e carrello. Prezzo, SKU, visibilità e
   disponibilità si impostano direttamente sul prodotto.
-- `confezionamento` contiene le confezioni collegate ai prodotti. In admin si
+- `apps.packaging` contiene le confezioni collegate ai prodotti. In admin si
   impostano disponibilità, costo in euro, dimensioni in centimetri e peso in
   chilogrammi. L'assegnazione automatica sarà definita insieme al checkout.
 - `blog` contiene articoli, bozze, pubblicazione programmata e immagini.
   La data di pubblicazione vuota mantiene l’articolo in bozza.
 - `pages` contiene le pagine istituzionali e il modulo di contatto.
+
+## Magazzino
+
+Dalla home dell’admin, apri **Magazzino** per aggiornare in un’unica pagina
+le quantità di prodotti e confezioni. La pagina mostra le sezioni per cui
+l’utente ha il permesso standard di modifica. Le quantità partono da zero e
+si gestiscono separatamente dalla disponibilità commerciale.
 
 ## Catalogo, schede e contenuti degli utenti
 
@@ -77,7 +84,7 @@ WooCommerce per il listino **Italia** e configura **Altri** come fascia
 predefinita, con importi da compilare. Catalogo e carrello attuali continuano
 a usare il campo prezzo del prodotto fino all'integrazione del paese di consegna.
 
-In `confezionamento`, assegna i paesi alle zone di spedizione e inserisci le
+In `apps.packaging`, assegna i paesi alle zone di spedizione e inserisci le
 tariffe per servizio, zona e soglia massima di peso in chilogrammi. Ogni soglia
 è inclusiva. Non sono inclusi importi di esempio. Il checkout dovrà calcolare
 il peso tariffabile dopo la scelta dei colli e poi applicare la tariffa o
