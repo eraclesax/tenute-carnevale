@@ -7,7 +7,7 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
-from apps.packaging.models import Confezione
+from product_packaging.models import Confezione
 from shop.models import Product
 
 from .forms import StockForm

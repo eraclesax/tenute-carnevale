@@ -850,3 +850,65 @@ msgstr ""
 
 msgid "Ho capito"
 msgstr "Verstanden"
+
+msgid "Registrazione completata."
+msgstr "Registrierung abgeschlossen."
+
+msgid "La registrazione non è riuscita. Correggi i campi indicati."
+msgstr ""
+"Die Registrierung ist fehlgeschlagen. Korrigieren Sie die markierten Felder."
+
+msgid "Accesso non riuscito. Controlla i dati inseriti."
+msgstr "Die Anmeldung ist fehlgeschlagen. Prüfen Sie Ihre Eingaben."
+
+msgid "Nome e cognome"
+msgstr "Vor- und Nachname"
+
+msgid "Indirizzo e numero civico"
+msgstr "Straße und Hausnummer"
+
+msgid "Città"
+msgstr "Ort"
+
+msgid "Codice postale"
+msgstr "Postleitzahl"
+
+msgid "Paese di spedizione"
+msgstr "Lieferland"
+
+msgid "Aggiungi un prodotto al carrello per procedere al checkout."
+msgstr "Legen Sie einen Artikel in den Warenkorb, bevor Sie zur Kasse gehen."
+
+msgid "La disponibilità è cambiata. Rivedi le quantità nel carrello."
+msgstr ""
+"Die Verfügbarkeit hat sich geändert. Prüfen Sie die Mengen in Ihrem "
+"Warenkorb."
+
+msgid ""
+"Il prezzo di uno o più prodotti è cambiato. Rivedi il carrello prima di "
+"continuare."
+msgstr ""
+"Der Preis eines oder mehrerer Artikel hat sich geändert. Prüfen Sie Ihren "
+"Warenkorb, bevor Sie fortfahren."
+
+msgid "Controlla i dati di spedizione evidenziati prima di continuare."
+msgstr "Prüfen Sie die markierten Lieferdaten, bevor Sie fortfahren."
+
+msgid "Dati di spedizione"
+msgstr "Lieferdaten"
+
+msgid "Rivedi il riepilogo"
+msgstr "Bestellübersicht prüfen"
+
+msgid "Vai al checkout"
+msgstr "Zur Kasse"
+
+msgid ""
+"Il riepilogo è disponibile. Spedizione e pagamento saranno aggiunti in una "
+"fase successiva."
+msgstr ""
+"Die Bestellübersicht ist verfügbar. Versand und Zahlung werden später "
+"ergänzt."
+
+msgid "Modifica i dati di spedizione"
+msgstr "Lieferdaten bearbeiten"

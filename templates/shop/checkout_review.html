@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Riepilogo acquisto" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <h1>{% translate "Riepilogo acquisto" %}</h1>
+  {% include "shop/cart_lines.html" %}
+  <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
+  <h2>{% translate "Dati di spedizione" %}</h2>
+  <address>
+    {{ shipping.recipient }}<br>
+    {{ shipping.street }}<br>
+    {{ shipping.postal_code }} {{ shipping.city }}<br>
+    {{ shipping.country.name }}<br>
+    {{ shipping.email }}
+  </address>
+  <p>{% translate "Il riepilogo è disponibile. Spedizione e pagamento saranno aggiunti in una fase successiva." %}</p>
+  <form method="post" action="{% url 'shop:checkout' %}">
+    {% csrf_token %}
+    {% for field in form %}{{ field.as_hidden }}{% endfor %}
+    <button name="action" value="edit">{% translate "Modifica i dati di spedizione" %}</button>
+  </form>
+  <p><a href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a></p>
+</div>
+{% endblock %}

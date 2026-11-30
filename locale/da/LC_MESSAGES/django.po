@@ -834,3 +834,61 @@ msgstr "Vi bruger nødvendige cookies til indkøbskurven, login og sprog."
 
 msgid "Ho capito"
 msgstr "Forstået"
+
+msgid "Registrazione completata."
+msgstr "Registreringen er gennemført."
+
+msgid "La registrazione non è riuscita. Correggi i campi indicati."
+msgstr "Registreringen mislykkedes. Ret de markerede felter."
+
+msgid "Accesso non riuscito. Controlla i dati inseriti."
+msgstr "Login mislykkedes. Kontrollér de indtastede oplysninger."
+
+msgid "Nome e cognome"
+msgstr "Fulde navn"
+
+msgid "Indirizzo e numero civico"
+msgstr "Vej og husnummer"
+
+msgid "Città"
+msgstr "By"
+
+msgid "Codice postale"
+msgstr "Postnummer"
+
+msgid "Paese di spedizione"
+msgstr "Leveringsland"
+
+msgid "Aggiungi un prodotto al carrello per procedere al checkout."
+msgstr "Tilføj en vare til kurven, før du går til kassen."
+
+msgid "La disponibilità è cambiata. Rivedi le quantità nel carrello."
+msgstr "Lagerbeholdningen har ændret sig. Gennemgå antallene i din kurv."
+
+msgid ""
+"Il prezzo di uno o più prodotti è cambiato. Rivedi il carrello prima di "
+"continuare."
+msgstr ""
+"Prisen på en eller flere varer har ændret sig. Gennemgå kurven, før du "
+"fortsætter."
+
+msgid "Controlla i dati di spedizione evidenziati prima di continuare."
+msgstr "Kontrollér de markerede leveringsoplysninger, før du fortsætter."
+
+msgid "Dati di spedizione"
+msgstr "Leveringsoplysninger"
+
+msgid "Rivedi il riepilogo"
+msgstr "Gennemgå ordreoversigten"
+
+msgid "Vai al checkout"
+msgstr "Gå til kassen"
+
+msgid ""
+"Il riepilogo è disponibile. Spedizione e pagamento saranno aggiunti in una "
+"fase successiva."
+msgstr ""
+"Ordreoversigten er tilgængelig. Forsendelse og betaling tilføjes senere."
+
+msgid "Modifica i dati di spedizione"
+msgstr "Rediger leveringsoplysninger"

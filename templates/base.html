@@ -45,7 +45,7 @@
 </header>
 {% include "pages/cookie_notice.html" %}
 <main id="contenuto">
-  {% if messages %}<ul class="wrap notices">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+  {% include "messages.html" %}
   {% block content %}{% endblock %}
 </main>
 <footer class="site-footer">

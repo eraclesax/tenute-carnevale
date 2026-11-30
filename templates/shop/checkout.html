@@ -1,9 +1,15 @@
 {% extends "base.html" %}{% load i18n %}
-{% block title %}{% translate "Riepilogo acquisto" %} | Tenute Carnevale{% endblock %}
-{% block content %}<div class="wrap page">
-  <h1>{% translate "Riepilogo acquisto" %}</h1>
+{% block title %}{% translate "Dati di spedizione" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <h1>{% translate "Dati di spedizione" %}</h1>
   {% include "shop/cart_lines.html" %}
   <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
-  <p>{% translate "La conferma degli ordini è attualmente disattivata." %}</p>
-  <a href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a>
-</div>{% endblock %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>{% translate "Rivedi il riepilogo" %}</button>
+  </form>
+  <p><a href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a></p>
+</div>
+{% endblock %}

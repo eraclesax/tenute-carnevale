@@ -8,7 +8,7 @@ app_name = "accounts"
 urlpatterns = [
     path("", views.home, name="home"),
     path("registrazione/", views.register, name="register"),
-    path("login/", auth.LoginView.as_view(), name="login"),
+    path("login/", views.SignInView.as_view(), name="login"),
     path("logout/", auth.LogoutView.as_view(), name="logout"),
     path("password/", auth.PasswordChangeView.as_view(success_url=reverse_lazy("accounts:password_change_done")), name="password_change"),
     path("password/fatto/", auth.PasswordChangeDoneView.as_view(), name="password_change_done"),

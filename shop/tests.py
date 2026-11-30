@@ -119,3 +119,30 @@ class PersistentCartTests(TestCase):
         product.delete()
         self.assertContains(returning.get(cart_url), "Prodotto non più disponibile")
         self.assertRedirects(returning.get(reverse("shop:checkout")), cart_url, fetch_redirect_response=False)
+
+
+class CheckoutFormTests(TestCase):
+    def test_guest_can_review_shipping_data_and_return_to_edit(self):
+        item = Product.objects.create(name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=3)
+        self.client.post(item.get_absolute_url(), {"quantity": 2})
+        url = reverse("shop:checkout")
+        invalid = self.client.post(url, {"country": "XX"})
+        self.assertContains(invalid, "Controlla i dati di spedizione")
+        data = {
+            "recipient": "Mario Rossi", "email": "mario@example.com", "street": "Via Roma 25",
+            "city": "Barile", "postal_code": "85022", "country": "IT",
+        }
+        review = self.client.post(url, data)
+        self.assertTemplateUsed(review, "shop/checkout_review.html")
+        self.assertContains(review, "Via Roma 25")
+        self.assertContains(review, "Italia")
+        self.assertContains(review, "20,00")
+        edited = self.client.post(url, {**data, "action": "edit"})
+        self.assertTemplateUsed(edited, "shop/checkout.html")
+        self.assertContains(edited, 'value="Via Roma 25"')
+
+        Product.objects.filter(pk=item.pk).update(price=12)
+        response = self.client.post(url, data, follow=True)
+        self.assertRedirects(response, reverse("shop:cart"))
+        self.assertContains(response, "Rivedi il carrello prima di continuare.")
+        self.assertNotContains(response, data["email"])

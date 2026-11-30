@@ -4,10 +4,10 @@ from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.translation import gettext as _
 
-from .forms import QuantityForm, RecensioneForm
+from .forms import CheckoutForm, QuantityForm, RecensioneForm
 from .models import Category, Product
 
 
@@ -122,10 +122,25 @@ def update_cart(request, pk):
 
 
 @never_cache
+@require_http_methods(["GET", "POST"])
 def checkout(request):
     context = cart_context(request)
-    if not context["lines"] or context["blocked"] or any(line["price_changed"] for line in context["lines"]):
+    prices_changed = any(line["price_changed"] for line in context["lines"])
+    if not context["lines"]:
+        messages.info(request, _("Aggiungi un prodotto al carrello per procedere al checkout."))
+    if context["blocked"]:
+        messages.warning(request, _("La disponibilità è cambiata. Rivedi le quantità nel carrello."))
+    if prices_changed:
+        messages.warning(request, _("Il prezzo di uno o più prodotti è cambiato. Rivedi il carrello prima di continuare."))
+    if not context["lines"] or context["blocked"] or prices_changed:
         return redirect("shop:cart")
-    # Repricing and stock validation happen on every summary request.
-    # Order confirmation will need a transactional recheck and reservation.
-    return render(request, "shop/checkout.html", context)
+
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {"recipient": request.user.get_full_name(), "email": request.user.email}
+    form = CheckoutForm(request.POST if request.method == "POST" else None, initial=initial)
+    if request.method == "POST" and request.POST.get("action") != "edit":
+        if form.is_valid():
+            return render(request, "shop/checkout_review.html", {**context, "shipping": form.cleaned_data, "form": form})
+        messages.error(request, _("Controlla i dati di spedizione evidenziati prima di continuare."))
+    return render(request, "shop/checkout.html", {**context, "form": form})

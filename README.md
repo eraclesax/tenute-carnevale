@@ -46,7 +46,7 @@ sovrascrive i record con le stesse chiavi primarie.
   gruppi, permessi, cambio e recupero password.
 - `shop` contiene categorie, prodotti e carrello. Prezzo, SKU, visibilità e
   disponibilità si impostano direttamente sul prodotto.
-- `apps.packaging` contiene le confezioni collegate ai prodotti. In admin si
+- `product_packaging` contiene le confezioni collegate ai prodotti. In admin si
   impostano disponibilità, costo in euro, dimensioni in centimetri e peso in
   chilogrammi. L'assegnazione automatica sarà definita insieme al checkout.
 - `blog` contiene articoli, bozze, pubblicazione programmata e immagini.
@@ -84,7 +84,7 @@ WooCommerce per il listino **Italia** e configura **Altri** come fascia
 predefinita, con importi da compilare. Catalogo e carrello attuali continuano
 a usare il campo prezzo del prodotto fino all'integrazione del paese di consegna.
 
-In `apps.packaging`, assegna i paesi alle zone di spedizione e inserisci le
+In `product_packaging`, assegna i paesi alle zone di spedizione e inserisci le
 tariffe per servizio, zona e soglia massima di peso in chilogrammi. Ogni soglia
 è inclusiva. Non sono inclusi importi di esempio. Il checkout dovrà calcolare
 il peso tariffabile dopo la scelta dei colli e poi applicare la tariffa o
@@ -100,8 +100,10 @@ e giacenza correnti. A giacenza zero il prodotto è visibile ma non acquistabile
 Inserisci le quantità effettive in Magazzino dopo aver caricato la fixture.
 Quando una quantità è insufficiente, il cliente può ridurla o rimuovere la
 riga. I prezzi sono ricalcolati dal database e i cambiamenti sono segnalati.
-La conferma dell'ordine resta disattivata. Quando verrà abilitata, richiederà
-una verifica e una prenotazione atomica delle scorte.
+Il checkout raccoglie e verifica i dati di spedizione e mostra un riepilogo.
+L'indirizzo è usato per l'anteprima della richiesta corrente. L'importo mostrato
+è il subtotale dei prodotti. La conferma dell'ordine richiederà tariffe, pagamento
+e una verifica con prenotazione atomica delle scorte.
 
 Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
 dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.

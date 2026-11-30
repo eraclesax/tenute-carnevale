@@ -3,7 +3,7 @@ from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
-from apps.packaging.models import Confezione
+from product_packaging.models import Confezione
 from shop.models import Product
 
 

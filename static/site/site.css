@@ -138,3 +138,9 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
 .cookie-notice .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .75rem; }
 .cookie-notice p { margin: 0; flex: 1 1 20rem; }
 .cookie-notice a { white-space: nowrap; }
+
+.notices { list-style: none; padding: 0; }
+.notice { margin-block: .75rem; border-inline-start: 4px solid #4b5b67; padding: .65rem 1rem; background: #eef2f5; color: var(--ink); }
+.notice-success { border-color: #2e6c41; background: #eaf4ea; }
+.notice-warning { border-color: #a35f06; background: #fcf1d9; }
+.notice-error { border-color: #a5262d; background: #fae9e9; }

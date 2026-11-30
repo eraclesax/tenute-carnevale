@@ -835,3 +835,61 @@ msgstr "We use essential cookies for the cart, sign-in and language."
 
 msgid "Ho capito"
 msgstr "Got it"
+
+msgid "Registrazione completata."
+msgstr "Registration complete."
+
+msgid "La registrazione non è riuscita. Correggi i campi indicati."
+msgstr "Registration failed. Correct the highlighted fields."
+
+msgid "Accesso non riuscito. Controlla i dati inseriti."
+msgstr "Sign-in failed. Check your details."
+
+msgid "Nome e cognome"
+msgstr "Full name"
+
+msgid "Indirizzo e numero civico"
+msgstr "Street and house number"
+
+msgid "Città"
+msgstr "City"
+
+msgid "Codice postale"
+msgstr "Postcode"
+
+msgid "Paese di spedizione"
+msgstr "Delivery country"
+
+msgid "Aggiungi un prodotto al carrello per procedere al checkout."
+msgstr "Add a product to your cart before checking out."
+
+msgid "La disponibilità è cambiata. Rivedi le quantità nel carrello."
+msgstr "Availability has changed. Review the quantities in your cart."
+
+msgid ""
+"Il prezzo di uno o più prodotti è cambiato. Rivedi il carrello prima di "
+"continuare."
+msgstr ""
+"The price of one or more products has changed. Review your cart before "
+"continuing."
+
+msgid "Controlla i dati di spedizione evidenziati prima di continuare."
+msgstr "Check the highlighted delivery details before continuing."
+
+msgid "Dati di spedizione"
+msgstr "Delivery details"
+
+msgid "Rivedi il riepilogo"
+msgstr "Review order summary"
+
+msgid "Vai al checkout"
+msgstr "Go to checkout"
+
+msgid ""
+"Il riepilogo è disponibile. Spedizione e pagamento saranno aggiunti in una "
+"fase successiva."
+msgstr ""
+"The order summary is available. Shipping and payment will be added later."
+
+msgid "Modifica i dati di spedizione"
+msgstr "Edit delivery details"

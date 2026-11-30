@@ -34,3 +34,10 @@ class AccountFlowTests(TestCase):
         })
         self.assertRedirects(response, reverse("accounts:password_reset_complete"))
         self.assertTrue(self.client.login(username=user.username, password=new_password))
+
+
+class AccountMessageTests(TestCase):
+    def test_invalid_registration_shows_a_django_message(self):
+        response = self.client.post(reverse("accounts:register"), {"username": "cliente"})
+        self.assertContains(response, "Correggi i campi indicati.")
+        self.assertContains(response, 'class="notice notice-error"')

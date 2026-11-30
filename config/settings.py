@@ -21,7 +21,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'shop',
-    'apps.packaging',
+    'product_packaging',
     'warehouse.apps.WarehouseConfig',
     'blog',
     'pages',
