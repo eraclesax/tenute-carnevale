@@ -1,0 +1,257 @@
+[
+  {
+    "model": "shop.category",
+    "pk": 35,
+    "fields": {
+      "name": "Olio EVO",
+      "slug": "olio-evo"
+    }
+  },
+  {
+    "model": "shop.category",
+    "pk": 94,
+    "fields": {
+      "name": "Vino Aglianico del Vulture - Rosso Basilicata DOC",
+      "slug": "vino-rosso-doc"
+    }
+  },
+  {
+    "model": "shop.category",
+    "pk": 95,
+    "fields": {
+      "name": "Vino Aglianico del Vulture - Rosso Basilicata IGT",
+      "slug": "vino-rosso-igt"
+    }
+  },
+  {
+    "model": "shop.category",
+    "pk": 96,
+    "fields": {
+      "name": "Vino Aglianico del Vulture - Rosato Basilicata IGT",
+      "slug": "vino-rosato-igt"
+    }
+  },
+  {
+    "model": "shop.category",
+    "pk": 102,
+    "fields": {
+      "name": "Vino Moscato",
+      "slug": "vino-moscato"
+    }
+  },
+  {
+    "model": "shop.category",
+    "pk": 117,
+    "fields": {
+      "name": "Vino Bianco",
+      "slug": "vino-bianco"
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 875,
+    "fields": {
+      "name": "Olio Biologico “don Felice” – Lattina da 5 litri",
+      "slug": "olio-don-felice-2021-lattina-da-5-litri",
+      "category": 35,
+      "description": "Il Formato\n\nLattina da cinque litri.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (vedi anche Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della lattina è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
+      "image": "products/olio-don-felice-2021-lattina-da-5-litri.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 877,
+    "fields": {
+      "name": "Olio Biologico “don Felice” – Bottiglia da 0,75 litri",
+      "slug": "olio-don-felice-2021-bottiglia-da-075-litri",
+      "category": 35,
+      "description": "Il Formato\n\nBottiglia in vetro opaco da 0,75 litri.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (visita la pagina Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: Il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della bottiglia è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
+      "image": "products/olio-don-felice-2021-bottiglia-da-075-litri.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 880,
+    "fields": {
+      "name": "Olio Biologico “don Felice” – Anforetta da 0,25 litri",
+      "slug": "olio-don-felice-2021-anforetta-da-025-litri",
+      "category": 35,
+      "description": "Il Formato\n\nAnforetta in vetro opaco da 0,25 litri. Ideale come oliera grazie al beccuccio curvo.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (vedi anche Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: Il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della bottiglia è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
+      "image": "products/olio-don-felice-2021-anforetta-da-025-litri.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 1019,
+    "fields": {
+      "name": "Olio Biologico “don Felice” – Bottiglia da 0,25 litri",
+      "slug": "olio-don-felice-2021-bottiglia-da-025-litri",
+      "category": 35,
+      "description": "Il Formato\n\nBottiglia in vetro opaco da 0,25 litri. Ideale come oliera o per l’uso nella ristorazione.\n\nIl prodotto\n\nOlio extravergine di oliva della campagna olearia 2024-2025. Fruttato medio, dal sapore intenso e persistente e dal profumo caratteristico di olive appena frante. Le note leggere di amaro e piccante lo rendono ideale da aggiungere come condimento crudo su insalate o su piatti caldi che ne risaltano gli aromi. Inoltre, l’alta percentuale di acidi grassi monoinsaturi, e quindi l’elevato punto di fumo (210°C), come anche i suoi antiossidanti naturali, lo rendono ottimo anche per le fritture. Il colore è variabile e dipende dall’annata, andando dal giallo oro intenso al verde oliva.\n\nNote sulla produzione (vedi anche Olio Extra Vergine “don Felice” )\n\nOlio extravergine 100 % biologico certificato Agricert;\n\nEstratto a freddo , direttamente dalle olive ed unicamente mediante procedimenti meccanici;\n\nprodotto da olive biologiche certificate Codex coltivate nell’azienda.\n\nMolitura delle olive mediante molazze in granito a temperature basse, per ridurre l’emulsione e garantire il massimo livello qualitativo .\n\nNon è filtrato , per mantenere integre tutte le sue qualità organolettiche, nutrizionali ed olfattive nei 18 mesi dopo la produzione.\n\nOttenuto esclusivamente da olive coltivate dall’Azienda Agricola Andrea Carnevale, e principalmente da uno degli uliveti storici: Il “don Felice”, situato sulle colline del Monte Vulture , a Barile nel cuore della Basilicata .\n\nNote sulla conservazione\n\nConservare il prodotto in luogo fresco, al riparo dalla luce o da fonti di calore, e dal contatto con l’aria. Conservare per un massimo di due anni. La data di scadenza specifica è riportata sulla confezione. Un leggero residuo solido a termine della bottiglia è normale ed è dovuto al fatto che l’olio “don Felice” non è filtrato, per conservare al meglio le qualità organolettiche.",
+      "image": "products/olio-don-felice-2021-bottiglia-da-025-litri.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 1038,
+    "fields": {
+      "name": "Artemis – Uno sguardo alla Bellezza",
+      "slug": "artemis",
+      "category": 96,
+      "description": "Uno sguardo alla Bellezza\n\nArtemis è l’Aglianico del Vulture IGT rosato con cui la nostra Azienda esce dagli schemi e reinterpreta l’Aglianico stesso.\n\nArtemis è un rosato leggermente frizzante, dal profumo intenso ma aggraziato e floreale, e dal corpo fresco e vivace. È ottimo da assaporare durante gli aperitivi, e accompagna egregiamente qualsiasi dessert. Ad ogni sorso, il bouquet di profumi richiama i giovani frutti rossi di bosco e la rosa canina, poi invade i sensi, e non è mai soverchiato dall’intensità del sapore. Nonostante sia al 100% uno di loro, non eredita la tipica tannicità o alcolicità degli altri Aglianico, permettendo a questo vitigno di aprirsi ad apprezzamenti e gusti più giovani e moderni.\n\nUn vitigno storicamente protagonista tra i rossi dai toni più intensi nel colore e nel carattere si esprime invece con grande successo, in questa occasione, in una nuova veste di bellezza ed eleganza. Artemis è il perfetto equilibrio tra queste due dimensioni e la durezza dell’Aglianico, ed è per questo che porta il nome della dea della caccia, del tiro con l’arco e delle giovani donne: una entità che in sé convoglia forza e grazia.\n\nL’etichetta, leggera e raffinata anch’essa ma ricca di significato, traduce in senso grafico quello che al palato proverete con questo vino. Su di essa è raffigurata la dea Artemide erta in tutta la sua bellezza, intenta a tendere un ampio arco che diventa calice di vino tra le sue braccia. Rappresenta quindi, per noi, la dualità tra forza ed eleganza che i nostri enologi hanno ottenuto in questo vino.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Aglianico del Vulture 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2024\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 500 metri slm\n\nMaturazione di circa un anno in serbatoi di acciaio dove avviene anche la fermentazione malolattica\n\nAffinato in bottiglia per almeno 6 mesi\n\nCaratteristiche e consumazione\n\nRosato leggermente frizzante di colore rosa brillante, tendente al arancio scuro\n\nProfumi di giovani frutti rossi di bosco e rosa canina\n\nAccompagna egregiamente aperitivi, aperitivi a base di salumi, dessert e dolci\n\nServire ad una temperatura di 14°C",
+      "image": "products/artemis.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 1043,
+    "fields": {
+      "name": "Anima Mundi – Un omaggio alla Natura",
+      "slug": "anima-mundi",
+      "category": 94,
+      "description": "Un omaggio alla Natura\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Aglianico del Vulture 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2018\n\nUve coltivate in C/da Macarico Piccolo e C.da Fontana Bianca – Barile (PZ), zone con terreni rispettivamente vulcanico e tufaceo. L’altitudine varia dai 400 ai 550 metri slm\n\nVinificazione classica in rosso di uve diraspate. Macerazione in acciaio sulle bucce per circa 15 giorni con periodici rimontaggi e follature\n\nMaturazione di circa un anno in serbatoi di acciaio dove avviene anche la fermentazione malolattica\n\nAffinato in bottiglia per almeno 6 mesi\n\nCaratteristiche e consumazione\n\nRosso di medio corpo dal colore rosso porpora con riflessi violacei\n\nProfumi di frutti rossi maturi, con note di mora, prugna e terra\n\nSi abbina ottimamente a primi piatti di carattere, carni rosse, cacciagione e formaggi stagionati\n\nServire ad una temperatura di 18-20°C",
+      "image": "products/anima-mundi.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 1054,
+    "fields": {
+      "name": "Prometheus – Una ardente Passione",
+      "slug": "prometheus",
+      "category": 95,
+      "description": "Una ardente Passione\n\nVino giovane ma di carattere, ottenuto da uve Aglianico coltivate sul Vulture. Vanta una personalità unica, frutto delle sue origini vulcaniche, della raritá del vitigno e della maestria dei popoli che lo hanno perfezionato nei secoli. Caldo e fruttato, è l’ideale per consolidare un’amicizia o celebrare un amore.\n\nDi colore rosso rubino, dalla buona sapidità, con un concentrato ed avvolgente bouquet di ciliegie e frutti rossi. I tannini carezzano palato e contribuiscono alla piacevole e persistente sensazione di calore.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Aglianico del Vulture 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2018\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 550 metri slm\n\nVinificazione classica in rosso di uve diraspate. Macerazione in acciaio sulle bucce per circa 15 giorni con periodici rimontaggi e follature\n\nMaturazione di circa 8 mesi in serbatoi di acciaio dove avviene anche la fermentazione malolattica\n\nAffinato in bottiglia per almeno 4 mesi\n\nCaratteristiche e consumazione\n\nRosso di medio corpo dal colore rosso rubino con riflessi violacei\n\nProfumo ampio e intenso di frutti di bosco, frutti rossi maturi e note di ciliegia\n\nSi abbina ottimamente a primi piatti di carattere, carni rosse, cacciagione e formaggi stagionati\n\nServire ad una temperatura di 18-20°C",
+      "image": "products/prometheus.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 1056,
+    "fields": {
+      "name": "Kairos – Il vino per il momento perfetto",
+      "slug": "kairos",
+      "category": 102,
+      "description": "Il vino per il momento perfetto\n\nOggi a differenza del passato abbiamo la possibilità di percorrere chilometri in pochi minuti, di comunicare mille parole in un secondo, di compiere in un giorno quello che prima si faceva in un anno. Il nostro tempo si è dilatato e in una vita di ora viviamo cento vite di allora. Ma se abbiamo guadagnato il tempo, abbiamo tuttavia perso i momenti.\n\nKairos è un vino bianco Moscato, dalle tonalità giallo paglierino impreziosite da riflessi dorati. Stupisce con un profumo intenso ed avvolgente di fiori bianchi e miele, e cattura con un sapore dolce ed aromatico. Un vino che non può mancare nei nostri momenti… perfetti.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Moscato 100%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2024\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 500 metri slm\n\nCaratteristiche e consumazione\n\nBianco fermo, di colore giallo paglierino tendente al dorato\n\nProfumi floreali intensi, leggermente agrumati\n\nAccompagna egregiamente dolci e dessert di tutti i tipi\n\nServire ad una temperatura di 10-12°C",
+      "image": "products/kairos.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.product",
+    "pk": 1159,
+    "fields": {
+      "name": "Eos – La luce dell’alba",
+      "slug": "eos",
+      "category": 117,
+      "description": "La luce dell’alba\n\nLe nostre uve, coltivate su colline vulcaniche del Sud Italia baciate dal sole durante l’estate, accarezzate dalla neve d’inverno, danno origine a questo vino giovane, fresco, dal sapore caratteristico ed avvolgente.\n\nEos si presenta con un colore giallo paglierino brillante, con riflessi dorati che richiamano la freschezza e la vivacità del blend. Al naso è intenso e aromatico, con note floreali di fiori bianchi, come il gelsomino e il biancospino, tipiche della Malvasia. Il Moscato aggiunge sentori di frutta esotica e agrumi, come pesca bianca, litchi e scorza di limone, completati da una leggera sfumatura mielata. Al palato è fresco e fragrante, con una dolcezza equilibrata. La Malvasia apporta una struttura morbida e avvolgente, mentre il Moscato dona vivacità e un tocco di aromaticità zuccherina che si bilancia con la freschezza. Finale persistente, con un leggero retrogusto di frutta matura e fiori.\n\nNote sulla produzione (visita la pagina sui nostri vini )\n\nVitigno Malvasia 80%, Moscato 20%\n\nUve prodotte dall’Az. Agricola Andrea Carnevale, che è una azienda a regime biologico\n\nAnnata 2024\n\nUve coltivate in C/da Macarico Piccolo – Barile (PZ), zona con terreno vulcanico. L’altitudine varia dai 400 ai 500 metri slm\n\nCaratteristiche e consumazione\n\nBianco fermo, di colore giallo paglierino tendente al dorato\n\nProfumi floreali intensi\n\nSi sposa bene con antipasti leggeri, piatti di pesce delicati o formaggi freschi. Da provare anche con dessert a base di frutta o dolci non troppo strutturati\n\nServire ad una temperatura di 8-10°C",
+      "image": "products/eos.webp",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 875,
+    "fields": {
+      "product": 875,
+      "name": "Lattina da 5 litri",
+      "sku": "WC-875",
+      "price": "75.00",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 877,
+    "fields": {
+      "product": 877,
+      "name": "Bottiglia da 0,75 litri",
+      "sku": "WC-877",
+      "price": "12.00",
+      "active": false
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 880,
+    "fields": {
+      "product": 880,
+      "name": "Anforetta da 0,25 litri",
+      "sku": "WC-880",
+      "price": "6.50",
+      "active": false
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 1019,
+    "fields": {
+      "product": 1019,
+      "name": "Bottiglia da 0,25 litri",
+      "sku": "WC-1019",
+      "price": "5.50",
+      "active": false
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 1038,
+    "fields": {
+      "product": 1038,
+      "name": "Bottiglia",
+      "sku": "WC-1038",
+      "price": "12.00",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 1043,
+    "fields": {
+      "product": 1043,
+      "name": "Bottiglia",
+      "sku": "WC-1043",
+      "price": "14.00",
+      "active": false
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 1054,
+    "fields": {
+      "product": 1054,
+      "name": "Bottiglia",
+      "sku": "WC-1054",
+      "price": "12.00",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 1056,
+    "fields": {
+      "product": 1056,
+      "name": "Bottiglia",
+      "sku": "WC-1056",
+      "price": "12.00",
+      "active": true
+    }
+  },
+  {
+    "model": "shop.variant",
+    "pk": 1159,
+    "fields": {
+      "product": 1159,
+      "name": "Bottiglia",
+      "sku": "WC-1159",
+      "price": "10.00",
+      "active": true
+    }
+  }
+]
