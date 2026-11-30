@@ -1,6 +1,7 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.conf import settings
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Category, FasciaPrezzo, PrezzoProdotto, Product, Recensione
@@ -11,7 +12,7 @@ class CartTests(TestCase):
         category = Category.objects.create(name="Vini", slug="vini")
         product = Product.objects.create(
             name="Vino", slug="vino", active=True,
-            available=True, sku="VINO", price=Decimal("12.50"),
+            available=True, stock_quantity=10, sku="VINO", price=Decimal("12.50"),
         )
         product.categories.add(category)
         cart_url = reverse("shop:cart")
@@ -23,7 +24,17 @@ class CartTests(TestCase):
         self.assertContains(self.client.get(cart_url), "25,00")
         self.client.post(update_url, {"quantity": 3})
         Product.objects.filter(pk=product.pk).update(price=Decimal("15.00"))
+        self.assertRedirects(self.client.get(checkout_url), cart_url, fetch_redirect_response=False)
+        updated_cart = self.client.get(cart_url)
+        self.assertContains(updated_cart, "45,00")
+        self.assertContains(updated_cart, "Il prezzo di questo prodotto è cambiato.")
         self.assertContains(self.client.get(checkout_url), "45,00")
+
+        Product.objects.filter(pk=product.pk).update(stock_quantity=1)
+        self.assertRedirects(self.client.get(checkout_url), cart_url, fetch_redirect_response=False)
+        self.assertContains(self.client.get(cart_url), "Restano 1 unità.")
+        self.client.post(update_url, {"quantity": 1})
+        self.assertContains(self.client.get(checkout_url), "15,00")
 
         Product.objects.filter(pk=product.pk).update(available=False)
         self.assertRedirects(self.client.get(checkout_url), cart_url)
@@ -85,3 +96,26 @@ class ProductDetailTests(TestCase):
         review.save()
         self.assertContains(self.client.get(url), data["descrizione"])
         self.assertNotContains(self.client.get(url), data["email"])
+
+
+class PersistentCartTests(TestCase):
+    def test_session_cookie_restores_cart_and_rejects_excess_stock(self):
+        product = Product.objects.create(
+            name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=2,
+        )
+        response = self.client.post(product.get_absolute_url(), {"quantity": 2})
+        self.assertRedirects(response, reverse("shop:cart"))
+        cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertEqual(int(cookie["max-age"]), 14 * 24 * 60 * 60)
+        returning = Client()
+        returning.cookies[settings.SESSION_COOKIE_NAME] = cookie.value
+        cart_url = reverse("shop:cart")
+        self.assertContains(returning.get(cart_url), "20,00")
+        self.assertIn("no-store", returning.get(cart_url)["Cache-Control"])
+        self.assertContains(
+            returning.post(product.get_absolute_url(), {"quantity": 1}),
+            "La quantità richiesta supera quella disponibile.",
+        )
+        product.delete()
+        self.assertContains(returning.get(cart_url), "Prodotto non più disponibile")
+        self.assertRedirects(returning.get(reverse("shop:checkout")), cart_url, fetch_redirect_response=False)

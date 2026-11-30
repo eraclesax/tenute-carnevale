@@ -43,6 +43,12 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def purchasable_quantity(self):
+        if not self.active or not self.available:
+            return 0
+        return min(self.stock_quantity, 999)
+
     def get_absolute_url(self):
         return reverse("shop:product", args=[self.slug])
 

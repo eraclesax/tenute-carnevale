@@ -92,10 +92,19 @@ richiedere un preventivo al corriere.
 
 ## Checkout e configurazione
 
-Il carrello salvato nella sessione rilegge i prezzi e la visibilità e la disponibilità dei
-prodotti dal catalogo. Il checkout mostra il subtotale dei prodotti. La conferma
-degli ordini resta disattivata fino alla definizione di pagamento, spedizione e
-scorte, incluse le condizioni per prenotare e rilasciare le quantità.
+Il carrello conserva gli ID, le quantità e gli ultimi prezzi mostrati nella
+sessione Django, identificata dal cookie tecnico `sessionid`. La sessione dura
+14 giorni dall'ultimo aggiornamento e sopravvive alla chiusura del browser.
+Catalogo, carrello e riepilogo applicano visibilità, disponibilità commerciale
+e giacenza correnti. A giacenza zero il prodotto è visibile ma non acquistabile.
+Inserisci le quantità effettive in Magazzino dopo aver caricato la fixture.
+Quando una quantità è insufficiente, il cliente può ridurla o rimuovere la
+riga. I prezzi sono ricalcolati dal database e i cambiamenti sono segnalati.
+La conferma dell'ordine resta disattivata. Quando verrà abilitata, richiederà
+una verifica e una prenotazione atomica delle scorte.
+
+Il sito mostra un avviso sui cookie tecnici, con informativa sempre accessibile
+dal footer. La chiusura dell'avviso viene ricordata per 180 giorni.
 
 In locale il database è SQLite e le email vengono stampate in console.
 Per un ambiente HTTPS configura `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` e

@@ -791,3 +791,62 @@ msgstr "Sprache"
 
 msgid "Cambia lingua"
 msgstr "Sprache wechseln"
+
+msgid "La quantità richiesta supera quella disponibile."
+msgstr "Die gewünschte Menge übersteigt den verfügbaren Bestand."
+
+msgid "Prodotto non più disponibile"
+msgstr "Produkt nicht mehr verfügbar"
+
+#, python-format
+msgid "Restano %(limit)s unità. Riduci la quantità o rimuovi il prodotto."
+msgstr ""
+"Verfügbare Stückzahl: %(limit)s. Verringern Sie die Menge oder entfernen Sie"
+" das Produkt."
+
+msgid "Rimuovi il prodotto per continuare."
+msgstr "Entfernen Sie das Produkt, um fortzufahren."
+
+msgid "Il prezzo di questo prodotto è cambiato."
+msgstr "Der Preis dieses Produkts hat sich geändert."
+
+msgid "Informativa cookie"
+msgstr "Cookie-Hinweise"
+
+msgid ""
+"Il sito usa solo cookie tecnici. Non usa cookie pubblicitari o di "
+"tracciamento."
+msgstr ""
+"Diese Website verwendet ausschließlich notwendige Cookies und setzt keine "
+"Werbe- oder Tracking-Cookies ein."
+
+msgid ""
+"Mantiene la sessione e il carrello per 14 giorni dall’ultimo aggiornamento "
+"della sessione."
+msgstr ""
+"Speichert Ihre Sitzung und den Warenkorb für 14 Tage nach der letzten "
+"Aktualisierung der Sitzung."
+
+msgid "Protegge i moduli dagli invii non autorizzati. Dura fino a un anno."
+msgstr "Schützt Formulare vor unbefugtem Absenden. Gilt bis zu einem Jahr."
+
+msgid "Ricorda la lingua scelta per un anno."
+msgstr "Speichert die gewählte Sprache für ein Jahr."
+
+msgid ""
+"Mostra brevi notifiche dopo un’azione e viene rimosso quando sono mostrate."
+msgstr ""
+"Zeigt kurze Hinweise nach einer Aktion an und wird nach deren Anzeige "
+"entfernt."
+
+msgid "Ricorda per 180 giorni che hai chiuso l’avviso sui cookie."
+msgstr ""
+"Speichert für 180 Tage, dass Sie den Cookie-Hinweis geschlossen haben."
+
+msgid "Usiamo cookie tecnici per il carrello, l’accesso e la lingua."
+msgstr ""
+"Wir verwenden notwendige Cookies für den Warenkorb, die Anmeldung und die "
+"Sprache."
+
+msgid "Ho capito"
+msgstr "Verstanden"

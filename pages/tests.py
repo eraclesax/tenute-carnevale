@@ -58,3 +58,16 @@ class SiteLanguageTests(TestCase):
         self.assertContains(response, "mt-field-name-da")
         self.assertContains(response, "mt-field-name-de")
         self.assertContains(response, "column-valore_de")
+
+
+class CookieNoticeTests(TestCase):
+    def test_acknowledgment_remembers_choice_and_rejects_external_redirects(self):
+        home = reverse("pages:home")
+        action = reverse("pages:acknowledge_cookies")
+        self.assertContains(self.client.get(home), "Ho capito")
+        self.assertEqual(self.client.get(action).status_code, 405)
+        response = self.client.post(action, {"next": "https://example.com"})
+        self.assertRedirects(response, home)
+        self.assertEqual(response.cookies["cookie_notice"]["max-age"], 180 * 24 * 60 * 60)
+        self.assertNotContains(self.client.get(home), "Ho capito")
+        self.assertContains(self.client.get(reverse("pages:cookies")), "sessionid")

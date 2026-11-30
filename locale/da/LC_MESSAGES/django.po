@@ -781,3 +781,56 @@ msgstr "Sprog"
 
 msgid "Cambia lingua"
 msgstr "Skift sprog"
+
+msgid "La quantità richiesta supera quella disponibile."
+msgstr "Det ønskede antal overstiger lagerbeholdningen."
+
+msgid "Prodotto non più disponibile"
+msgstr "Produktet er ikke længere tilgængeligt"
+
+#, python-format
+msgid "Restano %(limit)s unità. Riduci la quantità o rimuovi il prodotto."
+msgstr "Antal på lager: %(limit)s. Sænk antallet, eller fjern produktet."
+
+msgid "Rimuovi il prodotto per continuare."
+msgstr "Fjern produktet for at fortsætte."
+
+msgid "Il prezzo di questo prodotto è cambiato."
+msgstr "Prisen på dette produkt har ændret sig."
+
+msgid "Informativa cookie"
+msgstr "Oplysninger om cookies"
+
+msgid ""
+"Il sito usa solo cookie tecnici. Non usa cookie pubblicitari o di "
+"tracciamento."
+msgstr ""
+"Siden bruger kun nødvendige cookies og anvender ingen reklame- eller "
+"sporingscookies."
+
+msgid ""
+"Mantiene la sessione e il carrello per 14 giorni dall’ultimo aggiornamento "
+"della sessione."
+msgstr ""
+"Bevarer din session og indkøbskurv i 14 dage efter seneste opdatering af "
+"sessionen."
+
+msgid "Protegge i moduli dagli invii non autorizzati. Dura fino a un anno."
+msgstr ""
+"Beskytter formularer mod uautoriserede indsendelser. Holder i op til et år."
+
+msgid "Ricorda la lingua scelta per un anno."
+msgstr "Husker det valgte sprog i et år."
+
+msgid ""
+"Mostra brevi notifiche dopo un’azione e viene rimosso quando sono mostrate."
+msgstr "Viser korte beskeder efter en handling og fjernes, når de er vist."
+
+msgid "Ricorda per 180 giorni che hai chiuso l’avviso sui cookie."
+msgstr "Husker i 180 dage, at du har lukket cookie-meddelelsen."
+
+msgid "Usiamo cookie tecnici per il carrello, l’accesso e la lingua."
+msgstr "Vi bruger nødvendige cookies til indkøbskurven, login og sprog."
+
+msgid "Ho capito"
+msgstr "Forstået"

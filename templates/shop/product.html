@@ -18,10 +18,10 @@
       </p>{% endif %}
       <h1>{{ product.name }}</h1>
       {{ product.description|linebreaks }}
-      {% if product.available %}
+      {% if product.purchasable_quantity %}
         <p>{{ product.price }} €</p>
         <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Aggiungi al carrello" %}</button></form>
-      {% else %}<p>{% translate "Al momento non disponibile." %}</p>{% endif %}
+      {% else %}<p>{% translate "Al momento non disponibile." %}</p>{{ form.errors }}{% endif %}
     </div>
   </div>
   {% if specs %}

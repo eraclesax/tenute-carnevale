@@ -780,3 +780,58 @@ msgstr "Language"
 
 msgid "Cambia lingua"
 msgstr "Change language"
+
+msgid "La quantità richiesta supera quella disponibile."
+msgstr "The requested quantity exceeds the available stock."
+
+msgid "Prodotto non più disponibile"
+msgstr "Product no longer available"
+
+#, python-format
+msgid "Restano %(limit)s unità. Riduci la quantità o rimuovi il prodotto."
+msgstr ""
+"Available units: %(limit)s. Reduce the quantity or remove the product."
+
+msgid "Rimuovi il prodotto per continuare."
+msgstr "Remove the product to continue."
+
+msgid "Il prezzo di questo prodotto è cambiato."
+msgstr "The price of this product has changed."
+
+msgid "Informativa cookie"
+msgstr "Cookie notice"
+
+msgid ""
+"Il sito usa solo cookie tecnici. Non usa cookie pubblicitari o di "
+"tracciamento."
+msgstr ""
+"This site uses only essential cookies and does not use advertising or "
+"tracking cookies."
+
+msgid ""
+"Mantiene la sessione e il carrello per 14 giorni dall’ultimo aggiornamento "
+"della sessione."
+msgstr ""
+"Keeps your session and cart for 14 days after the session was last updated."
+
+msgid "Protegge i moduli dagli invii non autorizzati. Dura fino a un anno."
+msgstr ""
+"Protects forms against unauthorised submissions. Lasts up to one year."
+
+msgid "Ricorda la lingua scelta per un anno."
+msgstr "Remembers the selected language for one year."
+
+msgid ""
+"Mostra brevi notifiche dopo un’azione e viene rimosso quando sono mostrate."
+msgstr ""
+"Displays brief notifications after an action and is removed once they are "
+"shown."
+
+msgid "Ricorda per 180 giorni che hai chiuso l’avviso sui cookie."
+msgstr "Remembers for 180 days that you dismissed the cookie notice."
+
+msgid "Usiamo cookie tecnici per il carrello, l’accesso e la lingua."
+msgstr "We use essential cookies for the cart, sign-in and language."
+
+msgid "Ho capito"
+msgstr "Got it"

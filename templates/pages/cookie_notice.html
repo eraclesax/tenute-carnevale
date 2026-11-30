@@ -1,0 +1,13 @@
+{% load i18n %}
+{% if not request.COOKIES.cookie_notice %}
+  <aside class="cookie-notice" aria-label="{% translate 'Informativa cookie' %}">
+    <div class="wrap">
+      <p>{% translate "Usiamo cookie tecnici per il carrello, l’accesso e la lingua." %} <a href="{% url 'pages:cookies' %}">{% translate "Informativa cookie" %}</a></p>
+      <form method="post" action="{% url 'pages:acknowledge_cookies' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button>{% translate "Ho capito" %}</button>
+      </form>
+    </div>
+  </aside>
+{% endif %}

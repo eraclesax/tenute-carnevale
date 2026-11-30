@@ -1,12 +1,21 @@
-{% load i18n %}<ul class="cart-lines">
+{% load i18n l10n %}<ul class="cart-lines">
 {% for line in lines %}
   <li>
-    <div><a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a></div>
-    <div>{{ line.quantity }} × {{ line.product.price }} € · <strong>{{ line.total }} €</strong></div>
-    {% if editable %}<form method="post" action="{% url 'shop:update_cart' line.product.pk %}">
+    <div>{% if line.product %}<a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a>{% else %}{% translate "Prodotto non più disponibile" %}{% endif %}</div>
+    {% if line.valid %}
+      <div>{{ line.quantity }} × {{ line.product.price }} € · <strong>{{ line.total }} €</strong></div>
+    {% elif line.limit %}
+      <p>{% blocktranslate with limit=line.limit %}Restano {{ limit }} unità. Riduci la quantità o rimuovi il prodotto.{% endblocktranslate %}</p>
+    {% else %}
+      <p>{% translate "Rimuovi il prodotto per continuare." %}</p>
+    {% endif %}
+    {% if line.price_changed %}<p>{% translate "Il prezzo di questo prodotto è cambiato." %}</p>{% endif %}
+    {% if editable %}<form method="post" action="{% url 'shop:update_cart' line.pk %}">
       {% csrf_token %}
-      <label>{% translate "Quantità" %} <input type="number" name="quantity" min="1" max="999" required value="{{ line.quantity }}"></label>
-      <button>{% translate "Aggiorna" %}</button>
+      {% if line.limit %}
+        <label>{% translate "Quantità" %} <input type="number" name="quantity" min="1" max="{{ line.limit|unlocalize }}" required value="{{ line.quantity|unlocalize }}"></label>
+        <button>{% translate "Aggiorna" %}</button>
+      {% endif %}
       <button name="remove" value="1" formnovalidate>{% translate "Rimuovi" %}</button>
     </form>{% endif %}
   </li>

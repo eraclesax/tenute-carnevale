@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Informativa cookie" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  <h1>{% translate "Informativa cookie" %}</h1>
+  <p>{% translate "Il sito usa solo cookie tecnici. Non usa cookie pubblicitari o di tracciamento." %}</p>
+  <ul>
+    <li><code>sessionid</code> · {% translate "Mantiene la sessione e il carrello per 14 giorni dall’ultimo aggiornamento della sessione." %}</li>
+    <li><code>csrftoken</code> · {% translate "Protegge i moduli dagli invii non autorizzati. Dura fino a un anno." %}</li>
+    <li><code>django_language</code> · {% translate "Ricorda la lingua scelta per un anno." %}</li>
+    <li><code>messages</code> · {% translate "Mostra brevi notifiche dopo un’azione e viene rimosso quando sono mostrate." %}</li>
+    <li><code>cookie_notice</code> · {% translate "Ricorda per 180 giorni che hai chiuso l’avviso sui cookie." %}</li>
+  </ul>
+</div>
+{% endblock %}
