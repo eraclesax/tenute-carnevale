@@ -1,10 +1,11 @@
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
+
 from mail.utils import send_msgs
 
 
 class Command(BaseCommand):
-    help = 'Send all mail messages with errors'
+    help = "Riprova l’invio delle email in coda."
 
     def handle(self, *args, **options):
-
-        send_msgs()
+        sent, failed = send_msgs()
+        self.stdout.write(f"Inviate: {sent}. Non inviate: {failed}.")

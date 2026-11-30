@@ -2,7 +2,6 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -11,6 +10,8 @@ from django.utils.translation import get_language_from_path, override
 from django.views.i18n import set_language
 from django.utils.translation import gettext as _
 
+from mail.utils import deliver_mail
+
 from .forms import ContactForm
 
 
@@ -18,16 +19,13 @@ def contact(request):
     form = ContactForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
-        message = EmailMessage(
-            subject="Contatto dal sito Tenute Carnevale",
-            body=f"{data['name']}\n{data['email']}\n\n{data['message']}",
-            to=[settings.CONTACT_EMAIL],
-            reply_to=[data["email"]],
+        deliver_mail(
+            "Contatto dal sito Tenute Carnevale",
+            f"{data['name']}\n{data['email']}\n\n{data['message']}",
+            [settings.CONTACT_EMAIL], reply_to=data["email"], after_commit=True,
         )
-        if message.send(fail_silently=True) == 1:
-            messages.success(request, _("Grazie per averci scritto."))
-            return redirect("pages:contact")
-        form.add_error(None, _("Invio non riuscito. Riprova o contattaci via email."))
+        messages.success(request, _("Grazie per averci scritto."))
+        return redirect("pages:contact")
     return render(request, "pages/contatti.html", {"form": form})
 
 

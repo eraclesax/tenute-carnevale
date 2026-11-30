@@ -1,7 +1,7 @@
-﻿from builtins import str
+from builtins import str
 from builtins import object
 from django.db import models
-from django.contrib.auth.models import User
+from django.conf import settings
 from logger.middlewares import get_current_user
 
 LOGGER_LEVEL = (
@@ -23,7 +23,7 @@ class Logger(models.Model):
 
     log_id = models.AutoField(primary_key=True, verbose_name='Log ID')
     level = models.IntegerField(null=True, blank=True, choices=LOGGER_LEVEL, verbose_name='logger level')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="User", null=True, blank=True, default=get_current_user)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, verbose_name="User", null=True, blank=True, default=get_current_user)
     entity = models.CharField(verbose_name='Entity',max_length=255, null=True, blank=True,)
     entity_id = models.CharField(verbose_name='Entity id',max_length=255, null=True, blank=True,)
     date = models.DateTimeField(auto_now_add=True, blank=True, verbose_name='Data')
@@ -71,7 +71,7 @@ class WebRequest(models.Model):
     post = models.TextField(blank=True,null=True)
     is_secure = models.BooleanField()
     is_ajax = models.BooleanField()
-    user = models.ForeignKey(User,  on_delete=models.CASCADE, blank=True,null=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True,null=True)
 
     class Meta(object):
         verbose_name = 'Web request'

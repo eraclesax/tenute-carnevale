@@ -1,10 +1,8 @@
-from functools import partial
-
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
-from django.db import transaction
 from django.utils.translation import gettext as _, override
+
+from mail.utils import deliver_mail
 
 from .models import Order
 
@@ -28,7 +26,7 @@ def notify_customer(order):
             body = _("Il tuo ordine %(reference)s è stato spedito.") % {"reference": reference}
             if order.tracking_number:
                 body += "\n" + _("Numero di tracciamento: %(tracking)s") % {"tracking": order.tracking_number}
-        transaction.on_commit(partial(send_mail, f"{subject} · Tenute Carnevale", body, None, [order.email]), robust=True)
+        deliver_mail(f"{subject} · Tenute Carnevale", body, [order.email], after_commit=True)
 
 
 def notify_store(order, config):
@@ -41,7 +39,7 @@ def notify_store(order, config):
                 is_active=True, is_superuser=True,
             ).exclude(email="").values_list("email", flat=True).distinct())
     if recipients:
-        transaction.on_commit(partial(
-            send_mail, "Nuovo ordine · Tenute Carnevale",
-            f"Ordine {order.reference} ricevuto.", None, recipients,
-        ), robust=True)
+        deliver_mail(
+            "Nuovo ordine · Tenute Carnevale", f"Ordine {order.reference} ricevuto.",
+            recipients, after_commit=True,
+        )

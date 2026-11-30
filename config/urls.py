@@ -8,6 +8,7 @@ from pages.views import switch_language
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("mail/", include("mail.urls")),
     path("i18n/setlang/", switch_language, name="set_language"),
 ]
 urlpatterns += i18n_patterns(

@@ -25,6 +25,8 @@ INSTALLED_APPS = [
     'warehouse.apps.WarehouseConfig',
     'blog',
     'pages',
+    'logger',
+    'mail',
 ]
 
 MIDDLEWARE = [
@@ -34,6 +36,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'logger.middlewares.CurrentUserMiddleware',
+    'logger.middlewares.ErrorMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -139,3 +143,9 @@ LANGUAGE_COOKIE_HTTPONLY = True
 LANGUAGE_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = not DEBUG
 CONTACT_EMAIL = os.environ.get("DJANGO_CONTACT_EMAIL", "info@tenute-carnevale.it")
+
+
+CLOG_LEVEL = os.environ.get("DJANGO_DATABASE_LOG_LEVEL", "INFO").upper()
+DEFAULT_REPLY_TO_EMAIL = os.environ.get("DJANGO_REPLY_TO_EMAIL", DEFAULT_FROM_EMAIL)
+MAIL_REDIRECT_TO = os.environ.get("DJANGO_MAIL_REDIRECT_TO", "").strip()
+MAIL_ATTACHMENTS_ROOT = os.environ.get("DJANGO_MAIL_ATTACHMENTS_ROOT", "")

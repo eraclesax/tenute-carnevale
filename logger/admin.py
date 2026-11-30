@@ -1,35 +1,27 @@
-from builtins import str
 from django.contrib import admin
-from logger.models import  Logger, LoggerMessage, WebRequest
 
-def custom_logger_delete(modeladmin, request, queryset):
-    # for item in queryset.all():
-    #     item.delete()
-    if queryset.count() > 0:
-        from django.db import connection
-        cursor = connection.cursor()
-        try:
-            selected_items = str(list(queryset.all().values_list('log_id', flat=True)))[1:-1]
-            sql = 'DELETE FROM logger_logger WHERE log_id IN (%s)' % selected_items
-            # cursor.execute("BEGIN")
-            cursor.execute(sql)
-            # cursor.execute("COMMIT")
-        finally:
-            cursor.close()
-custom_logger_delete.short_description = "Rapid Delete Selected Items"
+from .models import Logger, LoggerMessage, WebRequest
 
+
+@admin.register(Logger)
 class LoggerAdmin(admin.ModelAdmin):
-    list_filter = ('level', 'user', 'entity', 'entity_id', 'date', 'message')
-    list_display = ('log_id', 'level', 'user', 'entity', 'entity_id', 'date', 'message','custom_message')
-    actions = [custom_logger_delete]
-    readonly_fields = ('web_request',)
+    list_filter = ("level", "user", "entity", "date")
+    list_display = ("log_id", "level", "user", "entity", "date", "custom_message")
+    list_select_related = ("user",)
+    readonly_fields = tuple(field.name for field in Logger._meta.fields)
 
-class LoggerMessageAdmin(admin.ModelAdmin):
-    pass
+    def has_add_permission(self, request):
+        return False
 
+
+admin.site.register(LoggerMessage)
+
+
+@admin.register(WebRequest)
 class WebRequestAdmin(admin.ModelAdmin):
-    list_display = ('id', 'uri', 'remote_addr','user')
+    list_display = ("id", "method", "path", "remote_addr", "user")
+    list_select_related = ("user",)
+    readonly_fields = tuple(field.name for field in WebRequest._meta.fields)
 
-admin.site.register(Logger, LoggerAdmin)
-admin.site.register(LoggerMessage, LoggerMessageAdmin)
-admin.site.register(WebRequest, WebRequestAdmin)
+    def has_add_permission(self, request):
+        return False

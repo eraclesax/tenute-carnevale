@@ -155,3 +155,25 @@ traduzione, il sito mostra il testo italiano. Per le altre lingue i visitatori
 possono usare la traduzione integrata nel loro browser, se disponibile.
 Per popolare i campi italiani in un database di sviluppo già caricato, esegui
 `python manage.py update_translation_fields it` dopo le migrazioni.
+
+## Archivio email e registro errori
+
+Dopo `python manage.py migrate`, le app **Mail** e **Logger** compaiono nell'admin
+per gli utenti autorizzati. I messaggi di contatto e le notifiche degli ordini
+vengono salvati nell'archivio Mail e inviati tramite il backend Django.
+Le email di recupero password usano direttamente Django, così i link di
+reimpostazione restano fuori dall'archivio.
+
+L'admin permette l'anteprima, la duplicazione e l'invio dei messaggi ancora in
+coda. Il comando `python manage.py send_mails` ritenta gli invii falliti. Una
+mail con invio in corso viene esclusa dal reinvio concorrente. Se un processo
+si interrompe durante l'invio, verifica l'esito sul backend prima di sbloccare
+il record. In sviluppo, `DJANGO_MAIL_REDIRECT_TO` permette di recapitare le
+email archiviate a un indirizzo di prova. Gli allegati sono disponibili solo
+nella directory configurata con `DJANGO_MAIL_ATTACHMENTS_ROOT`.
+
+Logger raccoglie gli esiti di invio e le eccezioni delle viste. Registra
+metodo e pattern della rotta, escludendo credenziali, cookie, query string e
+contenuto dei moduli. Imposta `DJANGO_DATABASE_LOG_LEVEL` per scegliere il
+livello minimo (predefinito `INFO`). I file delle campagne del progetto
+precedente sono conservati in `mail/legacy/`.

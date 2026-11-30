@@ -1,44 +1,40 @@
-from threading import local
+from contextvars import ContextVar
+from traceback import extract_tb
+from pathlib import Path
+
 from django.utils.deprecation import MiddlewareMixin
 
-_user = local()
+_current_request = ContextVar("logger_current_request", default=None)
+
+
 def get_current_user():
-    try:
-        return _user.value.id
-    except:
-        pass
+    request = _current_request.get()
+    user = getattr(request, "user", None)
+    return user.pk if user is not None and user.is_authenticated else None
+
 
 class CurrentUserMiddleware:
-
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        response = self.process_request(request)
-        if response is None:
-            response = self.get_response(request)
-
-        return response
-        
-    def process_request(self, request):
-        _user.value = request.user 
-        from logger.utils import add_log
-        from ipware.ip import get_client_ip
+        token = _current_request.set(request)
         try:
-            ip = get_client_ip(request)
-        except:
-            ip = 'none'
-        # add_log(level=1, request=request, custom_message=ip )
+            return self.get_response(request)
+        finally:
+            _current_request.reset(token)
+
 
 class ErrorMiddleware(MiddlewareMixin):
-
     def process_exception(self, request, exception):
-        from logger.utils import add_log
-        from ipware.ip import get_client_ip
-        import traceback
-        try:
-            ip = get_client_ip(request)
-        except:
-            ip = 'none'
-        add_log(level=5, message=1, request=request,exception=traceback.format_exc(), custom_message=ip  )
-        return None
+        from .utils import add_log
+
+        stack = "\n".join(
+            f"{Path(frame.filename).name}:{frame.lineno} in {frame.name}"
+            for frame in extract_tb(exception.__traceback__)
+        )
+        add_log(
+            level=4, request=request,
+            custom_message=f"{type(exception).__name__}: errore durante la richiesta",
+            exception=stack,
+        )
