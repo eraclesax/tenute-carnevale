@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Carrello | Tenute Carnevale{% endblock %}
+{% block content %}<div class="wrap page">
+  <h1>Carrello</h1>
+  {% if lines %}
+    {% include "shop/cart_lines.html" with editable=True %}
+    <p><strong>Subtotale prodotti {{ subtotal }} €</strong></p>
+    <p><a class="button" href="{% url 'shop:checkout' %}">Vai al riepilogo</a></p>
+  {% else %}<p>Il tuo carrello è vuoto.</p>{% endif %}
+  <p><a href="{% url 'shop:catalog' %}">Continua gli acquisti</a></p>
+</div>{% endblock %}

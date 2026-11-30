@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Registrazione | Tenute Carnevale{% endblock %}
+{% block content %}<div class="wrap narrow page">
+  <h1>Registrazione</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Registrati</button></form>
+</div>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name|default:"Shop" }} | Tenute Carnevale{% endblock %}
+{% block content %}<div class="wrap page">
+  <h1>{{ category.name|default:"Shop" }}</h1>
+  <div class="catalog-tools">
+    <nav aria-label="Categorie">
+      <a href="{% url 'shop:catalog' %}">Tutti i prodotti</a>
+      {% for item in categories %}<a href="{{ item.get_absolute_url }}"{% if item == category %} aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}
+    </nav>
+    <form method="get" role="search">
+      <label for="cerca">Cerca prodotti</label>
+      <input id="cerca" type="search" name="q" value="{{ query }}">
+      <button>Cerca</button>
+    </form>
+  </div>
+  <div class="cards">
+    {% for item in products %}
+    <article class="card">
+      {% if item.image %}<a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img src="{{ item.image.url }}" alt="" loading="lazy"></a>{% endif %}
+      <div><h2><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h2>
+      {% if item.starting_price is not None %}<p>Da {{ item.starting_price }} €</p>{% endif %}</div>
+    </article>
+    {% empty %}<p>Nessun prodotto trovato.</p>{% endfor %}
+  </div>
+</div>{% endblock %}

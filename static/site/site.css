@@ -1,0 +1,100 @@
+:root {
+  color-scheme: light;
+  --ink: #211f1d;
+  --wine: #581313;
+  --gold: #e3b407;
+  --paper: #fff;
+  --line: #e2dccd;
+  font: 1rem/1.6 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--wine); text-underline-offset: .2em; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-family: Georgia, serif; line-height: 1.12; }
+h1 { font-size: clamp(2rem, 6vw, 4rem); margin: 0 0 1rem; }
+h2 { font-size: clamp(1.45rem, 3vw, 2.5rem); }
+.wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.narrow { width: min(100% - 2rem, 46rem); }
+.page { padding-block: clamp(2rem, 7vw, 5rem); }
+.skip { position: absolute; inset-inline-start: 1rem; top: -10rem; }
+.skip:focus { top: 0; z-index: 2; padding: .5rem; background: white; }
+.site-header { border-bottom: 1px solid var(--line); }
+.topbar { min-height: 5.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.topbar img { height: 75px; width: 75px; object-fit: contain; }
+.topbar nav, .catalog-tools nav { display: flex; align-items: center; gap: .6rem 1.25rem; flex-wrap: wrap; }
+.topbar nav a, summary { color: var(--ink); font-weight: 600; }
+.topbar nav a { text-decoration: none; }
+.topbar nav a:hover, summary:hover { color: var(--wine); text-decoration: underline; }
+.topbar details { position: relative; }
+summary { cursor: pointer; }
+.topbar details div {
+  position: absolute;
+  z-index: 1;
+  min-width: 16rem;
+  padding: .7rem;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 .25rem .8rem #211f1d1a;
+}
+.topbar details a { display: block; padding: .35rem; }
+.hero {
+  min-height: clamp(19rem, 60vw, 43rem);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: linear-gradient(120deg, #23090acc, #38081d66), var(--hero-image, none) center / cover, #581313;
+  color: #fff;
+  padding-block: 3rem;
+}
+.hero .wrap { max-width: 60rem; }
+.hero h2 { font-weight: normal; font-size: clamp(1.25rem, 3vw, 2rem); }
+.hero a { color: #fff; }
+.editorial { padding-block: clamp(1.25rem, 4vw, 3.5rem); }
+.editorial h2:first-child { margin-top: 0; }
+.split, .product { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 5vw, 4rem); align-items: center; }
+.split:nth-of-type(odd) > .photos { order: -1; }
+.single > div { max-width: 52rem; margin: auto; }
+.photos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.photos img { width: 100%; height: 100%; max-height: 32rem; object-fit: contain; }
+.gallery-section img { aspect-ratio: 4 / 3; object-fit: cover; }
+.site-footer { background: var(--ink); color: #fff; padding-block: 2rem; }
+.site-footer p { margin: .25rem 0; }
+.site-footer a { color: #f2d165; }
+.catalog-tools { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.catalog-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
+.card { border: 1px solid var(--line); }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card div { padding: 1rem; }
+.card h2 { font-size: 1.4rem; margin: 0; }
+button, .button, input, textarea, select { font: inherit; }
+button, .button {
+  display: inline-block;
+  padding: .5rem 1rem;
+  color: #fff;
+  background: var(--wine);
+  border: 1px solid var(--wine);
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, .button:hover { background: #3d1010; }
+:focus-visible { outline: .2rem solid #a95120; outline-offset: .2rem; }
+label { font-weight: 600; }
+form p label { display: block; }
+input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width: 100%; }
+.helptext { display: block; font-size: .9rem; }
+.notices, .errorlist { color: var(--wine); }
+.cart-lines { padding: 0; list-style: none; }
+.cart-lines li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.cart-lines form { margin-top: .5rem; }
+.cart-lines input { width: 5rem; }
+@media (max-width: 46rem) {
+  .topbar { align-items: start; padding-block: .75rem; }
+  .topbar nav { gap: .35rem .75rem; }
+  .topbar details div { inset-inline-end: auto; min-width: 12rem; }
+  .split, .product { grid-template-columns: 1fr; }
+  .split:nth-of-type(odd) > .photos { order: initial; }
+}
