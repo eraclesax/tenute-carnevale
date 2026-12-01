@@ -176,6 +176,12 @@ summary { cursor: pointer; }
 }
 .hero-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero h1 { font-size: clamp(2.25rem, 5.5vw, 4.75rem); }
+.hero .elementor-divider-separator {
+  display: block;
+  width: 15%;
+  margin-inline: auto;
+  border-top: 4px solid #e3b407;
+}
 .hero p { margin-inline: auto; max-width: 33rem; font-size: clamp(1.1rem, 2.5vw, 1.45rem); }
 .home-bands {
   --band-wine-start: #581919;
@@ -280,6 +286,7 @@ summary { cursor: pointer; }
 .gallery-cta .button:hover { filter: brightness(1.15); }
 .site-footer { background: var(--ink); color: #fff; padding-block: 2rem; }
 .site-footer p { margin: .25rem 0; }
+.site-footer .footer-image { margin-block: .75rem; }
 .site-footer a { color: #f2d165; }
 .catalog-tools { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
 .catalog-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
