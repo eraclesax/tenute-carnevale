@@ -40,11 +40,30 @@ class Post(models.Model):
 
 class PostLike(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True)
+    visitor = models.UUIDField(null=True, blank=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=("post", "user"), name="unique_blog_post_like"),
+            models.UniqueConstraint(fields=("post", "visitor"), name="unique_blog_guest_like"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(user__isnull=False, visitor__isnull=True)
+                    | models.Q(user__isnull=True, visitor__isnull=False)
+                ),
+                name="blog_like_has_one_identity",
+            ),
+        ]
+
+
+class PostShare(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    visitor = models.UUIDField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("post", "visitor"), name="unique_blog_post_share"),
         ]
 
 

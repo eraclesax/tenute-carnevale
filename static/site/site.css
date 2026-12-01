@@ -567,6 +567,7 @@ legend { padding-inline: .35rem; font-weight: 600; }
 .blog-read.button { color: #745011; border-color: var(--gold); background: transparent; }
 .blog-read.button:is(:hover, :focus-visible) { background: #fff3cc; }
 .blog-read.button:disabled { opacity: .6; cursor: default; }
+.blog-back { margin-bottom: 1rem; }
 .blog-reactions { align-items: center; }
 @media (min-width: 46rem) {
   .blog-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); }

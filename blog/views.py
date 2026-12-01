@@ -1,5 +1,6 @@
+from uuid import uuid4
+
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, F, Q
 from django.http import JsonResponse
@@ -10,7 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .forms import CommentoForm, PostFilterForm
-from .models import Post, PostLike
+from .models import Post, PostLike, PostShare
 
 
 class PublishedPosts:
@@ -43,10 +44,7 @@ class PostDetail(PublishedPosts, DetailView):
         if "comment_form" not in context:
             context["comment_form"] = CommentoForm()
         context["comments"] = self.object.commenti.filter(approvato=True)
-        context["liked"] = (
-            self.request.user.is_authenticated
-            and PostLike.objects.filter(post=self.object, user=self.request.user).exists()
-        )
+        context["liked"] = has_liked(self.request, self.object, blog_visitor(self.request))
         return context
 
     def post(self, request, *args, **kwargs):
@@ -60,22 +58,44 @@ class PostDetail(PublishedPosts, DetailView):
             return redirect(f"{self.object.get_absolute_url()}#commenti")
         return self.render_to_response(self.get_context_data(comment_form=form))
 
-@login_required
+def blog_visitor(request):
+    """Restituisce l’identificativo del visitatore conservato nella sessione Django."""
+    visitor = request.session.get("blog_visitor")
+    if visitor is None:
+        visitor = str(uuid4())
+        request.session["blog_visitor"] = visitor
+    return visitor
+
+
+def has_liked(request, post, visitor):
+    """Indica se l’account o il visitatore hanno già apprezzato l’articolo."""
+    identity = Q(visitor=visitor)
+    if request.user.is_authenticated:
+        identity |= Q(user=request.user)
+    return PostLike.objects.filter(identity, post=post).exists()
+
+
 @require_POST
 @transaction.atomic
 def like_post(request, slug):
-    """Registra un Mi piace per utente e articolo pubblicato e torna alla scheda."""
+    """Registra un Mi piace per articolo e account o sessione ospite, poi torna alla scheda."""
     post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
-    _, created = PostLike.objects.get_or_create(post=post, user=request.user)
-    if created:
-        Post.objects.filter(pk=post.pk).update(likes=F("likes") + 1)
+    visitor = blog_visitor(request)
+    if not has_liked(request, post, visitor):
+        identity = {"user": request.user} if request.user.is_authenticated else {"visitor": visitor}
+        _, created = PostLike.objects.get_or_create(post=post, **identity)
+        if created:
+            Post.objects.filter(pk=post.pk).update(likes=F("likes") + 1)
     return redirect(f"{post.get_absolute_url()}#reazioni")
 
 
 @require_POST
+@transaction.atomic
 def share_post(request, slug):
-    """Registra una condivisione per lo slug pubblicato e restituisce il totale in JSON."""
+    """Conta una condivisione per sessione e articolo pubblicato e restituisce il totale in JSON."""
     post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
-    Post.objects.filter(pk=post.pk).update(shares=F("shares") + 1)
-    post.refresh_from_db(fields=["shares"])
+    _, created = PostShare.objects.get_or_create(post=post, visitor=blog_visitor(request))
+    if created:
+        Post.objects.filter(pk=post.pk).update(shares=F("shares") + 1)
+        post.refresh_from_db(fields=["shares"])
     return JsonResponse({"shares": post.shares})

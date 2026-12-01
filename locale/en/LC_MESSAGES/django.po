@@ -1315,3 +1315,12 @@ msgstr "Could not copy the link."
 
 msgid "Condividi"
 msgstr "Share"
+
+msgid "Torna alla lista"
+msgstr "Back to articles"
+
+msgid "Copia link"
+msgstr "Copy link"
+
+msgid "Impossibile condividere il link."
+msgstr "Could not share the link."

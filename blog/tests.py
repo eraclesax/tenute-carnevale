@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
@@ -52,15 +52,29 @@ class PublicBlogTests(TestCase):
         response = self.client.get(url, {"topic": "eventi", "date": "2000-01-01"})
         self.assertFalse(response.context["object_list"])
 
-    def test_like_counts_once_and_share_updates_the_total(self):
+    def test_guest_and_account_can_each_like_once(self):
         post = Post.objects.get(slug="cantinando-barile")
+        url = post.get_absolute_url()
         like_url = reverse("blog:like", args=[post.slug])
-        self.assertEqual(self.client.post(like_url).status_code, 302)
-        self.client.force_login(get_user_model().objects.create_user("maria"))
+        self.assertContains(self.client.get(url), "Torna alla lista")
         for _ in range(2):
-            self.assertRedirects(self.client.post(like_url), f"{post.get_absolute_url()}#reazioni")
+            self.assertRedirects(self.client.post(like_url), f"{url}#reazioni")
+        user = get_user_model().objects.create_user("maria")
+        self.client.force_login(user)
+        self.client.post(like_url)
+        authenticated_client = Client()
+        authenticated_client.force_login(user)
+        for _ in range(2):
+            authenticated_client.post(like_url)
+        post.refresh_from_db()
+        self.assertEqual(post.likes, 2)
+
+    def test_share_counts_once_per_session(self):
+        post = Post.objects.get(slug="cantinando-barile")
         share_url = reverse("blog:share", args=[post.slug])
         self.assertEqual(self.client.get(share_url).status_code, 405)
-        self.assertEqual(self.client.post(share_url).json(), {"shares": 1})
+        for _ in range(3):
+            self.assertEqual(self.client.post(share_url).json(), {"shares": 1})
+        self.assertEqual(Client().post(share_url).json(), {"shares": 2})
         post.refresh_from_db()
-        self.assertEqual((post.likes, post.shares), (1, 1))
+        self.assertEqual(post.shares, 2)

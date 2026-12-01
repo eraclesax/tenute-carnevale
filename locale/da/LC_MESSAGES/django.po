@@ -1312,3 +1312,12 @@ msgstr "Linket kunne ikke kopieres."
 
 msgid "Condividi"
 msgstr "Del"
+
+msgid "Torna alla lista"
+msgstr "Tilbage til artiklerne"
+
+msgid "Copia link"
+msgstr "Kopiér link"
+
+msgid "Impossibile condividere il link."
+msgstr "Linket kunne ikke deles."
