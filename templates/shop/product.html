@@ -11,11 +11,6 @@
       {% endfor %}
     </div>
     <div>
-      {% if product.categories.all %}<p>
-        {% for category in product.categories.all %}
-          <a href="{{ category.get_absolute_url }}">{{ category }}</a>{% if not forloop.last %} · {% endif %}
-        {% endfor %}
-      </p>{% endif %}
       <h1>{{ product.name }}</h1>
       {{ product.description|linebreaks }}
       {% if product.purchasable_quantity %}
