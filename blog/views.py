@@ -77,6 +77,9 @@ def like_post(request, slug):
         _, created = PostLike.objects.get_or_create(post=post, **identity)
         if created:
             Post.objects.filter(pk=post.pk).update(likes=F("likes") + 1)
+    if request.headers.get("Accept") == "application/json":
+        post.refresh_from_db(fields=["likes"])
+        return JsonResponse({"likes": post.likes})
     return redirect(f"{post.get_absolute_url()}#reazioni")
 
 

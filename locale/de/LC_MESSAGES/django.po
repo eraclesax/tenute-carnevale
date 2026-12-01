@@ -1410,3 +1410,6 @@ msgstr "Produktinformationen"
 
 msgid "Nessuna caratteristica disponibile."
 msgstr "Keine technischen Daten verfügbar."
+
+msgid "Impossibile registrare il Mi piace."
+msgstr "Gefällt mir konnte nicht gespeichert werden."

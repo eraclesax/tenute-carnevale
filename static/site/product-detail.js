@@ -38,6 +38,7 @@ const tabList = tabs.querySelector(".product-tab-list");
 const links = [...tabList.querySelectorAll("a")];
 const panels = links.map((link) => document.getElementById(link.hash.slice(1)));
 tabList.setAttribute("role", "tablist");
+tabList.setAttribute("aria-orientation", "vertical");
 
 /** Mostra il pannello indicato dall’indice e sincronizza gli stati accessibili. */
 function selectProductTab(selected) {
@@ -63,9 +64,9 @@ for (const [index, link] of links.entries()) {
   });
   link.addEventListener("keydown", (event) => {
     const next = {
-      ArrowLeft: (index + links.length - 1) % links.length,
+      ArrowUp: (index + links.length - 1) % links.length,
       " ": index,
-      ArrowRight: (index + 1) % links.length,
+      ArrowDown: (index + 1) % links.length,
       Home: 0,
       End: links.length - 1,
     }[event.key];

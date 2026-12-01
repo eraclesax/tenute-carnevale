@@ -1378,3 +1378,6 @@ msgstr "Product information"
 
 msgid "Nessuna caratteristica disponibile."
 msgstr "No specifications available."
+
+msgid "Impossibile registrare il Mi piace."
+msgstr "Could not register the like."

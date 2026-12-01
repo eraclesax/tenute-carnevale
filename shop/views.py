@@ -109,6 +109,9 @@ def like_product(request, slug):
         _, created = ProductLike.objects.get_or_create(product=item, **identity)
         if created:
             Product.objects.filter(pk=item.pk).update(likes=F("likes") + 1)
+    if request.headers.get("Accept") == "application/json":
+        item.refresh_from_db(fields=["likes"])
+        return JsonResponse({"likes": item.likes})
     return redirect(f"{item.get_absolute_url()}#reazioni")
 
 
