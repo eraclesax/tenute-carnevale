@@ -2,7 +2,9 @@ from django.conf import settings
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
+
+from blog.models import Post
 
 from mail.models import Mail
 from shop.models import Product
@@ -19,8 +21,8 @@ class SiteLanguageTests(TestCase):
         response = self.client.post(url, {"language": "en", "next": "/shop/?q=vino"})
         self.assertRedirects(response, "/en/shop/?q=vino")
         self.assertEqual(response.cookies[settings.LANGUAGE_COOKIE_NAME].value, "en")
-        self.assertContains(self.client.get("/shop/"), "Cerca prodotti")
-        self.assertContains(self.client.get("/en/shop/"), "Search products")
+        self.assertContains(self.client.get("/shop/"), "Cerca nel sito")
+        self.assertContains(self.client.get("/en/shop/"), "Search the site")
 
     def test_search_results_survive_a_language_change(self):
         product = Product.objects.get(slug="eos")
@@ -46,8 +48,8 @@ class SiteLanguageTests(TestCase):
 
     def test_danish_and_german_site_and_editorial_translations(self):
         for code, search, headline in (
-            ("da", "Søg efter produkter", "ANDREA CARNEVALES LANDBRUG"),
-            ("de", "Produkte suchen", "LANDWIRTSCHAFTSBETRIEB ANDREA CARNEVALE"),
+            ("da", "Søg på hjemmesiden", "ANDREA CARNEVALES LANDBRUG"),
+            ("de", "Website durchsuchen", "LANDWIRTSCHAFTSBETRIEB ANDREA CARNEVALE"),
         ):
             with self.subTest(language=code):
                 response = self.client.post(reverse("set_language"), {
@@ -71,6 +73,25 @@ class SiteLanguageTests(TestCase):
         self.assertContains(response, "mt-field-name-da")
         self.assertContains(response, "mt-field-name-de")
         self.assertContains(response, "column-valore_de")
+
+
+    def test_site_search_includes_public_content_and_excerpts(self):
+        Product.objects.create(name="Prodotto ricerca", slug="ricerca-pubblica", price=10,
+                               active=True, description="Dettagli della cantina.")
+        Product.objects.create(name="Prodotto nascosto", slug="ricerca-nascosta", price=10,
+                               description="Dettagli della cantina.")
+        Post.objects.create(title="Notizia prova", slug="notizia-prova", published_at=timezone.now(),
+                            body="Paragrafo iniziale. " * 20 + "Dettagli della cantina.")
+        Post.objects.create(title="Bozza privata", slug="bozza-privata", body="Dettagli della cantina.")
+        response = self.client.get(reverse("pages:search"), {"q": "cantina"})
+        self.assertContains(response, reverse("pages:contact"))
+        self.assertContains(response, "/prodotto/ricerca-pubblica/")
+        self.assertContains(response, "/notizia-prova/")
+        self.assertNotContains(response, "Prodotto nascosto")
+        self.assertNotContains(response, "Bozza privata")
+        result = next(item for item in response.context["page_obj"] if item["title"] == "Notizia prova")
+        self.assertTrue(result["excerpt"].startswith("…"))
+        self.assertIn("Dettagli della cantina.", result["excerpt"])
 
 
 class CookieNoticeTests(TestCase):

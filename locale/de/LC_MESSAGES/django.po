@@ -1383,3 +1383,12 @@ msgstr "Auf Lager"
 
 msgid "Non disponibili"
 msgstr "Nicht verfügbar"
+
+msgid "Cerca nel sito"
+msgstr "Website durchsuchen"
+
+msgid "Ricerca nei contenuti"
+msgstr "Inhaltssuche"
+
+msgid "Nessun risultato trovato."
+msgstr "Keine Ergebnisse gefunden."

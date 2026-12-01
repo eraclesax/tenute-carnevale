@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Cerca nel sito" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page site-search-page">
+  <h1>{% translate "Cerca nel sito" %}</h1>
+  <form class="site-search-form" method="get" action="{% url 'pages:search' %}" role="search"
+        aria-label="{% translate 'Ricerca nei contenuti' %}">
+    <label class="visually-hidden" for="site-query">{% translate "Cerca nel sito" %}</label>
+    <input id="site-query" name="q" type="search" maxlength="120" value="{{ query }}"
+           placeholder="{% translate 'Cerca nel sito' %}" required>
+    <button>{% translate "Cerca" %}</button>
+  </form>
+  {% if query %}
+    <ul class="site-search-results">
+      {% for result in page_obj %}
+        <li>
+          <h2><a href="{{ result.url }}">{{ result.title }}</a></h2>
+          {% if result.excerpt %}<p>{{ result.excerpt }}</p>{% endif %}
+        </li>
+      {% empty %}
+        <li>{% translate "Nessun risultato trovato." %}</li>
+      {% endfor %}
+    </ul>
+    {% if page_obj.has_other_pages %}
+      <nav class="blog-pagination" aria-label="{% translate 'Paginazione' %}">
+        {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">{% translate "Precedente" %}</a>{% endif %}
+        <span>{% blocktranslate with page=page_obj.number total=page_obj.paginator.num_pages %}Pagina {{ page }} di {{ total }}{% endblocktranslate %}</span>
+        {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">{% translate "Successiva" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

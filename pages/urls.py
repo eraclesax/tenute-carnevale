@@ -3,6 +3,7 @@ from django.views.generic import RedirectView, TemplateView
 
 from blog.views import PostDetail
 
+from .search import search
 from .views import acknowledge_cookies, contact
 
 app_name = "pages"
@@ -25,5 +26,6 @@ urlpatterns = [
     ),
     path("cookie/", TemplateView.as_view(template_name="pages/cookies.html"), name="cookies"),
     path("cookie/presa-visione/", acknowledge_cookies, name="acknowledge_cookies"),
+    path("cerca/", search, name="search"),
     path("<slug:slug>/", PostDetail.as_view(), name="legacy_post"),
 ]

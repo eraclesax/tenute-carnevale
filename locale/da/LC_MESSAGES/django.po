@@ -1348,3 +1348,12 @@ msgstr "På lager"
 
 msgid "Non disponibili"
 msgstr "Ikke tilgængelige"
+
+msgid "Cerca nel sito"
+msgstr "Søg på hjemmesiden"
+
+msgid "Ricerca nei contenuti"
+msgstr "Søg i indholdet"
+
+msgid "Nessun risultato trovato."
+msgstr "Ingen resultater fundet."

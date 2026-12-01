@@ -57,11 +57,11 @@
       <details class="header-search">
         <summary class="header-control">
           <span class="header-icon search-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">{% translate "Cerca prodotti" %}</span>
+          <span class="visually-hidden">{% translate "Cerca nel sito" %}</span>
         </summary>
-        <form method="get" action="{% url 'shop:catalog' %}" role="search" aria-label="{% translate 'Cerca prodotti' %}">
-          <label class="visually-hidden" for="header-query">{% translate "Cerca prodotti" %}</label>
-          <input id="header-query" type="search" name="q" placeholder="{% translate 'Cerca prodotti' %}" required>
+        <form method="get" action="{% url 'pages:search' %}" role="search" aria-label="{% translate 'Cerca nel sito' %}">
+          <label class="visually-hidden" for="header-query">{% translate "Cerca nel sito" %}</label>
+          <input id="header-query" type="search" name="q" maxlength="120" placeholder="{% translate 'Cerca nel sito' %}" required>
           <button type="submit">{% translate "Cerca" %}</button>
         </form>
       </details>

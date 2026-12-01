@@ -1351,3 +1351,12 @@ msgstr "In stock"
 
 msgid "Non disponibili"
 msgstr "Unavailable"
+
+msgid "Cerca nel sito"
+msgstr "Search the site"
+
+msgid "Ricerca nei contenuti"
+msgstr "Content search"
+
+msgid "Nessun risultato trovato."
+msgstr "No results found."

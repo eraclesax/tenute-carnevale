@@ -604,3 +604,12 @@ main:has(.catalog-page), .catalog-product-cards .product-card,
   border-inline-start: 1px solid #e5e5e5;
   pointer-events: none;
 }
+
+.site-search-form { display: flex; gap: .5rem; }
+.site-search-form input { flex: 1; min-width: 0; }
+.site-search-results { list-style: none; padding: 0; }
+.site-search-results li { padding-block: 1.15rem; border-bottom: 1px solid var(--line); }
+.site-search-results h2 { margin: 0; }
+.site-search-results h2 a { color: #a0691d; text-decoration: none; }
+.site-search-results h2 a:hover { text-decoration: underline; }
+.site-search-results p { margin: .55rem 0 0; }
