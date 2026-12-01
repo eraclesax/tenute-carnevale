@@ -1052,8 +1052,8 @@ msgstr ""
 msgid "Annullato"
 msgstr "Cancelled"
 
-msgid "Paga con Stripe"
-msgstr "Pay with Stripe"
+msgid "Paga con carta (via Stripe)"
+msgstr "Pay by card (via Stripe)"
 
 msgid "Stripe non è disponibile al momento. Riprova tra poco."
 msgstr "Stripe is currently unavailable. Please try again shortly."

@@ -39,7 +39,7 @@ class StripeCheckoutTests(TestCase):
 
     @patch("shop.stripe_checkout.stripe.StripeClient")
     def test_stripe_starts_a_single_session_from_the_order_total(self, sdk):
-        self.assertContains(self.client.get(self.payment), "Paga con Stripe")
+        self.assertContains(self.client.get(self.payment), "Paga con carta (via Stripe)")
         sessions = sdk.return_value.v1.checkout.sessions
         checkout = SimpleNamespace(id="cs_test_checkout", status="open", url="https://checkout.stripe.com/test")
         sessions.create.return_value = checkout
@@ -65,7 +65,7 @@ class StripeCheckoutTests(TestCase):
     @patch("shop.stripe_checkout.stripe.StripeClient")
     def test_admin_toggle_prevents_new_sessions(self, sdk):
         OrderSettings.objects.filter(pk=1).update(stripe_enabled=False)
-        self.assertNotContains(self.client.get(self.payment), "Paga con Stripe")
+        self.assertNotContains(self.client.get(self.payment), "Paga con carta (via Stripe)")
         self.assertRedirects(self.client.post(self.payment, {"method": "stripe"}), self.payment)
         sdk.assert_not_called()
 

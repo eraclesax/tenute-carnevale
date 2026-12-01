@@ -1077,8 +1077,8 @@ msgstr ""
 msgid "Annullato"
 msgstr "Storniert"
 
-msgid "Paga con Stripe"
-msgstr "Mit Stripe bezahlen"
+msgid "Paga con carta (via Stripe)"
+msgstr "Mit Karte bezahlen (über Stripe)"
 
 msgid "Stripe non è disponibile al momento. Riprova tra poco."
 msgstr ""

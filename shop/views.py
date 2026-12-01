@@ -440,7 +440,7 @@ def enabled_payment_methods(config, total):
     if config.bank_transfer_enabled and config.bank_transfer_iban and config.bank_transfer_beneficiary:
         choices["bank_transfer"] = _("Bonifico bancario")
     if config.stripe_enabled and stripe_configured() and total >= Decimal("0.50"):
-        choices["stripe"] = _("Paga con Stripe")
+        choices["stripe"] = _("Paga con carta (via Stripe)")
     return choices
 
 
