@@ -18,7 +18,7 @@
                 data-error="{% translate 'Impossibile aggiornare il carrello.' %}">
             {% csrf_token %}
             <button type="submit">{% translate "Aggiungi al carrello" %}</button>
-            <a class="button catalog-checkout" href="{% url 'shop:checkout' %}" hidden>{% translate "Vai al checkout" %}</a>
+            <a class="button catalog-cart-link" href="{% url 'shop:cart' %}" hidden>{% translate "Vai al carrello" %}</a>
           </form>
         {% endif %}
       </div>

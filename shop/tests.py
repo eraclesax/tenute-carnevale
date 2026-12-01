@@ -463,5 +463,5 @@ class CheckoutFormTests(TestCase):
         response = self.client.get(cart)
         self.assertContains(response, "non disponiamo di confezioni sufficienti")
         self.assertContains(response, 'href="tel:+393472951853"')
-        self.assertNotContains(response, "Vai al checkout")
+        self.assertNotContains(response, "Procedi all’acquisto")
         self.assertRedirects(self.client.get(self.checkout), cart)

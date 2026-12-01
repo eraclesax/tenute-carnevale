@@ -11,7 +11,7 @@ document.addEventListener("submit", async (event) => {
   addingToCart = true;
   const button = form.querySelector('button[type="submit"]');
   const status = form.closest(".product-card, .product-purchase").querySelector(".catalog-add-status");
-  const checkout = form.querySelector(".catalog-checkout");
+  const cartLink = form.querySelector(".catalog-cart-link");
   const hadFocus = document.activeElement === button;
   const label = button.textContent;
   button.textContent = form.dataset.loading;
@@ -30,8 +30,8 @@ document.addEventListener("submit", async (event) => {
     if (response.ok) {
       cartCount.textContent = data.cart_count;
       button.hidden = true;
-      checkout.hidden = false;
-      if (hadFocus && document.activeElement === document.body) checkout.focus({ preventScroll: true });
+      cartLink.hidden = false;
+      if (hadFocus && document.activeElement === document.body) cartLink.focus({ preventScroll: true });
     }
   } catch {
     status.classList.add("is-error");

@@ -41,7 +41,7 @@
             <button type="button" data-quantity-step="1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>+</button>
           </div>
           <button type="submit">{% translate "Aggiungi al carrello" %}</button>
-          <a class="button catalog-checkout" href="{% url 'shop:checkout' %}" hidden>{% translate "Vai al checkout" %}</a>
+          <a class="button catalog-cart-link" href="{% url 'shop:cart' %}" hidden>{% translate "Vai al carrello" %}</a>
         </form>
         <p class="catalog-add-status" role="status"></p>
         {{ form.errors }}

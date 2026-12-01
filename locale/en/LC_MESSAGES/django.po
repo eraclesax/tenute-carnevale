@@ -882,7 +882,7 @@ msgstr "Delivery details"
 msgid "Rivedi il riepilogo"
 msgstr "Review order summary"
 
-msgid "Vai al checkout"
+msgid "Procedi all’acquisto"
 msgstr "Go to checkout"
 
 msgid ""
@@ -1381,3 +1381,6 @@ msgstr "No specifications available."
 
 msgid "Impossibile registrare il Mi piace."
 msgstr "Could not register the like."
+
+msgid "Vai al carrello"
+msgstr "Go to cart"

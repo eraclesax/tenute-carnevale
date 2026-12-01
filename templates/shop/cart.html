@@ -13,7 +13,7 @@
           {% else %}
             <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
             <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
-            <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Vai al checkout" %}</a></p>
+            <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Procedi all’acquisto" %}</a></p>
           {% endif %}
         </aside>
       {% endif %}
