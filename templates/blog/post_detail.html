@@ -1,28 +1,14 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n static editorial_text %}
 {% block title %}{{ post.title }} | Tenute Carnevale{% endblock %}
 {% block content %}<article class="wrap narrow page">
   <a class="button blog-read blog-back" href="{% url 'blog:list' %}">{% translate "Torna alla lista" %}</a>
   <h1>{{ post.title }}</h1>
   <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}{% if post.topic %} · <a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% endif %}</p>
   {% if post.image %}<img src="{{ post.image.url }}" alt="">{% endif %}
-  {{ post.body|linebreaks }}
-  <div id="reazioni" class="blog-reactions">
-    {% if liked %}
-      <span>{% include "blog/icon.html" with icon="like" only %} {% translate "Mi piace" %} · {{ post.likes }}</span>
-    {% else %}
-      <form method="post" action="{% url 'blog:like' post.slug %}">
-        {% csrf_token %}
-        <button class="button blog-read">{% include "blog/icon.html" with icon="like" only %} {% translate "Mi piace" %} · {{ post.likes }}</button>
-      </form>
-    {% endif %}
-    <form class="blog-share" action="{% url 'blog:share' post.slug %}" method="post"
-          data-link="{{ post.get_absolute_url }}" data-copy-label="{% translate 'Copia link' %}" data-copied="{% translate 'Link copiato.' %}"
-          data-error="{% translate 'Impossibile condividere il link.' %}">
-      {% csrf_token %}
-      <button class="button blog-read" type="submit" disabled>{% include "blog/icon.html" with icon="share" only %} <span class="blog-share-label">{% translate "Condividi" %}</span> · <span class="blog-share-count">{{ post.shares }}</span></button>
-    </form>
-    <output class="blog-share-status" aria-live="polite"></output>
-  </div>
+  <div class="editorial-text">{{ post.body|editorial_html }}</div>
+  {% url 'blog:like' post.slug as like_url %}
+  {% url 'blog:share' post.slug as share_url %}
+  {% include "reactions.html" with likes=post.likes shares=post.shares detail_url=post.get_absolute_url %}
   <section id="commenti" class="detail-section">
     <h2>{% translate "Commenti" %}</h2>
     {% for comment in comments %}

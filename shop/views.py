@@ -7,7 +7,7 @@ import stripe
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -21,10 +21,11 @@ from django_countries.fields import Country
 
 from accounts.address_book import address_values, save_order_address
 from accounts.forms import CustomerTypeForm
+from config.reactions import reaction_visitor
 from product_packaging.packing import cheapest_packing, packing_cost
 
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
-from .models import Category, Order, OrderLine, OrderSettings, Product
+from .models import Category, Order, OrderLine, OrderSettings, Product, ProductLike, ProductShare
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
 from .shipping import shipping_quotes
@@ -76,14 +77,51 @@ def product(request, slug):
         if add_to_cart(request.session, item, form.cleaned_data["quantity"]) is not None:
             return redirect("shop:cart")
         form.add_error("quantity", _("La quantità richiesta supera quella disponibile."))
+    form.fields["quantity"].widget.attrs["max"] = item.purchasable_quantity
     return render(request, "shop/product.html", {
         "product": item,
         "form": form,
         "review_form": review_form,
+        "review_open": review_post,
+        "gallery_images": list(item.immagini.all()),
+        "liked": product_likes(request, item).exists(),
         "reviews": item.recensioni.filter(approvata=True),
         "related": item.related_products.filter(active=True).exclude(pk=item.pk),
         "specs": item.caratteristiche.select_related("caratteristica"),
     })
+
+
+def product_likes(request, item):
+    """Restituisce i Mi piace già registrati per il prodotto e il visitatore o account."""
+    identity = Q(visitor=reaction_visitor(request))
+    if request.user.is_authenticated:
+        identity |= Q(user=request.user)
+    return ProductLike.objects.filter(identity, product=item)
+
+
+@require_POST
+@transaction.atomic
+def like_product(request, slug):
+    """Registra un Mi piace sul prodotto visibile e torna alla scheda."""
+    item = get_object_or_404(Product, slug=slug, active=True)
+    if not product_likes(request, item).exists():
+        identity = {"user": request.user} if request.user.is_authenticated else {"visitor": reaction_visitor(request)}
+        _, created = ProductLike.objects.get_or_create(product=item, **identity)
+        if created:
+            Product.objects.filter(pk=item.pk).update(likes=F("likes") + 1)
+    return redirect(f"{item.get_absolute_url()}#reazioni")
+
+
+@require_POST
+@transaction.atomic
+def share_product(request, slug):
+    """Conta una condivisione per prodotto e sessione e restituisce il totale in JSON."""
+    item = get_object_or_404(Product, slug=slug, active=True)
+    _, created = ProductShare.objects.get_or_create(product=item, visitor=reaction_visitor(request))
+    if created:
+        Product.objects.filter(pk=item.pk).update(shares=F("shares") + 1)
+        item.refresh_from_db(fields=["shares"])
+    return JsonResponse({"shares": item.shares})
 
 
 def add_to_cart(session, item, amount):
@@ -105,7 +143,14 @@ def add_to_cart(session, item, amount):
 @require_POST
 def add_catalog_product(request, slug):
     item = get_object_or_404(Product, slug=slug, active=True)
-    total = add_to_cart(request.session, item, 1)
+    form = QuantityForm({"quantity": request.POST.get("quantity", 1)})
+    if not form.is_valid():
+        message = form.errors["quantity"][0]
+        if request.headers.get("Accept") == "application/json":
+            return JsonResponse({"message": message}, status=400)
+        messages.error(request, message)
+        return redirect(item.get_absolute_url())
+    total = add_to_cart(request.session, item, form.cleaned_data["quantity"])
     if total is None:
         message = _("La quantità richiesta supera quella disponibile.")
     else:

@@ -1,8 +1,7 @@
-const catalog = document.querySelector(".catalog-product-cards");
 const cartCount = document.querySelector("#cart-item-count");
 let addingToCart = false;
 
-catalog.addEventListener("submit", async (event) => {
+document.addEventListener("submit", async (event) => {
   const form = event.target;
   if (!form.matches(".catalog-add")) return;
 
@@ -11,7 +10,7 @@ catalog.addEventListener("submit", async (event) => {
   if (addingToCart) return;
   addingToCart = true;
   const button = form.querySelector('button[type="submit"]');
-  const status = form.closest(".product-card").querySelector(".catalog-add-status");
+  const status = form.closest(".product-card, .product-purchase").querySelector(".catalog-add-status");
   const checkout = form.querySelector(".catalog-checkout");
   const hadFocus = document.activeElement === button;
   const label = button.textContent;

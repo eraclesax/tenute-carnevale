@@ -1357,3 +1357,21 @@ msgstr "Søg i indholdet"
 
 msgid "Nessun risultato trovato."
 msgstr "Ingen resultater fundet."
+
+msgid "Torna allo shop"
+msgstr "Tilbage til shoppen"
+
+msgid "Foto %(number)s"
+msgstr "Foto %(number)s"
+
+msgid "Aumenta quantità"
+msgstr "Øg antal"
+
+msgid "Diminuisci quantità"
+msgstr "Sænk antal"
+
+msgid "Informazioni sul prodotto"
+msgstr "Produktinformation"
+
+msgid "Nessuna caratteristica disponibile."
+msgstr "Ingen specifikationer tilgængelige."

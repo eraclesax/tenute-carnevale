@@ -1,0 +1,18 @@
+{% load i18n %}
+  <div id="reazioni" class="blog-reactions">
+    {% if liked %}
+      <span>{% include "blog/icon.html" with icon="like" only %} {% translate "Mi piace" %} · {{ likes }}</span>
+    {% else %}
+      <form method="post" action="{{ like_url }}">
+        {% csrf_token %}
+        <button class="button blog-read">{% include "blog/icon.html" with icon="like" only %} {% translate "Mi piace" %} · {{ likes }}</button>
+      </form>
+    {% endif %}
+    <form class="blog-share" action="{{ share_url }}" method="post"
+          data-link="{{ detail_url }}" data-copy-label="{% translate 'Copia link' %}" data-copied="{% translate 'Link copiato.' %}"
+          data-error="{% translate 'Impossibile condividere il link.' %}">
+      {% csrf_token %}
+      <button class="button blog-read" type="submit" disabled>{% include "blog/icon.html" with icon="share" only %} <span class="blog-share-label">{% translate "Condividi" %}</span> · <span class="blog-share-count">{{ shares }}</span></button>
+    </form>
+    <output class="blog-share-status" aria-live="polite"></output>
+  </div>

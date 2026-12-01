@@ -65,6 +65,25 @@ class CatalogTests(TestCase):
         self.assertEqual(self.client.session["cart_prices"], {str(product.pk): "10.00"})
 
 
+    def test_product_detail_renders_safe_formatting_and_counts_reactions_once(self):
+        product = Product.objects.create(
+            name="Vino test", slug="vino-test", price=10, active=True,
+            description='<h2 style="color: red">Profilo</h2><ul><li>Fruttato</li></ul>'
+                        '<script>alert(1)</script><a href="javascript:alert(2)">test</a>',
+        )
+        response = self.client.get(product.get_absolute_url())
+        self.assertContains(response, '<h2 style="color:red">Profilo</h2>')
+        self.assertContains(response, "<ul><li>Fruttato</li></ul>")
+        self.assertNotContains(response, "alert(")
+        like_url = reverse("shop:like_product", args=[product.slug])
+        share_url = reverse("shop:share_product", args=[product.slug])
+        for _ in range(2):
+            self.assertRedirects(self.client.post(like_url), f"{product.get_absolute_url()}#reazioni")
+            self.assertEqual(self.client.post(share_url).json()["shares"], 1)
+        product.refresh_from_db()
+        self.assertEqual((product.likes, product.shares), (1, 1))
+
+
 class CartTests(TestCase):
     def test_checkout_uses_current_catalog_and_cart_can_be_edited(self):
         category = Category.objects.create(name="Vini", slug="vini")

@@ -1,5 +1,3 @@
-from uuid import uuid4
-
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, F, Q
@@ -9,6 +7,8 @@ from django.utils import timezone
 from django.views.generic import DetailView, ListView
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
+
+from config.reactions import reaction_visitor
 
 from .forms import CommentoForm, PostFilterForm
 from .models import Post, PostLike, PostShare
@@ -44,7 +44,7 @@ class PostDetail(PublishedPosts, DetailView):
         if "comment_form" not in context:
             context["comment_form"] = CommentoForm()
         context["comments"] = self.object.commenti.filter(approvato=True)
-        context["liked"] = has_liked(self.request, self.object, blog_visitor(self.request))
+        context["liked"] = has_liked(self.request, self.object, reaction_visitor(self.request))
         return context
 
     def post(self, request, *args, **kwargs):
@@ -57,15 +57,6 @@ class PostDetail(PublishedPosts, DetailView):
             messages.success(request, _("Commento ricevuto e in attesa di moderazione."))
             return redirect(f"{self.object.get_absolute_url()}#commenti")
         return self.render_to_response(self.get_context_data(comment_form=form))
-
-def blog_visitor(request):
-    """Restituisce l’identificativo del visitatore conservato nella sessione Django."""
-    visitor = request.session.get("blog_visitor")
-    if visitor is None:
-        visitor = str(uuid4())
-        request.session["blog_visitor"] = visitor
-    return visitor
-
 
 def has_liked(request, post, visitor):
     """Indica se l’account o il visitatore hanno già apprezzato l’articolo."""
@@ -80,7 +71,7 @@ def has_liked(request, post, visitor):
 def like_post(request, slug):
     """Registra un Mi piace per articolo e account o sessione ospite, poi torna alla scheda."""
     post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
-    visitor = blog_visitor(request)
+    visitor = reaction_visitor(request)
     if not has_liked(request, post, visitor):
         identity = {"user": request.user} if request.user.is_authenticated else {"visitor": visitor}
         _, created = PostLike.objects.get_or_create(post=post, **identity)
@@ -94,7 +85,7 @@ def like_post(request, slug):
 def share_post(request, slug):
     """Conta una condivisione per sessione e articolo pubblicato e restituisce il totale in JSON."""
     post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
-    _, created = PostShare.objects.get_or_create(post=post, visitor=blog_visitor(request))
+    _, created = PostShare.objects.get_or_create(post=post, visitor=reaction_visitor(request))
     if created:
         Post.objects.filter(pk=post.pk).update(shares=F("shares") + 1)
         post.refresh_from_db(fields=["shares"])

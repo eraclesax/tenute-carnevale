@@ -1392,3 +1392,21 @@ msgstr "Inhaltssuche"
 
 msgid "Nessun risultato trovato."
 msgstr "Keine Ergebnisse gefunden."
+
+msgid "Torna allo shop"
+msgstr "Zurück zum Shop"
+
+msgid "Foto %(number)s"
+msgstr "Foto %(number)s"
+
+msgid "Aumenta quantità"
+msgstr "Menge erhöhen"
+
+msgid "Diminuisci quantità"
+msgstr "Menge verringern"
+
+msgid "Informazioni sul prodotto"
+msgstr "Produktinformationen"
+
+msgid "Nessuna caratteristica disponibile."
+msgstr "Keine technischen Daten verfügbar."

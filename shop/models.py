@@ -33,6 +33,8 @@ class Product(models.Model):
     name = models.CharField("nome", max_length=180)
     slug = models.SlugField(unique=True, max_length=180)
     categories = models.ManyToManyField(Category, verbose_name="categorie", related_name="products", blank=True)
+    likes = models.PositiveIntegerField("mi piace", default=0, editable=False)
+    shares = models.PositiveIntegerField("condivisioni", default=0, editable=False)
     product_type = models.CharField("tipologia", max_length=120, blank=True)
     description = models.TextField("descrizione", blank=True)
     thumbnail = models.ImageField("miniatura", upload_to="products/thumbnails/", blank=True)
@@ -72,6 +74,35 @@ class Product(models.Model):
 
     def get_absolute_url(self):
         return reverse("shop:product", args=[self.slug])
+
+
+class ProductLike(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True)
+    visitor = models.UUIDField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("product", "user"), name="unique_shop_product_like"),
+            models.UniqueConstraint(fields=("product", "visitor"), name="unique_shop_guest_like"),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(user__isnull=False, visitor__isnull=True)
+                    | models.Q(user__isnull=True, visitor__isnull=False)
+                ),
+                name="shop_like_has_one_identity",
+            ),
+        ]
+
+
+class ProductShare(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    visitor = models.UUIDField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("product", "visitor"), name="unique_shop_product_share"),
+        ]
 
 
 class FasciaPrezzo(models.Model):

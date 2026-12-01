@@ -1360,3 +1360,21 @@ msgstr "Content search"
 
 msgid "Nessun risultato trovato."
 msgstr "No results found."
+
+msgid "Torna allo shop"
+msgstr "Back to the shop"
+
+msgid "Foto %(number)s"
+msgstr "Photo %(number)s"
+
+msgid "Aumenta quantità"
+msgstr "Increase quantity"
+
+msgid "Diminuisci quantità"
+msgstr "Decrease quantity"
+
+msgid "Informazioni sul prodotto"
+msgstr "Product information"
+
+msgid "Nessuna caratteristica disponibile."
+msgstr "No specifications available."

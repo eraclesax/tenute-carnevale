@@ -1,32 +1,71 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static editorial_text %}
 {% block title %}{{ product.name }} | Tenute Carnevale{% endblock %}
 {% block content %}
-<article class="wrap page">
+<article class="wrap page product-detail">
+  <a class="button blog-read blog-back" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
   <div class="product">
-    <div class="product-gallery">
-      {% for image in product.immagini.all %}
-        <a href="{{ image.immagine.url }}">
-          <img src="{{ image.immagine.url }}" alt="{{ image.testo_alternativo|default:product.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
-        </a>
-      {% endfor %}
+    <div class="product-photos">
+      {% if gallery_images %}
+        <div class="product-slides" tabindex="0" aria-label="{% translate 'Galleria fotografica' %}">
+          {% for image in gallery_images %}
+            <img id="product-photo-{{ forloop.counter }}" src="{{ image.immagine.url }}"
+                 alt="{{ image.testo_alternativo|default:product.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+          {% endfor %}
+        </div>
+        {% if gallery_images|length > 1 %}
+          <div class="product-thumbnails">
+            {% for image in gallery_images %}
+              <a href="#product-photo-{{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}
+                 aria-label="{% blocktranslate with number=forloop.counter %}Foto {{ number }}{% endblocktranslate %}">
+                <img src="{{ image.immagine.url }}" alt="" loading="lazy" decoding="async">
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% elif product.thumbnail %}
+        <img class="product-fallback-photo" src="{{ product.thumbnail.url }}" alt="{{ product.name }}">
+      {% endif %}
     </div>
-    <div>
+    <div class="product-purchase">
       <h1>{{ product.name }}</h1>
-      {{ product.description|linebreaks }}
+      {% if product.product_type %}<p class="product-type">{{ product.product_type }}</p>{% endif %}
       {% if product.purchasable_quantity %}
-        <p>{{ product.price }} €</p>
-        <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Aggiungi al carrello" %}</button></form>
-      {% else %}<p>{% translate "Al momento non disponibile." %}</p>{{ form.errors }}{% endif %}
+        <p class="product-price">{{ product.price }} €</p>
+        <form class="catalog-add product-add" method="post" action="{% url 'shop:add_catalog_product' product.slug %}"
+              data-loading="{% translate 'Aggiunta in corso…' %}" data-error="{% translate 'Impossibile aggiornare il carrello.' %}">
+          {% csrf_token %}
+          <div class="quantity-control">
+            <button type="button" data-quantity-step="1" aria-label="{% translate 'Aumenta quantità' %}" hidden>+</button>
+            <label class="visually-hidden" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>
+            {{ form.quantity }}
+            <button type="button" data-quantity-step="-1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>−</button>
+          </div>
+          <button type="submit">{% translate "Aggiungi al carrello" %}</button>
+          <a class="button catalog-checkout" href="{% url 'shop:checkout' %}" hidden>{% translate "Vai al checkout" %}</a>
+        </form>
+        <p class="catalog-add-status" role="status"></p>
+        {{ form.errors }}
+      {% else %}
+        <p>{% translate "Al momento non disponibile." %}</p>{{ form.errors }}
+      {% endif %}
     </div>
   </div>
-  {% if specs %}
-    <section class="detail-section">
-      <h2>{% translate "Scheda tecnica" %}</h2>
-      {% include "characteristics.html" %}
+
+  <div class="product-tabs"{% if review_open %} data-active="recensioni"{% endif %}>
+    <nav class="product-tab-list" aria-label="{% translate 'Informazioni sul prodotto' %}">
+      <a href="#descrizione">{% translate "Descrizione" %}</a>
+      <a href="#caratteristiche">{% translate "Caratteristiche" %}</a>
+      <a href="#recensioni">{% translate "Recensioni" %}</a>
+    </nav>
+    <section id="descrizione" class="product-panel editorial-text">
+      {{ product.description|editorial_html }}
     </section>
-  {% endif %}
-  <section id="recensioni" class="detail-section">
-    <h2>{% translate "Recensioni" %}</h2>
+    <section id="caratteristiche" class="product-panel">
+      <h2>{% translate "Scheda tecnica" %}</h2>
+      {% if specs %}{% include "characteristics.html" %}{% else %}<p>{% translate "Nessuna caratteristica disponibile." %}</p>{% endif %}
+    </section>
+    <section id="recensioni" class="product-panel">
+      <h2>{% translate "Recensioni" %}</h2>
     {% for review in reviews %}
       <article class="feedback">
         <h3>{{ review.nome_utente }}</h3>
@@ -42,7 +81,11 @@
       {{ review_form.as_p }}
       <button>{% translate "Invia recensione" %}</button>
     </form>
-  </section>
+    </section>
+  </div>
+  {% url 'shop:like_product' product.slug as like_url %}
+  {% url 'shop:share_product' product.slug as share_url %}
+  {% include "reactions.html" with likes=product.likes shares=product.shares detail_url=product.get_absolute_url %}
   {% if related %}
     <section class="detail-section">
       <h2>{% translate "Prodotti correlati" %}</h2>
@@ -52,4 +95,11 @@
     </section>
   {% endif %}
 </article>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/product-detail.js' %}" defer></script>
+  <script src="{% static 'site/catalog-cart.js' %}" defer></script>
+  <script src="{% static 'site/blog-share.js' %}" defer></script>
 {% endblock %}

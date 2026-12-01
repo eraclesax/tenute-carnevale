@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n static editorial_text %}
 {% block title %}Blog | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap page">
@@ -29,7 +29,7 @@
             <span><span class="visually-hidden">{% translate "Mi piace" %}</span>{% include "blog/icon.html" with icon="like" only %} {{ post.likes }}</span>
             <span><span class="visually-hidden">{% translate "Condivisioni" %}</span>{% include "blog/icon.html" with icon="share" only %} {{ post.shares }}</span>
           </div>
-          <p>{% if post.excerpt %}{{ post.excerpt|striptags }}{% else %}{{ post.body|striptags|truncatewords:30 }}{% endif %}</p>
+          <div class="editorial-text">{% if post.excerpt %}{{ post.excerpt|editorial_html|truncatewords_html:30 }}{% else %}{{ post.body|editorial_html|truncatewords_html:30 }}{% endif %}</div>
           <a class="button blog-read" href="{{ post.get_absolute_url }}">{% translate "Vai all’articolo" %}</a>
         </div>
       </article>
