@@ -567,26 +567,21 @@ main:has(.catalog-page), .catalog-product-cards .product-card,
 .catalog-product-cards .product-card-photo { background: #fff; }
 .catalog-product-cards .product-card { border: 0; text-align: center; }
 .catalog-product-cards .product-card > div { padding: clamp(1rem, 3vw, 1.5rem); }
-.catalog-add { margin-top: .9rem; }
 .catalog-add button:disabled { opacity: .7; cursor: wait; }
 .catalog-add-status { margin: 0; color: #27623a; }
 .catalog-add-status:not(:empty) { margin-top: .5rem; }
 .catalog-add-status.is-error { color: var(--wine); }
-.catalog-add-actions:not([hidden]) {
+.catalog-add-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: .15rem 1rem;
+  gap: .5rem;
+  margin-top: .9rem;
 }
-.catalog-add-continue {
-  border: 0;
-  background: transparent;
-  color: var(--wine);
-  padding-inline: 0;
-  text-decoration: underline;
-}
-.catalog-add-continue:hover { background: transparent; color: #3d1010; }
+.catalog-add [hidden] { display: none; }
+.catalog-details.button { color: var(--wine); background: transparent; }
+.catalog-details.button:hover { background: #f7f0ed; }
 .catalog-product-cards .product-card-photo img { padding: 1rem; }
 @media (min-width: 46rem) {
   .catalog-product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

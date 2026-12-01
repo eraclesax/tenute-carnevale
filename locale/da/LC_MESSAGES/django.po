@@ -1336,3 +1336,6 @@ msgstr "Lægger i kurven…"
 
 msgid "Impossibile aggiornare il carrello."
 msgstr "Kurven kunne ikke opdateres."
+
+msgid "Dettagli"
+msgstr "Detaljer"

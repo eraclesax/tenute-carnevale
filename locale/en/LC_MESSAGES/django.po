@@ -1339,3 +1339,6 @@ msgstr "Adding to the cart…"
 
 msgid "Impossibile aggiornare il carrello."
 msgstr "Could not update the cart."
+
+msgid "Dettagli"
+msgstr "Details"

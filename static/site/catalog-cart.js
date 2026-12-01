@@ -11,13 +11,13 @@ catalog.addEventListener("submit", async (event) => {
   if (addingToCart) return;
   addingToCart = true;
   const button = form.querySelector('button[type="submit"]');
-  const status = form.querySelector(".catalog-add-status");
-  const actions = form.querySelector(".catalog-add-actions");
+  const status = form.closest(".product-card").querySelector(".catalog-add-status");
+  const checkout = form.querySelector(".catalog-checkout");
+  const hadFocus = document.activeElement === button;
   const label = button.textContent;
   button.textContent = form.dataset.loading;
   button.disabled = true;
   status.textContent = "";
-  actions.hidden = true;
 
   try {
     const response = await fetch(form.action, {
@@ -30,7 +30,9 @@ catalog.addEventListener("submit", async (event) => {
     status.textContent = data.message;
     if (response.ok) {
       cartCount.textContent = data.cart_count;
-      actions.hidden = false;
+      button.hidden = true;
+      checkout.hidden = false;
+      if (hadFocus && document.activeElement === document.body) checkout.focus({ preventScroll: true });
     }
   } catch {
     status.classList.add("is-error");
@@ -40,12 +42,4 @@ catalog.addEventListener("submit", async (event) => {
     button.disabled = false;
     addingToCart = false;
   }
-});
-
-catalog.addEventListener("click", (event) => {
-  const button = event.target.closest(".catalog-add-continue");
-  if (!button) return;
-  const form = button.form;
-  form.querySelector(".catalog-add-actions").hidden = true;
-  form.querySelector('button[type="submit"]').focus();
 });

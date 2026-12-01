@@ -1371,3 +1371,6 @@ msgstr "Wird hinzugefügt…"
 
 msgid "Impossibile aggiornare il carrello."
 msgstr "Der Warenkorb konnte nicht aktualisiert werden."
+
+msgid "Dettagli"
+msgstr "Details"
