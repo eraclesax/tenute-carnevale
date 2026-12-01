@@ -62,6 +62,10 @@
 <section class="home-band">
   {% include "pages/home_divider.html" %}
   <div class="editorial gallery-section wrap">
+    <div class="gallery-cta">
+      <h2>{% translate "Vuoi esplorare i nostri prodotti?" %}</h2>
+      <a class="button" href="{% url 'shop:catalog' %}">{% translate "Clicca qui!" %}</a>
+    </div>
     <div class="gallery-track" role="region" aria-label="{% translate 'Galleria fotografica' %}" tabindex="0">
       <div class="gallery-photos">
         <img src="{% static 'site/photos/d53a1082-d20e8e4.webp' %}" alt="" loading="lazy" decoding="async">
@@ -99,10 +103,6 @@
         <img src="{% static 'site/photos/d53a1791-1f0b9f1.webp' %}" alt="" loading="lazy" decoding="async">
         <img src="{% static 'site/photos/d53a1621-b72aa2e.webp' %}" alt="" loading="lazy" decoding="async">
       </div>
-    </div>
-    <div class="gallery-cta">
-      <h2>{% translate "Vuoi esplorare i nostri prodotti?" %}</h2>
-      <a class="button" href="{% url 'shop:catalog' %}">{% translate "Clicca qui!" %}</a>
     </div>
   </div>
 </section>

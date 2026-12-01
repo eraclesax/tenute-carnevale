@@ -269,7 +269,7 @@ summary { cursor: pointer; }
   user-select: none;
   -webkit-user-drag: none;
 }
-.gallery-cta { text-align: center; margin-top: clamp(1.5rem, 4vw, 3rem); }
+.gallery-cta { text-align: center; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
 .gallery-cta .button {
   background: linear-gradient(to bottom right, #000, #a51625);
   border-color: #69111b;
