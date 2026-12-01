@@ -1456,3 +1456,12 @@ msgstr "Retry payment"
 
 msgid "Verifica il pagamento"
 msgstr "Check payment status"
+
+msgid "L’ordine è stato ricevuto e verrà elaborato alla ricezione del bonifico."
+msgstr "We have received your order and will process it once your bank transfer arrives."
+
+msgid "Grazie per il tuo acquisto!"
+msgstr "Thank you for your purchase!"
+
+msgid "Importo da versare"
+msgstr "Amount to transfer"

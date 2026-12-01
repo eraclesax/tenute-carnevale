@@ -1453,3 +1453,12 @@ msgstr "Prøv at betale igen"
 
 msgid "Verifica il pagamento"
 msgstr "Tjek betalingsstatus"
+
+msgid "L’ordine è stato ricevuto e verrà elaborato alla ricezione del bonifico."
+msgstr "Vi har modtaget din ordre og behandler den, når vi har modtaget din bankoverførsel."
+
+msgid "Grazie per il tuo acquisto!"
+msgstr "Tak for dit køb!"
+
+msgid "Importo da versare"
+msgstr "Beløb til overførsel"

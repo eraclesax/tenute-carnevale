@@ -2,7 +2,11 @@
 {% block title %}{% translate "Esito del pagamento" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page checkout-page">
-  {% if paid %}
+  {% if bank_transfer %}
+    <h1><span class="payment-check" aria-hidden="true">✓</span> {% translate "Ordine ricevuto" %}</h1>
+    <p>{% translate "L’ordine è stato ricevuto e verrà elaborato alla ricezione del bonifico." %}</p>
+    <p>{% translate "Grazie per il tuo acquisto!" %} <span aria-hidden="true">😊</span></p>
+  {% elif paid %}
     <h1><span class="payment-check" aria-hidden="true">✓</span> {% translate "Pagamento completato" %}</h1>
     <p>{% translate "Il pagamento è stato confermato. Grazie per il tuo acquisto!" %} <span aria-hidden="true">😊</span></p>
   {% elif incomplete %}
@@ -18,7 +22,15 @@
   {% endif %}
 
   <p>{% translate "Riferimento ordine" %} {{ order.code }}</p>
-  {% if retry %}
+  {% if bank_transfer %}
+    <h2>{% translate "Istruzioni per il bonifico" %}</h2>
+    <dl>
+      <dt>{% translate "Beneficiario" %}</dt><dd>{{ beneficiary }}</dd>
+      <dt>IBAN</dt><dd>{{ iban }}</dd>
+      <dt>{% translate "Causale" %}</dt><dd>{{ order.code }}</dd>
+      <dt>{% translate "Importo da versare" %}</dt><dd>{{ order.total|floatformat:2 }} {{ order.currency }}</dd>
+    </dl>
+  {% elif retry %}
     <form method="post" action="{% url 'shop:checkout_payment' %}">
       {% csrf_token %}
       <button name="method" value="stripe">{% translate "Riprova il pagamento" %}</button>

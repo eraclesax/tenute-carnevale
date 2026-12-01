@@ -457,7 +457,7 @@ def order_payment_options(order, config):
 
 
 def process_payment(request, order, method):
-    """Conferma il bonifico o avvia Stripe e restituisce il reindirizzamento al pagamento."""
+    """Seleziona il bonifico o avvia Stripe per l’ordine e reindirizza alla pagina successiva."""
     available = order_payment_options(order, OrderSettings.current())
     if method == "stripe" and method in available:
         try:
@@ -474,8 +474,9 @@ def process_payment(request, order, method):
             pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False,
             payment_method__in=("", "bank_transfer"),
         ).update(payment_method="bank_transfer")
-        if not updated:
-            messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
+        if updated:
+            return redirect("shop:payment_complete")
+        messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
     else:
         messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
     return redirect("shop:checkout_payment")
@@ -503,7 +504,10 @@ def payment_result(request, incomplete=False):
 
     paid = order.payment_confirmed_at is not None
     closed = order.status in {Order.Status.CANCELLED, Order.Status.DELETED}
-    if paid and incomplete:
+    config = OrderSettings.current()
+    available = order_payment_options(order, config)
+    bank_transfer = not paid and order.payment_method == "bank_transfer" and "bank_transfer" in available
+    if (paid or bank_transfer) and incomplete:
         return redirect("shop:payment_complete")
     if closed and not paid and not incomplete:
         return redirect("shop:payment_incomplete")
@@ -513,7 +517,10 @@ def payment_result(request, incomplete=False):
         "paid": paid,
         "incomplete": incomplete,
         "closed": closed,
-        "retry": incomplete and "stripe" in order_payment_options(order, OrderSettings.current()),
+        "bank_transfer": bank_transfer,
+        "iban": config.bank_transfer_iban if bank_transfer else "",
+        "beneficiary": config.bank_transfer_beneficiary if bank_transfer else "",
+        "retry": incomplete and "stripe" in available,
     })
 
 
@@ -534,6 +541,8 @@ def checkout_payment(request):
         return process_payment(request, order, request.POST.get("method"))
 
     bank_transfer_available = "bank_transfer" in available
+    if bank_transfer_available and order.payment_method == "bank_transfer":
+        return redirect("shop:payment_complete")
     preference = request.session.get("checkout_payment_choice", {})
     preferred_payment = None
     if preference.get("order") == reference and order.status == Order.Status.RECEIVED and not order.payment_method:
@@ -541,8 +550,6 @@ def checkout_payment(request):
     packing_cost = order.packages.aggregate(total=Sum("cost", default=Decimal("0")))["total"]
     return render(request, "shop/checkout_payment.html", {
         "order": order, "bank_transfer_available": bank_transfer_available,
-        "iban": config.bank_transfer_iban if bank_transfer_available and order.payment_method == "bank_transfer" else "",
-        "beneficiary": config.bank_transfer_beneficiary,
         "awaiting_review": not order.accepted_at,
         "stripe_available": "stripe" in available,
         "preferred_payment": preferred_payment,

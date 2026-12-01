@@ -374,9 +374,16 @@ class CheckoutFormTests(TestCase):
         self.assertContains(self.client.post(self.shipping, {"method": method}), "Questo campo è obbligatorio")
         self.assertRedirects(self.client.post(self.shipping, {
             "method": method, "payment": "bank_transfer",
-        }), self.payment)
-        self.assertContains(self.client.get(self.payment), "IT00TEST")
+        }), reverse("shop:payment_complete"))
+        self.assertRedirects(self.client.get(self.payment), reverse("shop:payment_complete"))
+        response = self.client.get(reverse("shop:payment_complete"))
         order = Order.objects.get()
+        self.assertContains(response, "verrà elaborato alla ricezione del bonifico")
+        self.assertContains(response, "IT00TEST")
+        self.assertContains(response, "Azienda")
+        self.assertContains(response, order.code)
+        self.assertContains(response, f"{order.total:.2f}".replace(".", ",") + " EUR")
+        self.assertIsNone(order.payment_confirmed_at)
         self.assertEqual(order.payment_method, "bank_transfer")
         self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertEqual(order.shipping_cost, Decimal("9.00"))

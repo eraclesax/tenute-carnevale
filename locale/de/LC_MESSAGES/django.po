@@ -1492,3 +1492,12 @@ msgstr "Zahlung erneut versuchen"
 
 msgid "Verifica il pagamento"
 msgstr "Zahlungsstatus prüfen"
+
+msgid "L’ordine è stato ricevuto e verrà elaborato alla ricezione del bonifico."
+msgstr "Wir haben Ihre Bestellung erhalten und bearbeiten sie, sobald Ihre Überweisung eingegangen ist."
+
+msgid "Grazie per il tuo acquisto!"
+msgstr "Vielen Dank für Ihren Einkauf!"
+
+msgid "Importo da versare"
+msgstr "Zu überweisender Betrag"
