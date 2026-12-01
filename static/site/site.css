@@ -280,9 +280,15 @@ summary { cursor: pointer; }
   --band-wine-end: #777b1b;
 }
 .oil-bands .home-band:nth-child(odd) :is(h2, h3) { color: var(--band-wine-end); }
-.oil-certification { clip-path: inset(23% 0 0); }
-.oil-bands img:is([src$="/olive.jpg"], [src$="/oliveoil.jpg"], [src$="/frantoio.png"]) {
-  border-radius: 1.25rem;
+.oil-bands .oil-certification {
+  width: min(100%, 22rem);
+  margin-inline: auto;
+  clip-path: inset(27% 0 0);
+}
+.oil-bands .oil-photo {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+              linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
 }
 .wine-bands .home-band:nth-child(odd) :is(h2, h3) { color: var(--band-wine-start); }
 .wine-bands h3 {
