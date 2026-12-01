@@ -292,7 +292,7 @@ summary { cursor: pointer; }
 .oil-bands .oil-photo {
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
               linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
-  mask-composite: intersect;
+  /* mask-composite: intersect; */
 }
 .wine-bands .home-band:nth-child(odd) :is(h2, h3) { color: var(--band-wine-start); }
 .wine-bands h3 {
