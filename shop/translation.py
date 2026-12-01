@@ -10,7 +10,7 @@ class CategoryTranslation(TranslationOptions):
 
 @register(Product)
 class ProductTranslation(TranslationOptions):
-    fields = ("name", "description")
+    fields = ("name", "description", "product_type")
 
 
 @register(ImmagineProdotto)

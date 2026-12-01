@@ -1321,3 +1321,9 @@ msgstr "Kopiér link"
 
 msgid "Impossibile condividere il link."
 msgstr "Linket kunne ikke deles."
+
+msgid "Categoria"
+msgstr "Kategori"
+
+msgid "Quasi esaurito"
+msgstr "Næsten udsolgt"

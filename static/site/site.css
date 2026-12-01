@@ -400,8 +400,6 @@ summary { cursor: pointer; }
 .certificate-list li { padding: 1rem; border: 1px solid var(--line); background: var(--surface); }
 .certificate-list h2 { margin-top: 0; }
 .site-footer a { color: #f2d165; }
-.catalog-tools { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
-.catalog-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
 .card { border: 1px solid var(--line); background: var(--surface); min-width: 0; }
 .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -473,28 +471,17 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
 
 .account-nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-block: 0 1.5rem; }
 
-.catalog-tools nav { display: flex; flex-wrap: wrap; gap: .5rem; }
-.catalog-tools nav a {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: .35rem .7rem;
-  border: 1px solid var(--line);
-  text-decoration: none;
-  background: var(--surface);
-}
-.catalog-tools nav a[aria-current="page"] { color: white; background: var(--wine); }
-.catalog-tools form { flex: 1 1 17rem; justify-content: flex-end; }
-.catalog-tools label { flex-basis: 100%; }
-.catalog-tools input { flex: 1; min-width: 0; }
-
 .product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .product-cards > p { grid-column: 1 / -1; }
 .product-card-photo { display: block; background: #f0e9df; }
 .product-card-photo img { padding: .5rem; aspect-ratio: 1; object-fit: contain; }
 .product-card div { padding: .75rem; }
 .product-card-title { font-size: clamp(1.05rem, 2.5vw, 1.5rem); }
-.product-price { font-weight: 700; margin-bottom: 0; }
+.product-card-title a { color: #000; text-decoration: none; }
+.product-type { margin: .25rem 0 0; color: #625a4d; }
+.product-price { color: #27623a; font-weight: 700; margin: .65rem 0 0; }
+.product-stock { color: var(--wine); margin: .4rem 0 0; }
+.product-stock-low { color: #805a00; font-weight: 600; }
 @media (min-width: 48rem) {
   .product-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 }
@@ -533,14 +520,14 @@ legend { padding-inline: .35rem; font-weight: 600; }
 }
 .contact-map { display: block; width: 100%; height: clamp(18rem, 45vw, 26rem); border: 0; }
 
-.blog-filters, .blog-pagination, .blog-reactions {
+.catalog-filters, .blog-filters, .blog-pagination, .blog-reactions {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: .75rem 1rem;
   margin-block: 1.25rem 2rem;
 }
-.blog-filters p { margin: 0; }
+.catalog-filters p, .blog-filters p { margin: 0; }
 .blog-filters .errorlist { flex-basis: 100%; margin: 0; }
 .blog-list { display: grid; gap: 1.25rem; }
 .blog-card {
@@ -572,4 +559,15 @@ legend { padding-inline: .35rem; font-weight: 600; }
 @media (min-width: 46rem) {
   .blog-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); }
   .blog-card-image img { height: 100%; aspect-ratio: 4 / 3; }
+}
+
+
+.catalog-product-cards { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.catalog-product-cards .product-card div { padding: clamp(1rem, 3vw, 1.5rem); }
+.catalog-product-cards .product-card-photo img { padding: 1rem; }
+@media (min-width: 46rem) {
+  .catalog-product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 69rem) {
+  .catalog-product-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

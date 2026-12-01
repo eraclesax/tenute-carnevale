@@ -1324,3 +1324,9 @@ msgstr "Copy link"
 
 msgid "Impossibile condividere il link."
 msgstr "Could not share the link."
+
+msgid "Categoria"
+msgstr "Category"
+
+msgid "Quasi esaurito"
+msgstr "Almost sold out"

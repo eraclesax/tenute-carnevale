@@ -34,7 +34,8 @@ logger = logging.getLogger(__name__)
 
 
 def catalog(request, slug=None):
-    category = get_object_or_404(Category, slug=slug) if slug else None
+    category_slug = slug or request.GET.get("category")
+    category = get_object_or_404(Category, slug=category_slug) if category_slug else None
     products = Product.objects.filter(active=True)
     if category:
         products = products.filter(categories=category)

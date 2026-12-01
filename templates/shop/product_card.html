@@ -2,6 +2,12 @@
   {% if item.thumbnail %}<a href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true" class="product-card-photo"><img src="{{ item.thumbnail.url }}" alt="" loading="lazy"></a>{% endif %}
   <div>
     <h3 class="product-card-title"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
-    {% if item.purchasable_quantity %}<p class="product-price">{{ item.price }} €</p>{% else %}<p>{% translate "Al momento non disponibile." %}</p>{% endif %}
+    {% if item.product_type %}<p class="product-type">{{ item.product_type }}</p>{% endif %}
+    {% if item.purchasable_quantity %}
+      <p class="product-price">{{ item.price }} €</p>
+      {% if item.is_low_stock %}<p class="product-stock product-stock-low">{% translate "Quasi esaurito" %}</p>{% endif %}
+    {% else %}
+      <p class="product-stock">{% translate "Al momento non disponibile." %}</p>
+    {% endif %}
   </div>
 </article>

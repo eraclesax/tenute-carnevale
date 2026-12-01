@@ -33,12 +33,17 @@ class Product(models.Model):
     name = models.CharField("nome", max_length=180)
     slug = models.SlugField(unique=True, max_length=180)
     categories = models.ManyToManyField(Category, verbose_name="categorie", related_name="products", blank=True)
+    product_type = models.CharField("tipologia", max_length=120, blank=True)
     description = models.TextField("descrizione", blank=True)
     thumbnail = models.ImageField("miniatura", upload_to="products/thumbnails/", blank=True)
     related_products = models.ManyToManyField("self", verbose_name="prodotti correlati", blank=True)
     active = models.BooleanField("visibile", default=False)
     available = models.BooleanField("acquistabile", default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
+    low_stock_threshold = models.PositiveIntegerField(
+        "soglia scorte basse", default=0,
+        help_text="Mostra «Quasi esaurito» sotto questa quantità. Usa 0 per disattivare l’avviso.",
+    )
     shipping_weight_kg = models.DecimalField(
         "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, null=True, blank=True,
         validators=[MinValueValidator(0)],
@@ -60,6 +65,10 @@ class Product(models.Model):
         if not self.active or not self.available:
             return 0
         return min(self.stock_quantity, 999)
+
+    @property
+    def is_low_stock(self):
+        return bool(self.purchasable_quantity and self.stock_quantity < self.low_stock_threshold)
 
     def get_absolute_url(self):
         return reverse("shop:product", args=[self.slug])

@@ -22,6 +22,33 @@ def make_package(*products, **options):
     return package
 
 
+class CatalogTests(TestCase):
+    def test_category_filter_and_low_stock_display(self):
+        category = Category.objects.create(name="Vini", slug="vini")
+        product = Product.objects.create(
+            name="Vino test", slug="vino-test", product_type="Vino rosso", price=10,
+            active=True, available=True, stock_quantity=3, low_stock_threshold=4,
+        )
+        product.categories.add(category)
+        Product.objects.create(name="Olio test", slug="olio-test", price=10, active=True)
+        url = reverse("shop:catalog")
+        params = {"category": category.slug, "q": "Vino"}
+        response = self.client.get(url, params)
+        self.assertContains(response, "Vino rosso")
+        self.assertContains(response, "Quasi esaurito")
+        self.assertNotContains(response, "Olio test")
+
+        product.stock_quantity = 4
+        product.save(update_fields=["stock_quantity"])
+        self.assertNotContains(self.client.get(url, params), "Quasi esaurito")
+
+        product.stock_quantity = 0
+        product.save(update_fields=["stock_quantity"])
+        response = self.client.get(url, params)
+        self.assertContains(response, "Al momento non disponibile.")
+        self.assertNotContains(response, "Quasi esaurito")
+
+
 class CartTests(TestCase):
     def test_checkout_uses_current_catalog_and_cart_can_be_edited(self):
         category = Category.objects.create(name="Vini", slug="vini")

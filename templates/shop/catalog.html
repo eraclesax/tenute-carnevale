@@ -2,18 +2,24 @@
 {% block title %}{{ category.name|default:"Shop" }} | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap page">
   <h1>{{ category.name|default:"Shop" }}</h1>
-  <div class="catalog-tools">
-    <nav aria-label="{% translate 'Categorie' %}">
-      <a href="{% url 'shop:catalog' %}"{% if not category %} aria-current="page"{% endif %}>{% translate "Tutti i prodotti" %}</a>
-      {% for item in categories %}<a href="{{ item.get_absolute_url }}"{% if item == category %} aria-current="page"{% endif %}>{{ item.name }}</a>{% endfor %}
-    </nav>
-    <form method="get" role="search">
+  <form class="catalog-filters" method="get" action="{% url 'shop:catalog' %}">
+    <p>
+      <label for="catalog-category">{% translate "Categoria" %}</label>
+      <select id="catalog-category" name="category">
+        <option value="">{% translate "Tutti i prodotti" %}</option>
+        {% for item in categories %}
+          <option value="{{ item.slug }}"{% if item == category %} selected{% endif %}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
       <label for="cerca">{% translate "Cerca prodotti" %}</label>
       <input id="cerca" type="search" name="q" value="{{ query }}">
-      <button>{% translate "Cerca" %}</button>
-    </form>
-  </div>
-  <div class="cards product-cards">
+    </p>
+    <button type="submit">{% translate "Filtra" %}</button>
+    {% if category or query %}<a href="{% url 'shop:catalog' %}">{% translate "Azzera filtri" %}</a>{% endif %}
+  </form>
+  <div class="cards product-cards catalog-product-cards">
     {% for item in products %}
     {% include "shop/product_card.html" %}
     {% empty %}<p>{% translate "Nessun prodotto trovato." %}</p>{% endfor %}
