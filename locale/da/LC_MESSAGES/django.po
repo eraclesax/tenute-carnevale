@@ -1176,3 +1176,29 @@ msgstr ""
 
 msgid "Per assistenza, contattaci telefonicamente o via email."
 msgstr "Kontakt os på telefon eller e-mail for at få hjælp."
+
+msgid "Certificati"
+msgstr "Certifikater"
+
+msgid "Certificati biologici"
+msgstr "Økologicertifikater"
+
+msgid ""
+"Consulta e scarica i documenti relativi alla certificazione biologica "
+"dell’azienda."
+msgstr "Se og download dokumenterne for gårdens økologicertificering."
+
+msgid "Scarica il certificato"
+msgstr "Download certifikatet"
+
+msgid "I certificati saranno disponibili qui appena pubblicati."
+msgstr "Certifikaterne bliver tilgængelige her, når de er offentliggjort."
+
+msgid "Vuoi esplorare i nostri prodotti?"
+msgstr "Vil du se vores produkter?"
+
+msgid "Clicca qui!"
+msgstr "Klik her!"
+
+msgid "Galleria fotografica"
+msgstr "Fotogalleri"

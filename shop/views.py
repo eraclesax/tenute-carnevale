@@ -40,7 +40,11 @@ def catalog(request, slug=None):
         products = products.filter(categories=category)
     query = request.GET.get("q", "").strip()
     if query:
-        products = products.filter(Q(name__icontains=query) | Q(description__icontains=query))
+        # La query resta la stessa quando il visitatore cambia lingua.
+        matches = Q()
+        for code, _label in settings.LANGUAGES:
+            matches |= Q(**{f"name_{code}__icontains": query}) | Q(**{f"description_{code}__icontains": query})
+        products = products.filter(matches)
     return render(request, "shop/catalog.html", {
         "products": products, "categories": Category.objects.all(), "category": category, "query": query,
     })

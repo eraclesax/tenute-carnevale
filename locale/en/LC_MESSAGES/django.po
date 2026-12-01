@@ -1177,3 +1177,29 @@ msgstr ""
 
 msgid "Per assistenza, contattaci telefonicamente o via email."
 msgstr "For help, contact us by phone or email."
+
+msgid "Certificati"
+msgstr "Certificates"
+
+msgid "Certificati biologici"
+msgstr "Organic certificates"
+
+msgid ""
+"Consulta e scarica i documenti relativi alla certificazione biologica "
+"dell’azienda."
+msgstr "View and download the farm’s organic certification documents."
+
+msgid "Scarica il certificato"
+msgstr "Download the certificate"
+
+msgid "I certificati saranno disponibili qui appena pubblicati."
+msgstr "The certificates will appear here once they are published."
+
+msgid "Vuoi esplorare i nostri prodotti?"
+msgstr "Would you like to explore our products?"
+
+msgid "Clicca qui!"
+msgstr "Click here!"
+
+msgid "Galleria fotografica"
+msgstr "Photo gallery"

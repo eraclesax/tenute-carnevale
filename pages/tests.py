@@ -20,6 +20,17 @@ class SiteLanguageTests(TestCase):
         self.assertContains(self.client.get("/shop/"), "Cerca prodotti")
         self.assertContains(self.client.get("/en/shop/"), "Search products")
 
+    def test_search_results_survive_a_language_change(self):
+        product = Product.objects.get(slug="eos")
+        product.name_it = "Luce dell’alba"
+        product.name_en = "Light of dawn"
+        product.save()
+        response = self.client.post(reverse("set_language"), {
+            "language": "en", "next": "/shop/?q=Luce+dell%E2%80%99alba&page=2",
+        }, follow=True)
+        self.assertEqual(response.redirect_chain, [("/en/shop/?q=Luce+dell%E2%80%99alba&page=2", 302)])
+        self.assertContains(response, "Light of dawn")
+
     def test_article_fallback_and_product_translation(self):
         product = Product.objects.get(slug="eos")
         self.assertContains(self.client.get("/en/" + product.get_absolute_url().lstrip("/")), product.name_it)

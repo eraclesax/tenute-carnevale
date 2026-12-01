@@ -1206,3 +1206,32 @@ msgstr ""
 msgid "Per assistenza, contattaci telefonicamente o via email."
 msgstr ""
 "Wenn Sie Hilfe brauchen, kontaktieren Sie uns telefonisch oder per E-Mail."
+
+msgid "Certificati"
+msgstr "Zertifikate"
+
+msgid "Certificati biologici"
+msgstr "Bio-Zertifikate"
+
+msgid ""
+"Consulta e scarica i documenti relativi alla certificazione biologica "
+"dell’azienda."
+msgstr ""
+"Hier finden Sie die Dokumente zur Bio-Zertifizierung des Betriebs zum "
+"Download."
+
+msgid "Scarica il certificato"
+msgstr "Zertifikat herunterladen"
+
+msgid "I certificati saranno disponibili qui appena pubblicati."
+msgstr ""
+"Die Zertifikate stehen hier nach ihrer Veröffentlichung zur Verfügung."
+
+msgid "Vuoi esplorare i nostri prodotti?"
+msgstr "Möchten Sie unsere Produkte entdecken?"
+
+msgid "Clicca qui!"
+msgstr "Hier klicken!"
+
+msgid "Galleria fotografica"
+msgstr "Fotogalerie"
