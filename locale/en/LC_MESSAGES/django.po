@@ -1330,3 +1330,12 @@ msgstr "Category"
 
 msgid "Quasi esaurito"
 msgstr "Almost sold out"
+
+msgid "Aggiunto al carrello."
+msgstr "Added to the cart."
+
+msgid "Aggiunta in corso…"
+msgstr "Adding to the cart…"
+
+msgid "Impossibile aggiornare il carrello."
+msgstr "Could not update the cart."

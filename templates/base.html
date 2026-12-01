@@ -49,7 +49,7 @@
       <a href="{% url 'shop:cart' %}" class="header-control cart-link">
         <span class="header-icon bag-icon" aria-hidden="true"></span>
         <span class="visually-hidden">{% translate "Carrello" %}</span>
-        <span>{{ cart_item_count }}</span>
+        <span id="cart-item-count">{{ cart_item_count }}</span>
       </a>
       <button id="menu-toggle" class="header-control" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>
         <span class="header-icon menu-icon" aria-hidden="true"></span>Menu

@@ -49,6 +49,22 @@ class CatalogTests(TestCase):
         self.assertNotContains(response, "Quasi esaurito")
 
 
+    def test_quick_add_respects_stock_and_supports_normal_form_submission(self):
+        product = Product.objects.create(
+            name="Vino test", slug="vino-test", price=10,
+            active=True, available=True, stock_quantity=2,
+        )
+        url = reverse("shop:add_catalog_product", args=[product.slug])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        response = self.client.post(url, headers={"Accept": "application/json"})
+        self.assertEqual(response.json()["cart_count"], 1)
+        self.assertRedirects(self.client.post(url), reverse("shop:cart"))
+        response = self.client.post(url, headers={"Accept": "application/json"})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.client.session["product_cart"], {str(product.pk): 2})
+        self.assertEqual(self.client.session["cart_prices"], {str(product.pk): "10.00"})
+
+
 class CartTests(TestCase):
     def test_checkout_uses_current_catalog_and_cart_can_be_edited(self):
         category = Category.objects.create(name="Vini", slug="vini")

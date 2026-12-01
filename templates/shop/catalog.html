@@ -1,6 +1,6 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{{ category.name|default:"Shop" }} | Tenute Carnevale{% endblock %}
-{% block content %}<div class="wrap page">
+{% block content %}<div class="wrap page catalog-page">
   <h1>{{ category.name|default:"Shop" }}</h1>
   <form class="catalog-filters" method="get" action="{% url 'shop:catalog' %}">
     <p>
@@ -21,7 +21,12 @@
   </form>
   <div class="cards product-cards catalog-product-cards">
     {% for item in products %}
-    {% include "shop/product_card.html" %}
+    {% include "shop/product_card.html" with show_quick_add=True %}
     {% empty %}<p>{% translate "Nessun prodotto trovato." %}</p>{% endfor %}
   </div>
 </div>{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/catalog-cart.js' %}" defer></script>
+{% endblock %}

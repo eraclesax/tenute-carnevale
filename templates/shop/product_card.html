@@ -6,6 +6,19 @@
     {% if item.purchasable_quantity %}
       <p class="product-price">{{ item.price }} €</p>
       {% if item.is_low_stock %}<p class="product-stock product-stock-low">{% translate "Quasi esaurito" %}</p>{% endif %}
+      {% if show_quick_add %}
+        <form class="catalog-add" method="post" action="{% url 'shop:add_catalog_product' item.slug %}"
+              data-loading="{% translate 'Aggiunta in corso…' %}"
+              data-error="{% translate 'Impossibile aggiornare il carrello.' %}">
+          {% csrf_token %}
+          <button type="submit">{% translate "Aggiungi al carrello" %}</button>
+          <p class="catalog-add-status" role="status"></p>
+          <div class="catalog-add-actions" hidden>
+            <a href="{% url 'shop:checkout' %}">{% translate "Vai al checkout" %}</a>
+            <button type="button" class="catalog-add-continue">{% translate "Continua gli acquisti" %}</button>
+          </div>
+        </form>
+      {% endif %}
     {% else %}
       <p class="product-stock">{% translate "Al momento non disponibile." %}</p>
     {% endif %}

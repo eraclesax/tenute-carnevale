@@ -8,6 +8,7 @@ urlpatterns = [
     path("shop/", views.catalog, name="catalog"),
     path("categoria-prodotto/<slug:slug>/", views.catalog, name="category"),
     path("prodotto/<slug:slug>/", views.product, name="product"),
+    path("prodotto/<slug:slug>/aggiungi/", views.add_catalog_product, name="add_catalog_product"),
     path("carrello/", views.cart, name="cart"),
     path("carrello/<int:pk>/", views.update_cart, name="update_cart"),
     path("pagamento/", views.checkout, name="checkout"),

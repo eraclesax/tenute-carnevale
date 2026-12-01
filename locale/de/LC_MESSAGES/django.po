@@ -1362,3 +1362,12 @@ msgstr "Kategorie"
 
 msgid "Quasi esaurito"
 msgstr "Fast ausverkauft"
+
+msgid "Aggiunto al carrello."
+msgstr "Zum Warenkorb hinzugefügt."
+
+msgid "Aggiunta in corso…"
+msgstr "Wird hinzugefügt…"
+
+msgid "Impossibile aggiornare il carrello."
+msgstr "Der Warenkorb konnte nicht aktualisiert werden."

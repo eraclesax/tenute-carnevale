@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
@@ -65,15 +66,7 @@ def product(request, slug):
     cart_post = request.method == "POST" and not review_post
     form = QuantityForm(request.POST if cart_post else None)
     if cart_post and form.is_valid():
-        cart = request.session.get("product_cart", {})
-        key = str(item.pk)
-        quantity = cart.get(key, 0) + form.cleaned_data["quantity"]
-        if quantity <= item.purchasable_quantity:
-            cart[key] = quantity
-            request.session["product_cart"] = cart
-            prices = request.session.get("cart_prices", {})
-            prices.setdefault(key, str(item.price))
-            request.session["cart_prices"] = prices
+        if add_to_cart(request.session, item, form.cleaned_data["quantity"]) is not None:
             return redirect("shop:cart")
         form.add_error("quantity", _("La quantità richiesta supera quella disponibile."))
     return render(request, "shop/product.html", {
@@ -84,6 +77,40 @@ def product(request, slug):
         "related": item.related_products.filter(active=True).exclude(pk=item.pk),
         "specs": item.caratteristiche.select_related("caratteristica"),
     })
+
+
+def add_to_cart(session, item, amount):
+    """Aggiunge le unità alla sessione e restituisce il totale del carrello, o None se non disponibili."""
+    cart = session.get("product_cart", {})
+    key = str(item.pk)
+    quantity = cart.get(key, 0) + amount
+    if quantity > item.purchasable_quantity:
+        return None
+
+    cart[key] = quantity
+    session["product_cart"] = cart
+    prices = session.get("cart_prices", {})
+    prices.setdefault(key, str(item.price))
+    session["cart_prices"] = prices
+    return sum(cart.values())
+
+
+@require_POST
+def add_catalog_product(request, slug):
+    item = get_object_or_404(Product, slug=slug, active=True)
+    total = add_to_cart(request.session, item, 1)
+    if total is None:
+        message = _("La quantità richiesta supera quella disponibile.")
+    else:
+        message = _("Aggiunto al carrello.")
+
+    if request.headers.get("Accept") == "application/json":
+        return JsonResponse({"cart_count": total, "message": message}, status=409 if total is None else 200)
+    if total is None:
+        messages.error(request, message)
+        return redirect("shop:catalog")
+    messages.success(request, message)
+    return redirect("shop:cart")
 
 
 def cart_context(request):

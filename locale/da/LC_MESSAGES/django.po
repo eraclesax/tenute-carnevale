@@ -1327,3 +1327,12 @@ msgstr "Kategori"
 
 msgid "Quasi esaurito"
 msgstr "Næsten udsolgt"
+
+msgid "Aggiunto al carrello."
+msgstr "Lagt i kurven."
+
+msgid "Aggiunta in corso…"
+msgstr "Lægger i kurven…"
+
+msgid "Impossibile aggiornare il carrello."
+msgstr "Kurven kunne ikke opdateres."
