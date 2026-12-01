@@ -531,3 +531,4 @@ legend { padding-inline: .35rem; font-weight: 600; }
   .address-fields, .purchase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .purchase-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem; }
 }
+.contact-map { display: block; width: 100%; height: clamp(18rem, 45vw, 26rem); border: 0; }
