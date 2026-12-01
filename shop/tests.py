@@ -371,10 +371,11 @@ class CheckoutFormTests(TestCase):
 
         self.assertRedirects(self.client.post(url, {**details, "shipping_country": "IT"}), self.shipping)
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
-        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
-        self.assertNotContains(self.client.get(self.payment), "IT00TEST")
-        response = self.client.post(self.payment, {"method": "bank_transfer"}, follow=True)
-        self.assertContains(response, "IT00TEST")
+        self.assertContains(self.client.post(self.shipping, {"method": method}), "Questo campo è obbligatorio")
+        self.assertRedirects(self.client.post(self.shipping, {
+            "method": method, "payment": "bank_transfer",
+        }), self.payment)
+        self.assertContains(self.client.get(self.payment), "IT00TEST")
         order = Order.objects.get()
         self.assertEqual(order.payment_method, "bank_transfer")
         self.assertEqual(order.status, Order.Status.RECEIVED)
@@ -466,7 +467,10 @@ class CheckoutFormTests(TestCase):
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         shipping = self.client.get(self.shipping)
-        self.assertContains(shipping, "10,50")
+        self.assertContains(shipping, "Confezioni antishock")
+        self.assertContains(shipping, "3,50")
+        self.assertContains(shipping, "7,00")
+        self.assertContains(shipping, "60,50")
         self.assertRedirects(self.client.post(self.shipping, {
             "method": next(iter(shipping.context["quotes"])),
         }), self.payment)

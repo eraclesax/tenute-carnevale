@@ -7,7 +7,7 @@ import stripe
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -359,17 +359,31 @@ def checkout_shipping(request):
         "checkout-quote", f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}",
     ).hexdigest()
     quotes = {
-        f"{rate.pk}:{rate.importo + context['packing_cost']:.2f}:{quoted_cart}": rate
+        f"{rate.pk}:{rate.importo:.2f}:{quoted_cart}": rate
         for rate in shipping_quotes(country, lines, packing)
     }
+    config = OrderSettings.current()
+    base_total = context["subtotal"] + context["packing_cost"]
+    highest_total = base_total + max((rate.importo for rate in quotes.values()), default=Decimal("0"))
+    payments = enabled_payment_methods(config, highest_total)
     form = ShippingMethodForm(
         request.POST if request.method == "POST" else None,
-        choices=[(key, f"{rate.servizio} — {number_format(rate.importo + context['packing_cost'], decimal_pos=2)} €") for key, rate in quotes.items()],
+        choices=[(key, f"{rate.servizio} — {number_format(rate.importo, decimal_pos=2)} €") for key, rate in quotes.items()],
+        payment_choices=list(payments.items()),
+        initial={
+            "method": next(iter(quotes)) if len(quotes) == 1 else "",
+            "payment": next(iter(payments)) if len(payments) == 1 else "",
+        },
     )
     if request.method == "POST":
-        if form.is_valid():
+        valid = form.is_valid()
+        if valid:
             rate = quotes[form.cleaned_data["method"]]
-            config = OrderSettings.current()
+            payment = form.cleaned_data["payment"]
+            if payment and payment not in enabled_payment_methods(config, base_total + rate.importo):
+                form.add_error("payment", _("Seleziona un metodo di pagamento disponibile."))
+                valid = False
+        if valid:
             try:
                 with transaction.atomic():
                     order, created = Order.objects.get_or_create(reference=draft["reference"], defaults={
@@ -401,14 +415,70 @@ def checkout_shipping(request):
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
                 return redirect("shop:cart")
             request.session["checkout_order"] = str(order.reference)
+            request.session["checkout_payment_choice"] = {"order": str(order.reference), "method": payment}
             request.session.pop("checkout_draft", None)
             request.session.pop("product_cart", None)
             request.session.pop("cart_prices", None)
+            if created and payment and order.accepted_at:
+                return process_payment(request, order, payment)
             return redirect("shop:checkout_payment")
-        messages.warning(request, _("Seleziona una tariffa di spedizione disponibile e conferma il costo aggiornato."))
+        if "method" in form.errors:
+            messages.warning(request, _("Seleziona una tariffa di spedizione disponibile e conferma il costo aggiornato."))
+    selected_rate = quotes.get(form["method"].value())
     return render(request, "shop/checkout_shipping.html", {
-        **context, "form": form, "quotes": quotes, "shipping": draft["details"], "shipping_country": Country(code=country),
+        **context, "form": form, "quotes": quotes, "shipping": draft["details"],
+        "shipping_country": Country(code=country),
+        "billing_country": Country(code=draft["details"]["billing_country"]),
+        "has_payment_methods": bool(payments),
+        "initial_total": base_total + selected_rate.importo if selected_rate else None,
     })
+
+
+def enabled_payment_methods(config, total):
+    """Restituisce i metodi configurati e utilizzabili per l’importo indicato."""
+    choices = {}
+    if config.bank_transfer_enabled and config.bank_transfer_iban and config.bank_transfer_beneficiary:
+        choices["bank_transfer"] = _("Bonifico bancario")
+    if config.stripe_enabled and stripe_configured() and total >= Decimal("0.50"):
+        choices["stripe"] = _("Paga con Stripe")
+    return choices
+
+
+def order_payment_options(order, config):
+    """Restituisce i metodi che possono essere avviati per lo stato dell’ordine."""
+    if order.status != Order.Status.RECEIVED or not order.accepted_at:
+        return set()
+    methods = set(enabled_payment_methods(config, order.total))
+    if not order.stock_reserved or order.currency != "EUR":
+        methods.discard("stripe")
+    if order.payment_method:
+        methods.intersection_update({order.payment_method})
+    return methods
+
+
+def process_payment(request, order, method):
+    """Conferma il bonifico o avvia Stripe e restituisce il reindirizzamento al pagamento."""
+    available = order_payment_options(order, OrderSettings.current())
+    if method == "stripe" and method in available:
+        try:
+            stripe_url = start_checkout(order)
+        except stripe.StripeError as exc:
+            logger.warning("Errore Stripe Checkout per l’ordine %s (%s).", order.reference, type(exc).__name__)
+            messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
+        else:
+            if stripe_url:
+                return redirect(stripe_url)
+            messages.info(request, _("La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."))
+    elif method == "bank_transfer" and method in available:
+        updated = Order.objects.filter(
+            pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False,
+            payment_method__in=("", "bank_transfer"),
+        ).update(payment_method="bank_transfer")
+        if not updated:
+            messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
+    else:
+        messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
+    return redirect("shop:checkout_payment")
 
 
 @never_cache
@@ -421,46 +491,23 @@ def checkout_payment(request):
         Order, reference=reference, user_id=request.user.pk if request.user.is_authenticated else None,
     )
     config = OrderSettings.current()
-    iban = config.bank_transfer_iban
-    beneficiary = config.bank_transfer_beneficiary
-    bank_transfer_available = bool(
-        config.bank_transfer_enabled and iban and beneficiary
-        and order.status == Order.Status.RECEIVED and order.accepted_at
-        and order.payment_method in ("", "bank_transfer")
-    )
-    stripe_available = bool(
-        config.stripe_enabled and stripe_configured() and order.stock_reserved
-        and order.status == Order.Status.RECEIVED and order.accepted_at
-        and order.currency == "EUR" and order.total >= Decimal("0.50")
-        and order.payment_method in ("", "stripe")
-    )
+    available = order_payment_options(order, config)
     if request.method == "POST":
-        method = request.POST.get("method")
-        if stripe_available and method == "stripe":
-            try:
-                stripe_url = start_checkout(order)
-            except stripe.StripeError as exc:
-                logger.warning("Errore Stripe Checkout per l’ordine %s (%s).", order.reference, type(exc).__name__)
-                messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
-            else:
-                if stripe_url:
-                    return redirect(stripe_url)
-                messages.info(request, _("La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."))
-        elif bank_transfer_available and method == "bank_transfer":
-            updated = Order.objects.filter(
-                pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False,
-                payment_method__in=("", "bank_transfer"),
-            ).update(payment_method="bank_transfer")
-            if not updated:
-                messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
-        else:
-            messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
-        return redirect("shop:checkout_payment")
+        return process_payment(request, order, request.POST.get("method"))
 
+    bank_transfer_available = "bank_transfer" in available
+    preference = request.session.get("checkout_payment_choice", {})
+    preferred_payment = None
+    if preference.get("order") == reference and order.status == Order.Status.RECEIVED and not order.payment_method:
+        preferred_payment = enabled_payment_methods(config, order.total).get(preference.get("method"))
+    packing_cost = order.packages.aggregate(total=Sum("cost", default=Decimal("0")))["total"]
     return render(request, "shop/checkout_payment.html", {
         "order": order, "bank_transfer_available": bank_transfer_available,
-        "iban": iban if bank_transfer_available and order.payment_method == "bank_transfer" else "",
-        "beneficiary": beneficiary,
+        "iban": config.bank_transfer_iban if bank_transfer_available and order.payment_method == "bank_transfer" else "",
+        "beneficiary": config.bank_transfer_beneficiary,
         "awaiting_review": not order.accepted_at,
-        "stripe_available": stripe_available,
+        "stripe_available": "stripe" in available,
+        "preferred_payment": preferred_payment,
+        "packing_cost": packing_cost,
+        "carrier_cost": order.shipping_cost - packing_cost,
     })

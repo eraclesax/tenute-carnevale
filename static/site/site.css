@@ -722,3 +722,26 @@ main:has(.product-detail) { background: #fff; }
   .checkout-billing-address:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .checkout-contact-help { grid-column: 1 / -1; }
+
+.shipping-addresses { display: grid; gap: 1.25rem 2rem; }
+.shipping-addresses h2 { font-size: 1.35rem; margin-bottom: .5rem; }
+.shipping-addresses address { overflow-wrap: anywhere; }
+.shipping-totals { border-block: 1px solid var(--line); }
+.shipping-totals > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: .75rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.shipping-totals dt { font-weight: 600; }
+.shipping-totals dd { margin: 0; min-width: 0; }
+.shipping-totals .shipping-grand-total { border-bottom: 0; font-size: 1.35rem; }
+.shipping-money { color: #27623a; font-weight: 700; }
+.shipping-options { padding: 0; margin: 0; border: 0; }
+.shipping-options > div { display: flex; flex-wrap: wrap; gap: .15rem 1rem; }
+.shipping-options label { min-height: 2rem; }
+@media (min-width: 46rem) {
+  .shipping-addresses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

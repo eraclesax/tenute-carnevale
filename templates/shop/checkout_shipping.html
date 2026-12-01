@@ -1,29 +1,93 @@
 {% extends "base.html" %}{% load i18n l10n static %}
 {% block title %}{% translate "Spedizione" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<div class="wrap narrow page checkout-page">
+<div class="wrap page checkout-page shipping-review">
   <h1>{% translate "Spedizione" %}</h1>
-  <address>
-    {{ shipping.shipping_first_name }} {{ shipping.shipping_last_name }}<br>
-    {{ shipping.shipping_address_line_1 }}<br>
-    {% if shipping.shipping_address_line_2 %}{{ shipping.shipping_address_line_2 }}<br>{% endif %}
-    {{ shipping.shipping_postal_code }} {{ shipping.shipping_city }} {{ shipping.shipping_region }}<br>
-    {{ shipping_country.name }}
-  </address>
+  <a class="button blog-read blog-back" href="{% url 'shop:checkout' %}">{% translate "Modifica i dati di spedizione" %}</a>
+  <div class="shipping-addresses">
+    <section>
+      <h2>{% translate "Dati di spedizione" %}</h2>
+      <address>
+        {{ shipping.shipping_first_name }} {{ shipping.shipping_last_name }}<br>
+        {{ shipping.shipping_address_line_1 }}<br>
+        {% if shipping.shipping_address_line_2 %}{{ shipping.shipping_address_line_2 }}<br>{% endif %}
+        {{ shipping.shipping_postal_code }} {{ shipping.shipping_city }} {{ shipping.shipping_region }}<br>
+        {{ shipping_country.name }}
+        {% if shipping.email %}<br>{{ shipping.email }}{% endif %}
+        {% if shipping.phone %}<br>{{ shipping.phone }}{% endif %}
+      </address>
+    </section>
+    <section>
+      <h2>{% translate "Dati di fatturazione" %}</h2>
+      <address>
+        {% if shipping.customer_type == "business" %}
+          {{ shipping.billing_company_name }}<br>
+          {% translate "Partita IVA" %} · {{ shipping.billing_vat_number }}<br>
+          {% translate "Codice destinatario" %} · {{ shipping.billing_recipient_code }}<br>
+        {% else %}
+          {{ shipping.billing_first_name }} {{ shipping.billing_last_name }}<br>
+          {% translate "Codice fiscale" %} · {{ shipping.billing_tax_id }}<br>
+        {% endif %}
+        {{ shipping.billing_address_line_1 }}<br>
+        {% if shipping.billing_address_line_2 %}{{ shipping.billing_address_line_2 }}<br>{% endif %}
+        {{ shipping.billing_postal_code }} {{ shipping.billing_city }} {{ shipping.billing_region }}<br>
+        {{ billing_country.name }}
+      </address>
+    </section>
+  </div>
+  <h2>{% translate "Prodotti" %}</h2>
   {% include "shop/cart_lines.html" %}
-  <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
-  <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
-  {% if quotes %}
-    <form method="post" id="shipping-method" data-subtotal="{{ subtotal|unlocalize }}">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <p>{% translate "Totale con spedizione" %} <output id="shipping-total" aria-live="polite"></output></p>
-      <button>{% translate "Salva l’ordine e vai al pagamento" %}</button>
-    </form>
-  {% else %}
-    <p>{% translate "Non ci sono tariffe disponibili per questa spedizione." %}</p>
-  {% endif %}
-  <p><a href="{% url 'shop:checkout' %}">{% translate "Modifica i dati di spedizione" %}</a></p>
+  <form method="post" id="shipping-method" data-subtotal="{{ subtotal|unlocalize }}"
+        data-packing="{{ packing_cost|unlocalize }}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <dl class="shipping-totals">
+      <div>
+        <dt>{% translate "Subtotale prodotti" %}</dt>
+        <dd class="shipping-money">{{ subtotal|floatformat:2 }} €</dd>
+      </div>
+      <div>
+        <dt><span aria-hidden="true">+</span> {% translate "Confezioni antishock" %}</dt>
+        <dd class="shipping-money">{{ packing_cost|floatformat:2 }} €</dd>
+      </div>
+      <div>
+        <dt><span aria-hidden="true">+</span> {% translate "Spedizione" %}</dt>
+        <dd>
+          {% if quotes %}
+            <fieldset class="shipping-options">
+              <legend class="visually-hidden">{{ form.method.label }}</legend>
+              {{ form.method.errors }}{{ form.method }}
+            </fieldset>
+          {% else %}
+            {% translate "Non ci sono tariffe disponibili per questa spedizione." %}
+          {% endif %}
+        </dd>
+      </div>
+      {% if quotes %}
+        <div>
+          <dt>{% translate "Metodo di pagamento" %}</dt>
+          <dd>
+            {% if has_payment_methods %}
+              <fieldset class="shipping-options">
+                <legend class="visually-hidden">{{ form.payment.label }}</legend>
+                {{ form.payment.errors }}{{ form.payment }}
+              </fieldset>
+            {% else %}
+              {% translate "Nessun metodo di pagamento disponibile." %}
+              {{ form.payment.errors }}
+            {% endif %}
+          </dd>
+        </div>
+        <div class="shipping-grand-total">
+          <dt><span aria-hidden="true">=</span> {% translate "Totale" %}</dt>
+          <dd><output id="shipping-total" class="shipping-money" aria-live="polite">{% if initial_total is not None %}{{ initial_total|floatformat:2 }} €{% else %}—{% endif %}</output></dd>
+        </div>
+      {% endif %}
+    </dl>
+    {% if quotes %}
+      <button>{% if has_payment_methods %}{% translate "Procedi al pagamento" %}{% else %}{% translate "Salva l’ordine" %}{% endif %}</button>
+    {% endif %}
+  </form>
 </div>
 {% endblock %}
 

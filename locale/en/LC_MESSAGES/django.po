@@ -1402,3 +1402,21 @@ msgstr "This field is required."
 
 msgid "Inserisci almeno un recapito tra email e numero di telefono."
 msgstr "Enter at least one contact method: email or phone number."
+
+msgid "Metodo di pagamento"
+msgstr "Payment method"
+
+msgid "Confezioni antishock"
+msgstr "Protective packaging"
+
+msgid "Nessun metodo di pagamento disponibile."
+msgstr "No payment methods are available."
+
+msgid "Procedi al pagamento"
+msgstr "Proceed to payment"
+
+msgid "Salva l’ordine"
+msgstr "Save the order"
+
+msgid "Totale"
+msgstr "Total"

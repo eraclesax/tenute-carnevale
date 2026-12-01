@@ -102,7 +102,10 @@ class CheckoutForm(forms.ModelForm):
 
 class ShippingMethodForm(forms.Form):
     method = forms.ChoiceField(label=_("Metodo di spedizione"), widget=forms.RadioSelect)
+    payment = forms.ChoiceField(label=_("Metodo di pagamento"), widget=forms.RadioSelect, required=False)
 
-    def __init__(self, *args, choices, **kwargs):
+    def __init__(self, *args, choices, payment_choices=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["method"].choices = choices
+        self.fields["payment"].choices = payment_choices
+        self.fields["payment"].required = bool(payment_choices)

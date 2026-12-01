@@ -1399,3 +1399,21 @@ msgstr "Dette felt er påkrævet."
 
 msgid "Inserisci almeno un recapito tra email e numero di telefono."
 msgstr "Angiv mindst én kontaktoplysning: e-mail eller telefonnummer."
+
+msgid "Metodo di pagamento"
+msgstr "Betalingsmetode"
+
+msgid "Confezioni antishock"
+msgstr "Stødbeskyttende emballage"
+
+msgid "Nessun metodo di pagamento disponibile."
+msgstr "Ingen betalingsmetoder er tilgængelige."
+
+msgid "Procedi al pagamento"
+msgstr "Fortsæt til betaling"
+
+msgid "Salva l’ordine"
+msgstr "Gem ordren"
+
+msgid "Totale"
+msgstr "I alt"

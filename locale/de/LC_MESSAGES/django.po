@@ -1436,3 +1436,21 @@ msgid "Inserisci almeno un recapito tra email e numero di telefono."
 msgstr ""
 "Geben Sie mindestens eine Kontaktmöglichkeit an: E-Mail-Adresse oder "
 "Telefonnummer."
+
+msgid "Metodo di pagamento"
+msgstr "Zahlungsart"
+
+msgid "Confezioni antishock"
+msgstr "Stoßschutzverpackung"
+
+msgid "Nessun metodo di pagamento disponibile."
+msgstr "Keine Zahlungsart verfügbar."
+
+msgid "Procedi al pagamento"
+msgstr "Weiter zur Zahlung"
+
+msgid "Salva l’ordine"
+msgstr "Bestellung speichern"
+
+msgid "Totale"
+msgstr "Gesamtsumme"
