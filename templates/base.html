@@ -16,27 +16,6 @@
 <header class="site-header">
   <div class="wrap topbar">
     <a class="brand" href="{% url 'pages:home' %}" aria-label="Tenute Carnevale">{% include 'pages/logo.html' %}</a>
-    <div class="header-actions">
-      <a href="{% url 'shop:cart' %}" class="header-control cart-link">
-        <span class="header-icon bag-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">{% translate "Carrello" %}</span>
-        <span>{{ cart_item_count }}</span>
-      </a>
-      <button id="menu-toggle" class="header-control" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>
-        <span class="header-icon menu-icon" aria-hidden="true"></span>Menu
-      </button>
-      <details class="header-search">
-        <summary class="header-control">
-          <span class="header-icon search-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">{% translate "Cerca prodotti" %}</span>
-        </summary>
-        <form method="get" action="{% url 'shop:catalog' %}" role="search" aria-label="{% translate 'Cerca prodotti' %}">
-          <label class="visually-hidden" for="header-query">{% translate "Cerca prodotti" %}</label>
-          <input id="header-query" type="search" name="q" placeholder="{% translate 'Cerca prodotti' %}" required>
-          <button type="submit">{% translate "Cerca" %}</button>
-        </form>
-      </details>
-    </div>
     <nav id="primary-nav" aria-label="{% translate 'Menu principale' %}">
       <a href="{% url 'pages:home' %}">Home</a>
       <details><summary>{% translate "Prodotti" %}</summary><div>
@@ -64,6 +43,27 @@
         <button type="submit">{% translate "Cambia lingua" %}</button>
       </form>
     </nav>
+    <div class="header-actions">
+      <a href="{% url 'shop:cart' %}" class="header-control cart-link">
+        <span class="header-icon bag-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">{% translate "Carrello" %}</span>
+        <span>{{ cart_item_count }}</span>
+      </a>
+      <button id="menu-toggle" class="header-control" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>
+        <span class="header-icon menu-icon" aria-hidden="true"></span>Menu
+      </button>
+      <details class="header-search">
+        <summary class="header-control">
+          <span class="header-icon search-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">{% translate "Cerca prodotti" %}</span>
+        </summary>
+        <form method="get" action="{% url 'shop:catalog' %}" role="search" aria-label="{% translate 'Cerca prodotti' %}">
+          <label class="visually-hidden" for="header-query">{% translate "Cerca prodotti" %}</label>
+          <input id="header-query" type="search" name="q" placeholder="{% translate 'Cerca prodotti' %}" required>
+          <button type="submit">{% translate "Cerca" %}</button>
+        </form>
+      </details>
+    </div>
   </div>
 </header>
 {% include "pages/cookie_notice.html" %}
