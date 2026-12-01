@@ -134,7 +134,13 @@ summary { cursor: pointer; }
 .language-switch button[aria-current] { box-shadow: inset 0 -2px var(--gold); }
 
 @media (width < 69rem) {
-  .nav-items { min-height: 0; overflow: clip; color: var(--gold); padding-inline: .25rem; }
+  .nav-items {
+    min-height: 0;
+    overflow: clip;
+    color: #805a00;
+    background: #fff;
+    padding-inline: .25rem;
+  }
   .topbar:has(#menu-toggle:not([hidden])[aria-expanded="false"]) > nav {
     grid-template-rows: 0fr;
     opacity: 0;
@@ -142,10 +148,10 @@ summary { cursor: pointer; }
   }
   .nav-group > summary { display: flex; justify-content: space-between; }
   .nav-group > summary::after { content: "+" / ""; }
-  .nav-group[open] > summary { color: #ffcd00; }
+  .nav-group[open] > summary { color: #704b00; background: #fff3cc; }
   .nav-group[open] > summary::after { content: "−" / ""; }
   .nav-submenu { background: #e9e6e2; overflow: clip; min-height: 0; }
-  .nav-submenu a { color: #9c7000; }
+  .nav-submenu a { color: #805a00; }
   .nav-submenu a:is(:hover, :focus-visible, :active) { background: #dedad4; color: #6b4c00; }
   .nav-group::details-content {
     display: grid;
@@ -155,6 +161,7 @@ summary { cursor: pointer; }
   }
   .nav-group[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
   .language-switch { margin-block: .4rem; }
+  .language-switch button:is(:hover, [aria-current]) { background: #fff3cc; }
 }
 
 @media (min-width: 69rem) {
