@@ -49,8 +49,8 @@
     <div class="editorial split wrap">
       <div>
         <h2>{% translate "La molitura" %}</h2>
-        <p>{% blocktranslate %}La molitura delle olive è fatta sfruttando le più moderne tecnologie, per <strong>preservare
-        aromi e composti</strong> naturalmente presenti nelle olive, che in genere si perdono con l'ossidazione. Basse temperature,
+        <p>{% blocktranslate %} La molitura delle olive è fatta sfruttando le più moderne tecnologie, per <strong>preservarne
+        aromi e composti</strong> naturalmente presenti, che in genere si riducono con l'ossidazione. Basse temperature,
         ridotti tempi di emulsione tra olio, acqua e aria e minimi tempi di attesa alla molitura dopo la raccolta garantiscono
         il <strong>massimo livello qualitativo</strong> nel nostro olio. {% endblocktranslate %}</p>
       </div>
@@ -67,8 +67,8 @@
         <h2>{% translate "Le nostre olive" %}</h2>
         <p>{% blocktranslate %}L’Olio E.V.O. dell’Az. Agr. Andrea Carnevale è prodotto da <strong>olive coltivate esclusivamente in azienda</strong>, a Barile.
           Il metodo di coltivazione è tradizionale, con olivi anche ultracentenari. La varietà coltivata è l'Ogliarola del Vulture, varietà storica delle nostre zone.
-          La coltivazione è fatta nel massimo rispetto della biologia del terreno e delle piante, preferendo concimi organici, come il letame, e metodi non invasivi per la cura del terreno,
-          come l'inerbimento. Il nostro olio non è solo un olio buono, è un olio risultato di cura e amore per il territorio, per chi ci lavora, per l'ambiente e per la
+          La coltivazione è fatta nel massimo rispetto della biologia del terreno e degli olivi, preferendo concimi organici, come il letame, e metodi non invasivi per la cura del terreno,
+          come l'inerbimento. Il nostro olio non è solo un olio buono, è il risultato della cura per il territorio, per chi ci lavora, per l'ambiente e per la
           salute del consumatore.{% endblocktranslate %}</p>
       </div>
       <div class="photos">
@@ -82,11 +82,15 @@
     <div class="editorial split wrap">
       <div>
         <h2>{% blocktranslate %}CARATTERISTICHE DELL'OLIO EXTRAVERGINE "don Felice"{% endblocktranslate %}</h2>
-        <p>{% blocktranslate %}All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde ulivo</b>.<br/>All’olfatto è fruttato ed il suo profumo è gradevole e rievoca la <b>fragranza delle olive appena spremute</b>.{% endblocktranslate %}</p>
-        {% comment %}Punta al PDF delle analisi quando sarà pubblicato.{% endcomment %}
+        <p>{% blocktranslate %}All’aspetto si presenta di colore <b>oro intenso</b> con riflessi <b>verde ulivo</b>.
+        <br/>All’olfatto è fruttato ed il suo profumo è gradevole e rievoca la <b>fragranza delle olive appena 
+          spremute</b>.{% endblocktranslate %}</p>
         {% url "pages:certificates" as analysis_url %}
-        <p>{% blocktranslate with analysis_url=analysis_url %}Il gusto è generalmente armonico e ben equilibrato. Il sapore è <b>intenso </b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina al palato con una punta di <b>piccante</b>. Ideale da consumare crudo, per preservarne gli antiossidanti
-          è, per l'<a href="{{ analysis_url }}">elevato contenuto degli stessi</a> e per l'elevato punto di fumo (circa 210°C) utilizzabile anche per le <b>fritture</b>{% endblocktranslate %}</p>
+        <p>{% blocktranslate with analysis_url=analysis_url %}Il gusto è generalmente armonico e ben equilibrato. 
+          Il sapore è <b>intenso </b>e <b>persistente</b>, fruttato medio, leggermente <b>amaro</b>, termina al palato con 
+          una punta di <b>piccante</b>. Ideale da consumare crudo, per preservarne gli antiossidanti. 
+          Dato l'<a href="{{ analysis_url }}">elevato contenuto degli stessi</a>, e visto l'elevato punto di fumo (circa 210°C) 
+          è anche utilizzabile per le <b>fritture</b>{% endblocktranslate %}</p>
       </div>
       <div class="photos">
         <img class="oil-photo" src="{% static 'site/photos/oliveoil.jpg' %}" alt="" loading="lazy" decoding="async">
