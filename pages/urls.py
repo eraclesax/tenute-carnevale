@@ -1,5 +1,5 @@
 from django.urls import path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from blog.views import PostDetail
 
@@ -11,7 +11,11 @@ urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
     path("aglianico-del-vulture/", TemplateView.as_view(template_name="pages/aglianico-del-vulture.html"), name="wine"),
     path("olio-extravergine-oliva-don-felice/", TemplateView.as_view(template_name="pages/olio-extravergine-oliva-don-felice.html"), name="oil"),
-    path("olio-extravergine-oliva-don-felice-2/", TemplateView.as_view(template_name="pages/olio-extravergine-oliva-don-felice-2.html"), name="estate"),
+    path("chi-siamo/", TemplateView.as_view(template_name="pages/chi-siamo.html"), name="about"),
+    path(
+        "olio-extravergine-oliva-don-felice-2/",
+        RedirectView.as_view(pattern_name="pages:about", permanent=True, query_string=True),
+    ),
     path("il-territorio/", TemplateView.as_view(template_name="pages/il-territorio.html"), name="territory"),
     path("contatti/", contact, name="contact"),
     path(

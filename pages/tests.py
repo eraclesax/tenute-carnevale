@@ -1,8 +1,10 @@
 from django.conf import settings
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
+from mail.models import Mail
 from shop.models import Product
 
 
@@ -40,7 +42,7 @@ class SiteLanguageTests(TestCase):
         self.assertContains(self.client.get("/en/prodotto/eos/"), product.name_en)
         self.assertNotContains(self.client.get("/prodotto/eos/"), product.name_en)
         self.assertContains(self.client.get("/en/olio-extravergine-oliva-don-felice/"), "100% organic")
-        self.assertContains(self.client.get("/en/olio-extravergine-oliva-don-felice-2/"), 'href="/en/aglianico-del-vulture/"')
+        self.assertContains(self.client.get("/en/chi-siamo/"), 'href="/en/aglianico-del-vulture/"')
 
     def test_danish_and_german_site_and_editorial_translations(self):
         for code, search, headline in (
@@ -55,7 +57,7 @@ class SiteLanguageTests(TestCase):
                 self.assertContains(self.client.get(f"/{code}/shop/"), search)
                 self.assertContains(self.client.get(f"/{code}/"), headline)
                 self.assertContains(
-                    self.client.get(f"/{code}/olio-extravergine-oliva-don-felice-2/"),
+                    self.client.get(f"/{code}/chi-siamo/"),
                     f'href="/{code}/aglianico-del-vulture/"',
                 )
 
@@ -82,3 +84,26 @@ class CookieNoticeTests(TestCase):
         self.assertEqual(response.cookies["cookie_notice"]["max-age"], 180 * 24 * 60 * 60)
         self.assertNotContains(self.client.get(home), "Ho capito")
         self.assertContains(self.client.get(reverse("pages:cookies")), "sessionid")
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    CONTACT_EMAIL="contact@example.com",
+)
+class ContactTests(TestCase):
+    def test_valid_contact_submission_sends_email_with_visitor_as_reply_to(self):
+        url = reverse("pages:contact")
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(url, {
+                "name": "Mario Rossi",
+                "email": "visitor@example.com",
+                "message": "Vorrei visitare la cantina.",
+            })
+
+        self.assertRedirects(response, url)
+        self.assertTrue(Mail.objects.get().sent)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["contact@example.com"])
+        self.assertEqual(message.reply_to, ["visitor@example.com"])
+        self.assertIn("Vorrei visitare la cantina.", message.body)
