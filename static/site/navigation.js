@@ -28,8 +28,31 @@ document.addEventListener("keydown", (event) => {
   if (headerSearch.open) {
     headerSearch.open = false;
     searchToggle.focus();
+  } else if (primaryNav.querySelector(".nav-group[open]")) {
+    for (const group of primaryNav.querySelectorAll(".nav-group[open]")) {
+      group.open = false;
+      if (group.contains(document.activeElement)) group.querySelector("summary").focus();
+    }
   } else if (menuToggle.getAttribute("aria-expanded") === "true") {
     setMenuExpanded(false);
     if (primaryNav.contains(document.activeElement)) menuToggle.focus();
   }
 });
+
+const desktopNavigation = window.matchMedia("(min-width: 69rem) and (hover: hover)");
+
+for (const group of primaryNav.querySelectorAll(".nav-group")) {
+  group.addEventListener("pointerenter", (event) => {
+    if (desktopNavigation.matches && event.pointerType === "mouse") group.open = true;
+  });
+  group.addEventListener("pointerleave", (event) => {
+    if (desktopNavigation.matches && event.pointerType === "mouse" && !group.contains(document.activeElement)) {
+      group.open = false;
+    }
+  });
+  group.addEventListener("focusout", (event) => {
+    if (desktopNavigation.matches && !group.contains(event.relatedTarget) && !group.matches(":hover")) {
+      group.open = false;
+    }
+  });
+}
