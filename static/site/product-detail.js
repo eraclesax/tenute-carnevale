@@ -38,7 +38,15 @@ const tabList = tabs.querySelector(".product-tab-list");
 const links = [...tabList.querySelectorAll("a")];
 const panels = links.map((link) => document.getElementById(link.hash.slice(1)));
 tabList.setAttribute("role", "tablist");
-tabList.setAttribute("aria-orientation", "vertical");
+const desktopTabs = window.matchMedia("(min-width: 46rem)");
+
+/** Allinea l’orientamento accessibile alla disposizione delle schede. */
+function updateTabOrientation() {
+  tabList.setAttribute("aria-orientation", desktopTabs.matches ? "horizontal" : "vertical");
+}
+
+updateTabOrientation();
+desktopTabs.addEventListener("change", updateTabOrientation);
 
 /** Mostra il pannello indicato dall’indice e sincronizza gli stati accessibili. */
 function selectProductTab(selected) {
@@ -64,9 +72,9 @@ for (const [index, link] of links.entries()) {
   });
   link.addEventListener("keydown", (event) => {
     const next = {
-      ArrowUp: (index + links.length - 1) % links.length,
+      [desktopTabs.matches ? "ArrowLeft" : "ArrowUp"]: (index + links.length - 1) % links.length,
       " ": index,
-      ArrowDown: (index + 1) % links.length,
+      [desktopTabs.matches ? "ArrowRight" : "ArrowDown"]: (index + 1) % links.length,
       Home: 0,
       End: links.length - 1,
     }[event.key];
