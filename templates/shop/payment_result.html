@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Esito del pagamento" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page checkout-page">
+  {% if paid %}
+    <h1>{% translate "Pagamento completato" %}</h1>
+    <p>{% translate "Il pagamento è stato confermato. Grazie per il tuo acquisto!" %}</p>
+  {% elif incomplete %}
+    <h1>{% translate "Pagamento non completato" %}</h1>
+    {% if closed %}
+      <p>{% translate "L’ordine è chiuso e il pagamento non è stato confermato." %}</p>
+    {% else %}
+      <p>{% translate "Il pagamento non è stato confermato. Se la sessione è ancora aperta, puoi riprovare per lo stesso ordine." %}</p>
+    {% endif %}
+  {% else %}
+    <h1>{% translate "Pagamento in verifica" %}</h1>
+    <p>{% translate "La conferma del pagamento è ancora in attesa. Puoi controllare di nuovo tra poco." %}</p>
+  {% endif %}
+
+  <p>{% translate "Riferimento ordine" %} {{ order.reference }}</p>
+  {% if retry %}
+    <form method="post" action="{% url 'shop:checkout_payment' %}">
+      {% csrf_token %}
+      <button name="method" value="stripe">{% translate "Riprova il pagamento" %}</button>
+    </form>
+  {% elif not paid and not incomplete %}
+    <p><a class="button" href="{% url 'shop:payment_complete' %}">{% translate "Verifica il pagamento" %}</a></p>
+  {% endif %}
+  <a class="button blog-read" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
+</div>
+{% endblock %}

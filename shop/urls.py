@@ -16,4 +16,6 @@ urlpatterns = [
     path("pagamento/", views.checkout, name="checkout"),
     path("pagamento/spedizione/", views.checkout_shipping, name="checkout_shipping"),
     path("pagamento/metodi/", views.checkout_payment, name="checkout_payment"),
+    path("pagamento/completato/", views.payment_result, name="payment_complete"),
+    path("pagamento/non-completato/", views.payment_result, {"incomplete": True}, name="payment_incomplete"),
 ]

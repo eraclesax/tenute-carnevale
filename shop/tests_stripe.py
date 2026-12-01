@@ -54,13 +54,36 @@ class StripeCheckoutTests(TestCase):
         params = sessions.create.call_args.args[0]
         self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"], 2950)
         self.assertEqual(params["metadata"]["tenute_order_reference"], str(self.order.reference))
-        self.assertEqual(params["success_url"], "https://shop.example.com/pagamento/metodi/")
+        self.assertEqual(params["success_url"], "https://shop.example.com/pagamento/completato/")
+        self.assertEqual(params["cancel_url"], "https://shop.example.com/pagamento/non-completato/")
         self.assertEqual(
             sessions.create.call_args.kwargs["options"]["idempotency_key"], f"tenute-order-{self.order.reference}",
         )
         self.client.post(self.payment, {"method": "stripe"})
         sessions.create.assert_called_once()
         sessions.retrieve.assert_called_once_with(checkout.id)
+
+    @patch("shop.stripe_checkout.stripe.StripeClient")
+    def test_return_verifies_payment_and_cancel_allows_retry(self, sdk):
+        Order.objects.filter(pk=self.order.pk).update(payment_method="stripe", stripe_session_id="cs_test_checkout")
+        success = reverse("shop:payment_complete")
+        incomplete = reverse("shop:payment_incomplete")
+        sessions = sdk.return_value.v1.checkout.sessions
+        sessions.retrieve.return_value = SimpleNamespace(status="open")
+        self.assertContains(self.client.get(incomplete), "Riprova il pagamento")
+        self.assertContains(self.client.get(success), "Pagamento in verifica")
+        self.order.refresh_from_db()
+        self.assertTrue(self.order.stock_reserved)
+
+        reference = str(self.order.reference)
+        sessions.retrieve.return_value = SimpleNamespace(status="complete", to_dict=lambda: {
+            "id": "cs_test_checkout", "metadata": {"tenute_order_reference": reference},
+            "client_reference_id": reference, "mode": "payment", "currency": "eur",
+            "amount_total": 2950, "payment_status": "paid", "status": "complete",
+        })
+        self.assertContains(self.client.get(success), "Pagamento completato")
+        self.assertRedirects(self.client.get(self.payment), success)
+        self.assertRedirects(self.client.get(incomplete), success)
 
     @patch("shop.stripe_checkout.stripe.StripeClient")
     def test_admin_toggle_prevents_new_sessions(self, sdk):

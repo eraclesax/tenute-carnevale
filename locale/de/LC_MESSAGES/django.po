@@ -1454,3 +1454,41 @@ msgstr "Bestellung speichern"
 
 msgid "Totale"
 msgstr "Gesamtsumme"
+
+msgid "Esito del pagamento"
+msgstr "Zahlungsstatus"
+
+msgid "Pagamento completato"
+msgstr "Zahlung abgeschlossen"
+
+msgid "Il pagamento è stato confermato. Grazie per il tuo acquisto!"
+msgstr "Ihre Zahlung wurde bestätigt. Vielen Dank für Ihren Einkauf!"
+
+msgid "Pagamento non completato"
+msgstr "Zahlung nicht abgeschlossen"
+
+msgid "L’ordine è chiuso e il pagamento non è stato confermato."
+msgstr "Die Bestellung ist geschlossen und die Zahlung wurde nicht bestätigt."
+
+msgid ""
+"Il pagamento non è stato confermato. Se la sessione è ancora aperta, puoi "
+"riprovare per lo stesso ordine."
+msgstr ""
+"Die Zahlung wurde nicht bestätigt. Solange die Sitzung noch offen ist, "
+"können Sie es für dieselbe Bestellung erneut versuchen."
+
+msgid "Pagamento in verifica"
+msgstr "Zahlung wird überprüft"
+
+msgid ""
+"La conferma del pagamento è ancora in attesa. Puoi controllare di nuovo tra "
+"poco."
+msgstr ""
+"Die Zahlungsbestätigung steht noch aus. Sie können den Status gleich erneut "
+"prüfen."
+
+msgid "Riprova il pagamento"
+msgstr "Zahlung erneut versuchen"
+
+msgid "Verifica il pagamento"
+msgstr "Zahlungsstatus prüfen"

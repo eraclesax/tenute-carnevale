@@ -74,7 +74,8 @@ def start_checkout(order):
             return None
         reference = str(order.reference)
         with override(order.language):
-            return_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:checkout_payment")
+            success_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:payment_complete")
+            cancel_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:payment_incomplete")
         checkout = sessions.create({
             "mode": "payment",
             "payment_method_types": ["card"],
@@ -82,8 +83,8 @@ def start_checkout(order):
             "client_reference_id": reference,
             "metadata": {"tenute_order_reference": reference},
             **({"customer_email": order.email} if order.email else {}),
-            "success_url": return_url,
-            "cancel_url": return_url,
+            "success_url": success_url,
+            "cancel_url": cancel_url,
             "expires_at": int(expires_at.timestamp()),
             "line_items": [{
                 "quantity": 1,
@@ -103,6 +104,22 @@ def start_checkout(order):
     if checkout.status == "open" and checkout.url:
         return checkout.url
     return None
+
+
+def reconcile_checkout_return(order):
+    """Verifica presso Stripe la sessione salvata e applica un eventuale esito definitivo."""
+    if order.payment_method != "stripe" or not order.stripe_session_id or not settings.STRIPE_SECRET_KEY:
+        return
+
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    try:
+        session = sessions.retrieve(order.stripe_session_id)
+    except stripe.StripeError as exc:
+        logger.warning("Verifica del ritorno Stripe rimandata per l’ordine %s (%s).", order.reference, type(exc).__name__)
+        return
+    if session.status in {"complete", "expired"}:
+        event = "checkout.session.completed" if session.status == "complete" else "checkout.session.expired"
+        apply_checkout_event(event, session.to_dict())
 
 
 def expire_unpaid_checkout(order):

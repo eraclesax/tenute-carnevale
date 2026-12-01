@@ -1420,3 +1420,39 @@ msgstr "Save the order"
 
 msgid "Totale"
 msgstr "Total"
+
+msgid "Esito del pagamento"
+msgstr "Payment status"
+
+msgid "Pagamento completato"
+msgstr "Payment completed"
+
+msgid "Il pagamento è stato confermato. Grazie per il tuo acquisto!"
+msgstr "Your payment has been confirmed. Thank you for your purchase!"
+
+msgid "Pagamento non completato"
+msgstr "Payment not completed"
+
+msgid "L’ordine è chiuso e il pagamento non è stato confermato."
+msgstr "The order is closed and payment was not confirmed."
+
+msgid ""
+"Il pagamento non è stato confermato. Se la sessione è ancora aperta, puoi "
+"riprovare per lo stesso ordine."
+msgstr ""
+"Payment was not confirmed. If checkout is still open, you can retry for the "
+"same order."
+
+msgid "Pagamento in verifica"
+msgstr "Payment verification in progress"
+
+msgid ""
+"La conferma del pagamento è ancora in attesa. Puoi controllare di nuovo tra "
+"poco."
+msgstr "Payment confirmation is pending. You can check again shortly."
+
+msgid "Riprova il pagamento"
+msgstr "Retry payment"
+
+msgid "Verifica il pagamento"
+msgstr "Check payment status"

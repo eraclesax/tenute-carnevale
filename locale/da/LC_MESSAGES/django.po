@@ -1417,3 +1417,39 @@ msgstr "Gem ordren"
 
 msgid "Totale"
 msgstr "I alt"
+
+msgid "Esito del pagamento"
+msgstr "Betalingsstatus"
+
+msgid "Pagamento completato"
+msgstr "Betaling gennemført"
+
+msgid "Il pagamento è stato confermato. Grazie per il tuo acquisto!"
+msgstr "Din betaling er bekræftet. Tak for dit køb!"
+
+msgid "Pagamento non completato"
+msgstr "Betaling ikke gennemført"
+
+msgid "L’ordine è chiuso e il pagamento non è stato confermato."
+msgstr "Ordren er lukket, og betalingen blev ikke bekræftet."
+
+msgid ""
+"Il pagamento non è stato confermato. Se la sessione è ancora aperta, puoi "
+"riprovare per lo stesso ordine."
+msgstr ""
+"Betalingen blev ikke bekræftet. Hvis betalingssessionen stadig er åben, kan "
+"du prøve igen for samme ordre."
+
+msgid "Pagamento in verifica"
+msgstr "Betalingen kontrolleres"
+
+msgid ""
+"La conferma del pagamento è ancora in attesa. Puoi controllare di nuovo tra "
+"poco."
+msgstr "Betalingen afventer bekræftelse. Du kan tjekke igen om lidt."
+
+msgid "Riprova il pagamento"
+msgstr "Prøv at betale igen"
+
+msgid "Verifica il pagamento"
+msgstr "Tjek betalingsstatus"

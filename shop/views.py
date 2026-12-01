@@ -30,7 +30,7 @@ from .models import Category, Order, OrderLine, OrderSettings, Product, ProductL
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
 from .shipping import shipping_quotes
-from .stripe_checkout import start_checkout, stripe_configured
+from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
 logger = logging.getLogger(__name__)
@@ -481,15 +481,53 @@ def process_payment(request, order, method):
     return redirect("shop:checkout_payment")
 
 
+def current_checkout_order(request):
+    """Restituisce l’ordine della sessione o None se manca il riferimento."""
+    reference = request.session.get("checkout_order")
+    if not reference:
+        return None
+    return get_object_or_404(
+        Order, reference=reference, user_id=request.user.pk if request.user.is_authenticated else None,
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "HEAD"])
+def payment_result(request, incomplete=False):
+    order = current_checkout_order(request)
+    if order is None:
+        return redirect("shop:checkout")
+    if order.status == Order.Status.RECEIVED and order.payment_method == "stripe" and not incomplete:
+        reconcile_checkout_return(order)
+        order.refresh_from_db()
+
+    paid = order.payment_confirmed_at is not None
+    closed = order.status in {Order.Status.CANCELLED, Order.Status.DELETED}
+    if paid and incomplete:
+        return redirect("shop:payment_complete")
+    if closed and not paid and not incomplete:
+        return redirect("shop:payment_incomplete")
+
+    return render(request, "shop/payment_result.html", {
+        "order": order,
+        "paid": paid,
+        "incomplete": incomplete,
+        "closed": closed,
+        "retry": incomplete and "stripe" in order_payment_options(order, OrderSettings.current()),
+    })
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def checkout_payment(request):
-    reference = request.session.get("checkout_order")
-    if not reference:
+    order = current_checkout_order(request)
+    if order is None:
         return redirect("shop:checkout")
-    order = get_object_or_404(
-        Order, reference=reference, user_id=request.user.pk if request.user.is_authenticated else None,
-    )
+    if order.payment_confirmed_at:
+        return redirect("shop:payment_complete")
+    if order.status in {Order.Status.CANCELLED, Order.Status.DELETED}:
+        return redirect("shop:payment_incomplete")
+    reference = str(order.reference)
     config = OrderSettings.current()
     available = order_payment_options(order, config)
     if request.method == "POST":
