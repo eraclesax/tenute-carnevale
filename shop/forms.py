@@ -18,6 +18,7 @@ class RecensioneForm(forms.ModelForm):
         model = Recensione
         fields = ("nome_utente", "email", "rating", "descrizione", "foto")
         labels = {"nome_utente": _("Nome utente"), "descrizione": _("Descrizione"), "rating": _("Valutazione")}
+        widgets = {"rating": forms.RadioSelect}
         help_texts = {"email": _("L’indirizzo email non sarà pubblicato.")}
 
 

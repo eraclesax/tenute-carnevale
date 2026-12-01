@@ -69,7 +69,9 @@
     {% for review in reviews %}
       <article class="feedback">
         <h3>{{ review.nome_utente }}</h3>
-        <p><time datetime="{{ review.data|date:'c' }}">{{ review.data|date:"j F Y" }}</time> · {{ review.rating }}/5{% if review.acquisto_verificato %} · {% translate "Acquisto verificato" %}{% endif %}</p>
+        <p><time datetime="{{ review.data|date:'c' }}">{{ review.data|date:"j F Y" }}</time> · <span class="review-stars" role="img" aria-label="{% translate 'Valutazione' %}: {{ review.rating }}/5">
+          {% for star in "12345" %}<span aria-hidden="true"{% if forloop.counter <= review.rating %} class="is-filled"{% endif %}>★</span>{% endfor %}
+        </span>{% if review.acquisto_verificato %} · {% translate "Acquisto verificato" %}{% endif %}</p>
         {{ review.descrizione|linebreaks }}
         {% if review.foto %}<img src="{{ review.foto.url }}" alt="{% translate 'Foto allegata alla recensione' %}" loading="lazy">{% endif %}
       </article>
@@ -78,7 +80,29 @@
     <form method="post" enctype="multipart/form-data" action="#recensioni">
       {% csrf_token %}
       <input type="hidden" name="action" value="review">
-      {{ review_form.as_p }}
+      {{ review_form.non_field_errors }}
+      {% for field in review_form %}
+        {% if field.name == "rating" %}
+          <fieldset class="rating-field">
+            <legend>{{ field.label }}</legend>
+            {{ field.errors }}
+            <div class="rating-stars">
+              {% for option in field %}
+                {% if option.data.value %}
+                  <label for="{{ option.id_for_label }}">
+                    {{ option.tag }}
+                    <span class="visually-hidden">{{ option.choice_label }}/5</span>
+                    <span aria-hidden="true">★</span>
+                  </label>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% else %}
+          {{ field.errors }}
+          <p>{{ field.label_tag }} {{ field }}{% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}</p>
+        {% endif %}
+      {% endfor %}
       <button>{% translate "Invia recensione" %}</button>
     </form>
     </section>
@@ -87,7 +111,7 @@
   {% url 'shop:share_product' product.slug as share_url %}
   {% include "reactions.html" with likes=product.likes shares=product.shares detail_url=product.get_absolute_url %}
   {% if related %}
-    <section class="detail-section">
+    <section class="detail-section product-related">
       <h2>{% translate "Prodotti correlati" %}</h2>
       <div class="cards">
         {% for item in related %}{% include "shop/product_card.html" %}{% endfor %}

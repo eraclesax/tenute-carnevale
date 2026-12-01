@@ -675,3 +675,25 @@ main:has(.product-detail) { background: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .product-tab-list a::before, .product-tab-list a::after { transition: none; }
 }
+
+.product-detail .blog-reactions, .product-related {
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+}
+.rating-field { border: 0; padding: 0; margin: 1rem 0; }
+.rating-field legend { padding: 0; }
+.rating-stars { display: flex; flex-wrap: wrap; }
+.rating-stars label {
+  justify-content: center;
+  min-width: 2.75rem;
+  font-size: 1.65rem;
+  color: #777;
+  cursor: pointer;
+}
+.rating-stars input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.rating-stars label:has(input:focus-visible) { outline: 2px solid var(--wine); outline-offset: -2px; }
+.rating-stars label:has(input:checked),
+.rating-stars label:has(~ label input:checked),
+.review-stars .is-filled { color: #b18200; }
+.review-stars { display: inline-flex; color: #777; }
