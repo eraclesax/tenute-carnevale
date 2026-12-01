@@ -14,6 +14,11 @@ urlpatterns = [
     path("olio-extravergine-oliva-don-felice-2/", TemplateView.as_view(template_name="pages/olio-extravergine-oliva-don-felice-2.html"), name="estate"),
     path("il-territorio/", TemplateView.as_view(template_name="pages/il-territorio.html"), name="territory"),
     path("contatti/", contact, name="contact"),
+    path(
+        "certificati/",
+        TemplateView.as_view(template_name="pages/certificates.html", extra_context={"certificates": ()}),
+        name="certificates",
+    ),
     path("cookie/", TemplateView.as_view(template_name="pages/cookies.html"), name="cookies"),
     path("cookie/presa-visione/", acknowledge_cookies, name="acknowledge_cookies"),
     path("<slug:slug>/", PostDetail.as_view(), name="legacy_post"),

@@ -286,7 +286,14 @@ summary { cursor: pointer; }
 .gallery-cta .button:hover { filter: brightness(1.15); }
 .site-footer { background: var(--ink); color: #fff; padding-block: 2rem; }
 .site-footer p { margin: .25rem 0; }
-.site-footer .footer-image { margin-block: .75rem; }
+.footer-layout { display: grid; align-items: start; gap: 1.25rem 2rem; }
+.footer-certificates { width: min(100%, 16.5rem); }
+@media (min-width: 46rem) {
+  .footer-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem) auto; }
+}
+.certificate-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.certificate-list li { padding: 1rem; border: 1px solid var(--line); background: var(--surface); }
+.certificate-list h2 { margin-top: 0; }
 .site-footer a { color: #f2d165; }
 .catalog-tools { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
 .catalog-tools form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

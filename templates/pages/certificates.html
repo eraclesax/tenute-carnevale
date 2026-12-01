@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% translate "Certificati" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  <h1>{% translate "Certificati" %}</h1>
+  <p>{% translate "Consulta e scarica i documenti relativi alla certificazione biologica dell’azienda." %}</p>
+  {% if certificates %}
+    <ul class="certificate-list">
+      {% for certificate in certificates %}
+        <li>
+          <h2>{{ certificate.title }}</h2>
+          <p>{{ certificate.description }}</p>
+          <a href="{% static certificate.file %}" download>{% translate "Scarica il certificato" %} (PDF)</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "I certificati saranno disponibili qui appena pubblicati." %}</p>
+  {% endif %}
+</div>
+{% endblock %}
