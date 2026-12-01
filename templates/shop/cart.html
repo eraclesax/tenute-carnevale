@@ -12,11 +12,12 @@
         {% if not blocked %}
           <div>
             <aside class="purchase-summary">
-              <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong> {% translate "+ spedizione" %}</p>
+              <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
               {% if packing_unavailable %}
                 {% include "shop/packing_unavailable.html" %}
               {% else %}
-                <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
+                <p>+ {% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
+                <p>{% translate "+ spedizione" %}</p>
                 <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
               {% endif %}
             </aside>
