@@ -79,7 +79,7 @@
           </dd>
         </div>
         <div class="shipping-grand-total">
-          <dt><span aria-hidden="true">=</span> {% translate "Totale" %}</dt>
+          <dt>{% translate "Totale" %}</dt>
           <dd><output id="shipping-total" class="shipping-money" aria-live="polite">{% if initial_total is not None %}{{ initial_total|floatformat:2 }} €{% else %}—{% endif %}</output></dd>
         </div>
       {% endif %}
