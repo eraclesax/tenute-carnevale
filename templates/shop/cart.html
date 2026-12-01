@@ -1,23 +1,39 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Carrello" %} | Tenute Carnevale{% endblock %}
-{% block content %}<div class="wrap page">
+{% block content %}
+<div class="wrap page">
   <h1>{% translate "Carrello" %}</h1>
-  {% if lines %}
-    <div class="purchase-grid">
-      {% include "shop/cart_lines.html" with editable=True %}
-      {% if not blocked %}
-        <aside class="purchase-summary">
-          <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong> {% translate "+ spedizione" %}</p>
-          {% if packing_unavailable %}
-            {% include "shop/packing_unavailable.html" %}
-          {% else %}
-            <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
-            <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
-            <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Procedi all’acquisto" %}</a></p>
-          {% endif %}
-        </aside>
-      {% endif %}
-    </div>
-  {% else %}<p>{% translate "Il tuo carrello è vuoto." %}</p>{% endif %}
-  <p><a href="{% url 'shop:catalog' %}">{% translate "Continua gli acquisti" %}</a></p>
-</div>{% endblock %}
+  <a class="button blog-read blog-back" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
+  <p id="cart-update-error" role="alert" hidden>{% translate "Impossibile aggiornare il carrello." %}</p>
+  <div id="cart-content">
+    {% if lines %}
+      <div class="purchase-grid">
+        {% include "shop/cart_lines.html" with editable=True %}
+        {% if not blocked %}
+          <div>
+            <aside class="purchase-summary">
+              <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong> {% translate "+ spedizione" %}</p>
+              {% if packing_unavailable %}
+                {% include "shop/packing_unavailable.html" %}
+              {% else %}
+                <p>{% translate "Confezionamento incluso nella spedizione" %} · {{ packing_cost|floatformat:2 }} €</p>
+                <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
+              {% endif %}
+            </aside>
+            {% if not packing_unavailable %}
+              <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Procedi all’acquisto" %}</a></p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <p>{% translate "Il tuo carrello è vuoto." %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/cart.js' %}" defer></script>
+{% endblock %}

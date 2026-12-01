@@ -1,23 +1,37 @@
 {% load i18n l10n %}<ul class="cart-lines">
 {% for line in lines %}
-  <li>
-    <div>{% if line.product %}<a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a>{% else %}{% translate "Prodotto non più disponibile" %}{% endif %}</div>
-    {% if line.valid %}
-      <div>{{ line.quantity }} × {{ line.product.price }} € · <strong>{{ line.total }} €</strong></div>
-    {% elif line.limit %}
-      <p>{% blocktranslate with limit=line.limit %}Restano {{ limit }} unità. Riduci la quantità o rimuovi il prodotto.{% endblocktranslate %}</p>
-    {% else %}
-      <p>{% translate "Rimuovi il prodotto per continuare." %}</p>
+  <li{% if editable %} class="cart-product"{% endif %}>
+    {% if editable and line.product.thumbnail %}
+      <img class="cart-thumbnail" src="{{ line.product.thumbnail.url }}" alt="" width="96" height="96" loading="lazy">
     {% endif %}
-    {% if line.price_changed %}<p>{% translate "Il prezzo di questo prodotto è cambiato." %}</p>{% endif %}
-    {% if editable %}<form method="post" action="{% url 'shop:update_cart' line.pk %}">
-      {% csrf_token %}
-      {% if line.limit %}
-        <label>{% translate "Quantità" %} <input type="number" name="quantity" min="1" max="{{ line.limit|unlocalize }}" required value="{{ line.quantity|unlocalize }}"></label>
-        <button>{% translate "Aggiorna" %}</button>
+    <div class="cart-line-content">
+      <div>{% if line.product %}<a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a>{% else %}{% translate "Prodotto non più disponibile" %}{% endif %}</div>
+      {% if line.valid %}
+        <div>{{ line.quantity }} × {{ line.product.price }} € · <strong>{{ line.total }} €</strong></div>
+      {% elif line.limit %}
+        <p>{% blocktranslate with limit=line.limit %}Restano {{ limit }} unità. Riduci la quantità o rimuovi il prodotto.{% endblocktranslate %}</p>
+      {% else %}
+        <p>{% translate "Rimuovi il prodotto per continuare." %}</p>
       {% endif %}
-      <button name="remove" value="1" formnovalidate>{% translate "Rimuovi" %}</button>
-    </form>{% endif %}
+      {% if line.price_changed %}<p>{% translate "Il prezzo di questo prodotto è cambiato." %}</p>{% endif %}
+      {% if editable %}<form method="post" action="{% url 'shop:update_cart' line.pk %}">
+        {% csrf_token %}
+        {% if line.limit %}
+          <div class="quantity-control">
+            <button type="button" id="cart-minus-{{ line.pk }}" data-cart-step="-1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>−</button>
+            <label class="visually-hidden" for="cart-quantity-{{ line.pk }}">{% translate "Quantità" %}</label>
+            <input id="cart-quantity-{{ line.pk }}" type="number" name="quantity" min="1" max="{{ line.limit|unlocalize }}" required value="{{ line.quantity|unlocalize }}">
+            <button type="button" id="cart-plus-{{ line.pk }}" data-cart-step="1" aria-label="{% translate 'Aumenta quantità' %}" hidden>+</button>
+          </div>
+          <noscript><button type="submit">{% translate "Aggiorna" %}</button></noscript>
+        {% endif %}
+        <button class="cart-remove" name="remove" value="1" formnovalidate aria-label="{% translate 'Rimuovi' %}" title="{% translate 'Rimuovi' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
+          </svg>
+        </button>
+      </form>{% endif %}
+    </div>
   </li>
 {% endfor %}
 </ul>

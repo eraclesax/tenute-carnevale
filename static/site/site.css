@@ -697,3 +697,20 @@ main:has(.product-detail) { background: #fff; }
 .rating-stars label:has(~ label input:checked),
 .review-stars .is-filled { color: #b18200; }
 .review-stars { display: inline-flex; color: #777; }
+
+.cart-lines .cart-product {
+  display: grid;
+  grid-template-columns: clamp(4rem, 18vw, 6rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.cart-thumbnail { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.cart-line-content { grid-column: 2; }
+.cart-lines .quantity-control input { width: 2.75rem; }
+.cart-remove {
+  display: inline-grid; place-items: center;
+  width: 2.75rem; padding: 0;
+  color: var(--wine); background: transparent; border: 1px solid var(--line);
+}
+.cart-remove:hover { color: #fff; background: var(--wine); }
+.cart-remove svg { width: 1.25rem; height: 1.25rem; }
