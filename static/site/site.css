@@ -274,7 +274,12 @@ summary { cursor: pointer; }
 }
 .home-band:nth-child(odd) h2 { color: #c5852e; }
 .home-band h2 a { color: inherit; text-decoration: none; }
-.wine-bands h2 { text-transform: uppercase; }
+:is(.wine-bands, .oil-bands) h2 { text-transform: uppercase; }
+.oil-bands {
+  --band-wine-start: #23211c;
+  --band-wine-end: #777b1b;
+}
+.oil-bands .home-band:nth-child(odd) :is(h2, h3) { color: #777b1b; }
 .wine-bands .home-band:nth-child(odd) :is(h2, h3) { color: var(--band-wine-start); }
 .wine-bands h3 {
   font-size: clamp(1.25rem, 2.5vw, 1.65rem);
@@ -349,6 +354,17 @@ summary { cursor: pointer; }
   background: var(--line);
   user-select: none;
   -webkit-user-drag: none;
+}
+.oil-bottle-gallery {
+  max-width: 46rem;
+  margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+}
+.oil-bottle-gallery img {
+  width: clamp(12rem, 48vw, 14rem);
+  height: clamp(13rem, 48vw, 19rem);
+  border-radius: 0;
+  object-fit: contain;
+  background: transparent;
 }
 .gallery-cta { text-align: center; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
 .gallery-cta .button {
