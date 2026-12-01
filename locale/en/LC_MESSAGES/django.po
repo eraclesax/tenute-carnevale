@@ -1384,3 +1384,18 @@ msgstr "Could not register the like."
 
 msgid "Vai al carrello"
 msgstr "Go to cart"
+
+msgid "Numero di telefono"
+msgstr "Phone number"
+
+msgid "Indirizzo di fatturazione"
+msgstr "Billing address"
+
+msgid "Indirizzo di fatturazione diverso da indirizzo di spedizione"
+msgstr "Billing address differs from shipping address"
+
+msgid "Vai ai metodi di spedizione"
+msgstr "Continue to shipping methods"
+
+msgid "Questo campo è obbligatorio."
+msgstr "This field is required."

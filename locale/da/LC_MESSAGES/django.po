@@ -1381,3 +1381,18 @@ msgstr "Kunne ikke registrere dit like."
 
 msgid "Vai al carrello"
 msgstr "Gå til kurven"
+
+msgid "Numero di telefono"
+msgstr "Telefonnummer"
+
+msgid "Indirizzo di fatturazione"
+msgstr "Faktureringsadresse"
+
+msgid "Indirizzo di fatturazione diverso da indirizzo di spedizione"
+msgstr "Faktureringsadressen er forskellig fra leveringsadressen"
+
+msgid "Vai ai metodi di spedizione"
+msgstr "Gå til leveringsmetoder"
+
+msgid "Questo campo è obbligatorio."
+msgstr "Dette felt er påkrævet."

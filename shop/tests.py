@@ -216,7 +216,7 @@ class CheckoutFormTests(TestCase):
         TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=1, importo=5)
         self.rate = TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=2, importo=7)
         self.address = {
-            "email": "mario@example.com",
+            "email": "mario@example.com", "phone": "+39 0123 456789",
             "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
             "shipping_address_line_1": "Via Roma 25", "shipping_city": "Barile",
             "shipping_country": "IT", "shipping_postal_code": "85022",
@@ -248,6 +248,8 @@ class CheckoutFormTests(TestCase):
         order = Order.objects.get()
         self.assertIsNone(order.user_id)
         self.assertEqual(order.shipping_address_line_1, "Via Roma 25")
+        self.assertEqual(order.billing_address_line_1, order.shipping_address_line_1)
+        self.assertEqual(order.phone, "+39 0123 456789")
         self.assertEqual(order.billing_company_name, "")
         self.assertEqual(order.shipping_cost, Decimal("8.00"))
         self.assertEqual(order.lines.get().unit_price, Decimal("10.00"))
@@ -285,7 +287,7 @@ class CheckoutFormTests(TestCase):
         url = self.checkout + "?customer_type=business"
         page = self.client.get(url)
         self.assertContains(page, 'name="billing_vat_number"')
-        self.assertNotContains(page, 'name="billing_tax_id"')
+        self.assertEqual(page.context["form"]["customer_type"].value(), "business")
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
@@ -331,7 +333,7 @@ class CheckoutFormTests(TestCase):
         Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=Decimal("1.500"))
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
         details = {
-            **self.address, "shipping_country": "DK", "billing_country": "DK",
+            **self.address, "shipping_country": "DK", "billing_country": "DK", "separate_billing": "on",
             "billing_first_name": "Mario", "billing_last_name": "Rossi",
         }
         url = self.checkout + "?customer_type=private"

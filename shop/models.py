@@ -252,6 +252,7 @@ class Order(AddressDetails):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders",
     )
     email = models.EmailField()
+    phone = models.CharField(max_length=40, blank=True)
     language = models.CharField(max_length=12, default="it")
     accepted_at = models.DateTimeField(null=True, blank=True)
     payment_confirmed_at = models.DateTimeField(null=True, blank=True)

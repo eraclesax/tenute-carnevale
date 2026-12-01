@@ -1,35 +1,59 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Dati di spedizione" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page checkout-page">
   <h1>{% translate "Dati di spedizione e fatturazione" %}</h1>
-  <form method="get" action="{% url 'shop:checkout' %}">
-    {{ type_form.as_p }}
-    <button>{% translate "Mostra i campi" %}</button>
-  </form>
-  {% if saved_addresses %}
-    <form method="get" action="{% url 'shop:checkout' %}">
-      <label for="saved-address">{% translate "Usa un indirizzo salvato" %}</label>
-      <select id="saved-address" name="saved_address" required>
-        <option value="">{% translate "Scegli un indirizzo" %}</option>
-        {% for address in saved_addresses %}
-          <option value="{{ address.pk }}"{% if address == selected_address %} selected{% endif %}>{{ address.label }}</option>
-        {% endfor %}
-      </select>
-      <button>{% translate "Usa indirizzo" %}</button>
-    </form>
-  {% endif %}
-  {% if form %}
-    <form method="post">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
+  <a class="button blog-read blog-back" href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a>
+  <form method="post" id="checkout-details">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <fieldset class="address-fields">
+      <legend>{% translate "Contatti" %}</legend>
       <p>{{ form.email.label_tag }} {{ form.email }} {{ form.email.errors }}</p>
-      {% include "accounts/address_fields.html" %}
-      {% if form.save_address %}<p>{{ form.save_address }} {{ form.save_address.label_tag }}</p>{% endif %}
-      <button>{% translate "Scegli la spedizione" %}</button>
-    </form>
-  {% endif %}
-  <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
-  <p><a href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a></p>
+      <p>{{ form.phone.label_tag }} {{ form.phone }} {{ form.phone.errors }}</p>
+    </fieldset>
+    {% if saved_addresses %}
+      <p>
+        <label for="saved-address">{% translate "Usa un indirizzo salvato" %}</label>
+        <select id="saved-address" name="saved_address">
+          <option value="">{% translate "Scegli un indirizzo" %}</option>
+          {% for address in saved_addresses %}
+            <option value="{{ address.pk }}"{% if address == selected_address %} selected{% endif %}>{{ address.label }}</option>
+          {% endfor %}
+        </select>
+      </p>
+    {% endif %}
+    <fieldset class="address-fields">
+      <legend>{% translate "Spedizione" %}</legend>
+      {% for field in form.shipping_fields %}<p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>{% translate "Dati di fatturazione" %}</legend>
+      {{ form.customer_type.errors }}
+      <div class="checkout-customer-type">{{ form.customer_type }}</div>
+      <div data-billing-type="private">
+        <p>{{ form.billing_tax_id.label_tag }} {{ form.billing_tax_id }} {{ form.billing_tax_id.errors }}</p>
+      </div>
+      <div data-billing-type="business">
+        {% for field in form.business_fields %}<p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>{% translate "Indirizzo di fatturazione" %}</legend>
+      <p>{{ form.separate_billing }} {{ form.separate_billing.label_tag }}</p>
+      <div class="checkout-billing-address" data-billing-address>
+        {% for field in form.billing_address_fields %}<p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+      </div>
+    </fieldset>
+    {% if form.save_address %}<p>{{ form.save_address }} {{ form.save_address.label_tag }}</p>{% endif %}
+    <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
+    <button type="submit">{% translate "Vai ai metodi di spedizione" %}</button>
+  </form>
 </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  {% if saved_addresses %}{{ saved_address_values|json_script:"checkout-saved-addresses" }}{% endif %}
+  <script src="{% static 'site/checkout-details.js' %}" defer></script>
 {% endblock %}

@@ -1416,3 +1416,18 @@ msgstr "Gefällt mir konnte nicht gespeichert werden."
 
 msgid "Vai al carrello"
 msgstr "Zum Warenkorb"
+
+msgid "Numero di telefono"
+msgstr "Telefonnummer"
+
+msgid "Indirizzo di fatturazione"
+msgstr "Rechnungsadresse"
+
+msgid "Indirizzo di fatturazione diverso da indirizzo di spedizione"
+msgstr "Rechnungsadresse weicht von der Lieferadresse ab"
+
+msgid "Vai ai metodi di spedizione"
+msgstr "Weiter zu den Versandarten"
+
+msgid "Questo campo è obbligatorio."
+msgstr "Dieses Feld ist erforderlich."

@@ -20,7 +20,7 @@ from django.utils.translation import get_language, gettext as _
 from django_countries.fields import Country
 
 from accounts.address_book import address_values, save_order_address
-from accounts.forms import CustomerTypeForm
+from accounts.forms import BILLING_ADDRESS_FIELDS
 from config.reactions import reaction_visitor
 from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
@@ -276,42 +276,58 @@ def checkout(request):
         draft = {}
     saved = draft.get("details", {})
     initial = dict(saved)
-    addresses = []
-    selected = None
-    if request.user.is_authenticated:
-        addresses = list(request.user.saved_addresses.all())
-        selected_id = request.GET.get("saved_address")
-        if selected_id and selected_id.isdecimal() and len(selected_id) <= 18:
-            selected = get_object_or_404(request.user.saved_addresses, pk=selected_id)
-        elif not saved and not request.GET.get("customer_type"):
-            selected = next((address for address in addresses if address.is_default), None)
-        if selected:
-            initial.update(address_values(selected), customer_type=selected.customer_type)
-        if not saved:
-            initial["email"] = request.user.email
-            if not selected:
-                initial.update(shipping_first_name=request.user.first_name, shipping_last_name=request.user.last_name)
+    initial.setdefault("customer_type", request.GET.get("customer_type") or Order.CustomerType.PRIVATE)
+    initial["save_address"] = draft.get("save_address", False)
+    addresses = list(request.user.saved_addresses.all()) if request.user.is_authenticated else []
+    selected_id = request.GET.get("saved_address") or draft.get("saved_address")
+    if request.method == "POST":
+        selected_id = request.POST.get("saved_address")
+    selected = next((address for address in addresses if str(address.pk) == selected_id), None)
+    if not saved and not selected_id and not request.GET.get("customer_type") and request.method == "GET":
+        selected = next((address for address in addresses if address.is_default), None)
 
-    customer_type = selected.customer_type if selected else request.GET.get("customer_type") or saved.get("customer_type")
+    saved_addresses = {}
+    for address in addresses:
+        values = {**address_values(address), "customer_type": address.customer_type}
+        values["separate_billing"] = any(
+            values[field] != values["shipping_" + field.removeprefix("billing_")]
+            for field in BILLING_ADDRESS_FIELDS
+        )
+        saved_addresses[str(address.pk)] = values
+
+    if request.user.is_authenticated and not saved:
+        initial.update(email=request.user.email, shipping_first_name=request.user.first_name,
+                       shipping_last_name=request.user.last_name)
+    if selected and (request.GET.get("saved_address") or not saved):
+        initial.update(saved_addresses[str(selected.pk)])
+    elif saved:
+        initial["separate_billing"] = draft.get("separate_billing", any(
+            saved.get(field, "") != saved.get("shipping_" + field.removeprefix("billing_"), "")
+            for field in BILLING_ADDRESS_FIELDS
+        ))
+
+    data = None
+    if request.method == "POST":
+        data = request.POST.copy()
+        if "customer_type" not in data:
+            data["customer_type"] = initial["customer_type"]
+    form = CheckoutForm(data, initial=initial, user=request.user)
     page_context = {
         **context, "saved_addresses": addresses, "selected_address": selected,
-        "type_form": CustomerTypeForm(initial={"customer_type": customer_type}),
+        "saved_address_values": saved_addresses,
     }
-    if customer_type not in Order.CustomerType.values:
-        return render(request, "shop/checkout.html", page_context)
-    initial["save_address"] = draft.get("save_address", False)
-    form = CheckoutForm(
-        request.POST if request.method == "POST" else None, initial=initial,
-        customer_type=customer_type, user=request.user,
-    )
     if request.method == "POST":
         if form.is_valid():
             save_address = form.cleaned_data.get("save_address", False)
-            details = {key: str(value) for key, value in form.cleaned_data.items() if key != "save_address"}
-            details["customer_type"] = customer_type
+            details = {
+                key: str(value) for key, value in form.cleaned_data.items()
+                if key not in {"save_address", "separate_billing"}
+            }
             request.session["checkout_draft"] = {
                 "owner": checkout_owner(request), "details": details, "reference": str(uuid4()),
                 "save_address": save_address,
+                "separate_billing": form.cleaned_data["separate_billing"],
+                "saved_address": str(selected.pk) if selected else "",
             }
             return redirect("shop:checkout_shipping")
         messages.error(request, _("Controlla i dati di spedizione evidenziati prima di continuare."))
