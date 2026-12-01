@@ -167,7 +167,23 @@ summary { cursor: pointer; }
 .single > div { max-width: 52rem; margin: auto; }
 .photos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .photos img { width: 100%; height: 100%; max-height: 32rem; object-fit: contain; }
-.gallery-section img { aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery-track {
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.gallery-track img {
+  flex: 0 0 clamp(14rem, 72vw, 21rem);
+  width: clamp(14rem, 72vw, 21rem);
+  max-width: none;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--line);
+}
+.gallery-toggle { margin-top: .5rem; min-width: 2.75rem; }
+.gallery-toggle[hidden] { display: none; }
 .site-footer { background: var(--ink); color: #fff; padding-block: 2rem; }
 .site-footer p { margin: .25rem 0; }
 .site-footer a { color: #f2d165; }
