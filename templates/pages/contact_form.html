@@ -1,4 +1,4 @@
-{% load i18n %}<section class="wrap narrow page">
+{% load i18n %}<div class="editorial wrap narrow">
   <h2>{% translate "Scrivici" %}</h2>
   <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Invia" %}</button></form>
-</section>
+</div>
