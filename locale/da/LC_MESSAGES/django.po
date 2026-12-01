@@ -1339,3 +1339,12 @@ msgstr "Kurven kunne ikke opdateres."
 
 msgid "Dettagli"
 msgstr "Detaljer"
+
+msgid "Disponibilità"
+msgstr "Tilgængelighed"
+
+msgid "Disponibili"
+msgstr "På lager"
+
+msgid "Non disponibili"
+msgstr "Ikke tilgængelige"

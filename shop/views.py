@@ -40,6 +40,12 @@ def catalog(request, slug=None):
     products = Product.objects.filter(active=True)
     if category:
         products = products.filter(categories=category)
+    availability = request.GET.get("availability")
+    can_buy = Q(available=True, stock_quantity__gt=0)
+    if availability == "available":
+        products = products.filter(can_buy)
+    elif availability == "unavailable":
+        products = products.exclude(can_buy)
     query = request.GET.get("q", "").strip()
     if query:
         # La query resta la stessa quando il visitatore cambia lingua.
@@ -48,7 +54,8 @@ def catalog(request, slug=None):
             matches |= Q(**{f"name_{code}__icontains": query}) | Q(**{f"description_{code}__icontains": query})
         products = products.filter(matches)
     return render(request, "shop/catalog.html", {
-        "products": products, "categories": Category.objects.all(), "category": category, "query": query,
+        "products": products, "categories": Category.objects.all(), "category": category,
+        "query": query, "availability": availability,
     })
 
 

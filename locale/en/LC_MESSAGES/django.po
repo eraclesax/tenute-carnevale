@@ -1342,3 +1342,12 @@ msgstr "Could not update the cart."
 
 msgid "Dettagli"
 msgstr "Details"
+
+msgid "Disponibilità"
+msgstr "Availability"
+
+msgid "Disponibili"
+msgstr "In stock"
+
+msgid "Non disponibili"
+msgstr "Unavailable"

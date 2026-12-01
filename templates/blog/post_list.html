@@ -3,12 +3,9 @@
 {% block content %}
 <div class="wrap page">
   <h1>Blog</h1>
-  <form class="blog-filters" method="get" action="{% url 'blog:list' %}">
+  <form class="blog-filters" data-auto-filter method="get" action="{% url 'blog:list' %}">
     {{ filters.as_p }}
-    <button type="submit">{% translate "Filtra" %}</button>
-    {% if request.GET.topic or request.GET.date %}
-      <a href="{% url 'blog:list' %}">{% translate "Azzera filtri" %}</a>
-    {% endif %}
+    <noscript><button type="submit">{% translate "Filtra" %}</button></noscript>
   </form>
   <div class="blog-list">
     {% for post in object_list %}
@@ -48,4 +45,9 @@
     </nav>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/auto-filters.js' %}" defer></script>
 {% endblock %}

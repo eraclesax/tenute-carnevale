@@ -2,7 +2,7 @@
 {% block title %}{{ category.name|default:"Shop" }} | Tenute Carnevale{% endblock %}
 {% block content %}<div class="wrap page catalog-page">
   <h1>{{ category.name|default:"Shop" }}</h1>
-  <form class="catalog-filters" method="get" action="{% url 'shop:catalog' %}">
+  <form class="catalog-filters" data-auto-filter method="get" action="{% url 'shop:catalog' %}">
     <p>
       <label for="catalog-category">{% translate "Categoria" %}</label>
       <select id="catalog-category" name="category">
@@ -13,11 +13,15 @@
       </select>
     </p>
     <p>
-      <label for="cerca">{% translate "Cerca prodotti" %}</label>
-      <input id="cerca" type="search" name="q" value="{{ query }}">
+      <label for="catalog-availability">{% translate "Disponibilità" %}</label>
+      <select id="catalog-availability" name="availability">
+        <option value="">{% translate "Tutti i prodotti" %}</option>
+        <option value="available"{% if availability == "available" %} selected{% endif %}>{% translate "Disponibili" %}</option>
+        <option value="unavailable"{% if availability == "unavailable" %} selected{% endif %}>{% translate "Non disponibili" %}</option>
+      </select>
     </p>
-    <button type="submit">{% translate "Filtra" %}</button>
-    {% if category or query %}<a href="{% url 'shop:catalog' %}">{% translate "Azzera filtri" %}</a>{% endif %}
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    <noscript><button type="submit">{% translate "Filtra" %}</button></noscript>
   </form>
   <div class="cards product-cards catalog-product-cards">
     {% for item in products %}
@@ -28,5 +32,6 @@
 
 {% block scripts %}
   {{ block.super }}
+  <script src="{% static 'site/auto-filters.js' %}" defer></script>
   <script src="{% static 'site/catalog-cart.js' %}" defer></script>
 {% endblock %}

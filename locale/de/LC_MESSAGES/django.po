@@ -1374,3 +1374,12 @@ msgstr "Der Warenkorb konnte nicht aktualisiert werden."
 
 msgid "Dettagli"
 msgstr "Details"
+
+msgid "Disponibilità"
+msgstr "Verfügbarkeit"
+
+msgid "Disponibili"
+msgstr "Auf Lager"
+
+msgid "Non disponibili"
+msgstr "Nicht verfügbar"
