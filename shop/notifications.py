@@ -5,18 +5,24 @@ from mail.utils import admin_recipients, deliver_mail
 from .models import Order
 
 
-def notify_customer(order):
-    """Prepara e programma la notifica al cliente in base allo stato dell’ordine."""
+def notify_customer(order, *, payment_received=False):
+    """Programma la notifica per lo stato dell’ordine o per l’incasso del contrassegno."""
     if not order.email:
         return
     with override(order.language):
         reference = order.code
-        if order.status == Order.Status.RECEIVED:
+        if payment_received:
+            subject = _("Pagamento confermato")
+            body = _("Abbiamo ricevuto il pagamento in contrassegno per l’ordine %(reference)s.") % {"reference": reference}
+        elif order.status == Order.Status.RECEIVED:
             subject = _("Ordine accettato") if order.accepted_at else _("Ordine ricevuto")
             body = (
                 _("Abbiamo accettato il tuo ordine %(reference)s.") if order.accepted_at
                 else _("Abbiamo ricevuto l’ordine %(reference)s. Ti comunicheremo l’esito della revisione.")
             ) % {"reference": reference}
+        elif order.status == Order.Status.PROCESSING and order.payment_method == "cash_on_delivery":
+            subject = _("Ordine in elaborazione")
+            body = _("Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna.") % {"reference": reference}
         elif order.status == Order.Status.PROCESSING:
             subject = _("Pagamento confermato")
             body = _("Abbiamo confermato il pagamento. Il tuo ordine %(reference)s è in elaborazione.") % {

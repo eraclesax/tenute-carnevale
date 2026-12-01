@@ -13,9 +13,13 @@ def next_step(order):
     if order.status == Order.Status.RECEIVED:
         if not order.accepted_at:
             return "accept"
+        if order.payment_method == "cash_on_delivery":
+            return "prepare_cash_on_delivery"
         return "confirm_payment" if order.payment_method != "stripe" else None
     if order.status == Order.Status.PROCESSING:
         return "ship"
+    if order.status == Order.Status.SHIPPED and order.payment_method == "cash_on_delivery" and not order.payment_confirmed_at:
+        return "confirm_cash_on_delivery"
     return None
 
 
@@ -28,8 +32,20 @@ def advance_order(order, step, *, notify, tracking_number=""):
         pending = pending.filter(status=Order.Status.RECEIVED, accepted_at__isnull=True)
         fields = {"accepted_at": now}
     elif step == "confirm_payment":
-        pending = pending.filter(status=Order.Status.RECEIVED, accepted_at__isnull=False).exclude(payment_method="stripe")
+        pending = pending.filter(
+            status=Order.Status.RECEIVED, accepted_at__isnull=False,
+        ).exclude(payment_method__in=["stripe", "cash_on_delivery"])
         fields = {"status": Order.Status.PROCESSING, "payment_confirmed_at": now, "stock_reserved": False}
+    elif step == "prepare_cash_on_delivery":
+        pending = pending.filter(
+            status=Order.Status.RECEIVED, accepted_at__isnull=False, payment_method="cash_on_delivery",
+        )
+        fields = {"status": Order.Status.PROCESSING}
+    elif step == "confirm_cash_on_delivery":
+        pending = pending.filter(
+            status=Order.Status.SHIPPED, payment_method="cash_on_delivery", payment_confirmed_at__isnull=True,
+        )
+        fields = {"payment_confirmed_at": now, "stock_reserved": False}
     elif step == "ship":
         pending = pending.filter(status=Order.Status.PROCESSING)
         fields = {"status": Order.Status.SHIPPED, "shipped_at": now, "tracking_number": tracking_number}
@@ -39,7 +55,7 @@ def advance_order(order, step, *, notify, tracking_number=""):
         return False
     if notify:
         order.refresh_from_db()
-        notify_customer(order)
+        notify_customer(order, payment_received=step == "confirm_cash_on_delivery")
     return True
 
 

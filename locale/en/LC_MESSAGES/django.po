@@ -1465,3 +1465,26 @@ msgstr "Thank you for your purchase!"
 
 msgid "Importo da versare"
 msgstr "Amount to transfer"
+
+msgid "Contrassegno"
+msgstr "Cash on delivery"
+
+msgid "Supplemento contrassegno"
+msgstr "Cash on delivery fee"
+
+msgid "Pagherai alla consegna."
+msgstr "You will pay on delivery."
+
+msgid "Importo da pagare alla consegna"
+msgstr "Amount due on delivery"
+
+#, python-format
+msgid "Abbiamo ricevuto il pagamento in contrassegno per l’ordine %(reference)s."
+msgstr "We have received the cash on delivery payment for order %(reference)s."
+
+msgid "Ordine in elaborazione"
+msgstr "Order being processed"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna."
+msgstr "Your order %(reference)s is being processed. You will pay on delivery."

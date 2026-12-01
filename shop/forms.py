@@ -108,4 +108,3 @@ class ShippingMethodForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["method"].choices = choices
         self.fields["payment"].choices = payment_choices
-        self.fields["payment"].required = bool(payment_choices)

@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django_countries.fields import CountryField
 
@@ -65,12 +65,19 @@ class ServizioSpedizione(models.Model):
     corriere = models.CharField(max_length=120)
     nome = models.CharField(max_length=120)
     attivo = models.BooleanField(default=False)
+    permette_contrassegno = models.BooleanField("Permette pagamento in contrassegno", default=False)
+    contrassegno_quota_fissa = models.DecimalField("quota fissa contrassegno (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
+    contrassegno_percentuale = models.DecimalField("quota percentuale contrassegno (%)", max_digits=4, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))], help_text="Inserisci 2,50 per indicare il 2,50%.")
 
     class Meta:
         verbose_name = "servizio di spedizione"
         verbose_name_plural = "servizi di spedizione"
         constraints = [
             models.UniqueConstraint(fields=("corriere", "nome"), name="servizio_unico_per_corriere"),
+            models.CheckConstraint(
+                condition=models.Q(contrassegno_quota_fissa__gte=0, contrassegno_percentuale__gte=0, contrassegno_percentuale__lt=100),
+                name="servizio_quote_contrassegno_valide",
+            ),
         ]
 
     def __str__(self):

@@ -10,6 +10,7 @@ from django.urls import reverse
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 from .models import Category, FasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
+from .order_workflow import advance_order, next_step
 
 
 def make_package(*products, **options):
@@ -387,6 +388,51 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.payment_method, "bank_transfer")
         self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertEqual(order.shipping_cost, Decimal("9.00"))
+
+
+    def test_cash_on_delivery_uses_selected_service_and_rounded_costs(self):
+        OrderSettings.objects.create(round_checkout_costs=True)
+        self.package.costo = Decimal("1.50")
+        self.package.save(update_fields=["costo"])
+        self.rate.importo = Decimal("7.50")
+        self.rate.save(update_fields=["importo"])
+        service = ServizioSpedizione.objects.create(
+            corriere="Corriere", nome="Contrassegno", attivo=True, permette_contrassegno=True,
+            contrassegno_quota_fissa=Decimal("1.00"), contrassegno_percentuale=Decimal("10.00"),
+        )
+        TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, importo=Decimal("7.50"))
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        page = self.client.get(self.shipping)
+        methods = {rate.servizio_id: key for key, rate in page.context["quotes"].items()}
+        incompatible = self.client.post(self.shipping, {
+            "method": methods[self.rate.servizio_id], "payment": "cash_on_delivery",
+        })
+        self.assertIn("payment", incompatible.context["form"].errors)
+        self.assertFalse(Order.objects.exists())
+        confirmation = reverse("shop:payment_complete")
+        self.assertRedirects(self.client.post(self.shipping, {
+            "method": methods[service.pk], "payment": "cash_on_delivery",
+        }), confirmation)
+        order = Order.objects.get()
+        self.assertEqual(order.payment_method, "cash_on_delivery")
+        self.assertEqual(order.packing_cost, Decimal("2.00"))
+        self.assertEqual(order.shipping_cost, Decimal("10.00"))
+        self.assertEqual(order.payment_fee, Decimal("4.00"))
+        self.assertEqual(order.total, Decimal("34.00"))
+        self.assertIsNone(order.payment_confirmed_at)
+        self.assertContains(self.client.get(confirmation), "34,00 EUR")
+        for step in ("prepare_cash_on_delivery", "ship", "confirm_cash_on_delivery"):
+            self.assertEqual(next_step(order), step)
+            self.assertTrue(advance_order(order, step, notify=False))
+            order.refresh_from_db()
+            if step != "confirm_cash_on_delivery":
+                self.assertIsNone(order.payment_confirmed_at)
+        self.assertEqual(order.status, Order.Status.SHIPPED)
+        self.assertIsNotNone(order.payment_confirmed_at)
+        self.assertIsNone(next_step(order))
 
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")

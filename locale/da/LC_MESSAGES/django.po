@@ -1462,3 +1462,26 @@ msgstr "Tak for dit køb!"
 
 msgid "Importo da versare"
 msgstr "Beløb til overførsel"
+
+msgid "Contrassegno"
+msgstr "Betaling ved levering"
+
+msgid "Supplemento contrassegno"
+msgstr "Gebyr for betaling ved levering"
+
+msgid "Pagherai alla consegna."
+msgstr "Du betaler ved levering."
+
+msgid "Importo da pagare alla consegna"
+msgstr "Beløb til betaling ved levering"
+
+#, python-format
+msgid "Abbiamo ricevuto il pagamento in contrassegno per l’ordine %(reference)s."
+msgstr "Vi har modtaget betalingen ved levering for ordre %(reference)s."
+
+msgid "Ordine in elaborazione"
+msgstr "Ordren behandles"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna."
+msgstr "Din ordre %(reference)s behandles. Du betaler ved levering."

@@ -28,6 +28,6 @@ class TariffaSpedizioneInline(admin.TabularInline):
 
 @admin.register(ServizioSpedizione)
 class ServizioSpedizioneAdmin(admin.ModelAdmin):
-    list_display = ("corriere", "nome", "attivo")
-    list_filter = ("attivo",)
+    list_display = ("corriere", "nome", "attivo", "permette_contrassegno")
+    list_filter = ("attivo", "permette_contrassegno")
     inlines = (TariffaSpedizioneInline,)
