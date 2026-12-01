@@ -1270,3 +1270,48 @@ msgstr ""
 " antioxidants. Given its <a href=\"%(analysis_url)s\">high antioxidant "
 "content</a> and high smoke point (around 210°C), it can also be used for "
 "<b>frying</b>."
+
+msgid "Argomento"
+msgstr "Topic"
+
+msgid "Tutti gli argomenti"
+msgstr "All topics"
+
+msgid "Data di pubblicazione"
+msgstr "Publication date"
+
+msgid "Filtra"
+msgstr "Filter"
+
+msgid "Azzera filtri"
+msgstr "Clear filters"
+
+msgid "Autore non indicato"
+msgstr "Author not listed"
+
+msgid "Senza argomento"
+msgstr "No topic"
+
+msgid "Mi piace"
+msgstr "Like"
+
+msgid "Condivisioni"
+msgstr "Shares"
+
+msgid "Vai all’articolo"
+msgstr "Read article"
+
+msgid "Nessun articolo corrisponde ai filtri."
+msgstr "No posts match the filters."
+
+msgid "Accedi per mettere Mi piace"
+msgstr "Sign in to like"
+
+msgid "Link copiato."
+msgstr "Link copied."
+
+msgid "Impossibile copiare il link."
+msgstr "Could not copy the link."
+
+msgid "Condividi"
+msgstr "Share"

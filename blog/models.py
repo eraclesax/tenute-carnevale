@@ -3,10 +3,24 @@ from django.db import models
 from django.urls import reverse
 
 
+class Topic(models.Model):
+    name = models.CharField("nome", max_length=120)
+    slug = models.SlugField(unique=True, max_length=120)
+
+    class Meta:
+        ordering = ("name", "pk")
+
+    def __str__(self):
+        return self.name
+
+
 class Post(models.Model):
     title = models.CharField("titolo", max_length=220)
     slug = models.SlugField(unique=True, max_length=220)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    topic = models.ForeignKey(Topic, null=True, blank=True, on_delete=models.SET_NULL, related_name="posts")
+    likes = models.PositiveIntegerField("mi piace", default=0, editable=False)
+    shares = models.PositiveIntegerField("condivisioni", default=0, editable=False)
     excerpt = models.TextField("estratto", blank=True)
     body = models.TextField("testo")
     image = models.ImageField("immagine", upload_to="blog/", blank=True)
@@ -24,29 +38,13 @@ class Post(models.Model):
         return reverse("pages:legacy_post", args=[self.slug])
 
 
-class CaratteristicaPost(models.Model):
-    nome = models.CharField(max_length=120, unique=True)
+class PostLike(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
     class Meta:
-        ordering = ("nome",)
-        verbose_name = "caratteristica articolo"
-        verbose_name_plural = "caratteristiche articolo"
-
-    def __str__(self):
-        return self.nome
-
-
-class ValoreCaratteristicaPost(models.Model):
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="caratteristiche")
-    caratteristica = models.ForeignKey(CaratteristicaPost, on_delete=models.PROTECT)
-    valore = models.TextField()
-
-    class Meta:
-        ordering = ("caratteristica__nome",)
-        verbose_name = "valore della caratteristica"
-        verbose_name_plural = "valori delle caratteristiche"
         constraints = [
-            models.UniqueConstraint(fields=("post", "caratteristica"), name="caratteristica_unica_per_post"),
+            models.UniqueConstraint(fields=("post", "user"), name="unique_blog_post_like"),
         ]
 
 

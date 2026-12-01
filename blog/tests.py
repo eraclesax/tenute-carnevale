@@ -1,8 +1,10 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import escape
 
-from .models import CaratteristicaPost, Commento, Post, ValoreCaratteristicaPost
+from .models import Commento, Post, Topic
 
 
 class PublicBlogTests(TestCase):
@@ -19,12 +21,9 @@ class PublicBlogTests(TestCase):
         self.assertEqual(self.client.get(post.get_absolute_url()).status_code, 404)
         self.assertEqual(self.client.get(reverse("blog:detail", args=[post.slug])).status_code, 404)
 
-    def test_post_characteristics_and_comment_moderation(self):
+    def test_comment_moderation(self):
         post = Post.objects.get(slug="cantinando-barile")
-        trait = CaratteristicaPost.objects.create(nome="Località")
-        ValoreCaratteristicaPost.objects.create(post=post, caratteristica=trait, valore="Barile, Basilicata")
         url = post.get_absolute_url()
-        self.assertContains(self.client.get(url), "Barile, Basilicata")
         response = self.client.post(url, {
             "nome_utente": "Maria", "email": "maria@example.com", "descrizione": "Bellissimo evento",
             "approvato": "true",
@@ -37,3 +36,31 @@ class PublicBlogTests(TestCase):
         comment.save()
         self.assertContains(self.client.get(url), comment.descrizione)
         self.assertNotContains(self.client.get(url), comment.email)
+
+    def test_blog_filters_by_topic_and_date_and_counts_approved_comments(self):
+        post = Post.objects.get(slug="cantinando-barile")
+        post.topic = Topic.objects.create(name="Eventi", slug="eventi")
+        post.save(update_fields=["topic"])
+        for approved in (True, False):
+            Commento.objects.create(post=post, nome_utente="Maria", email="maria@example.com",
+                                    descrizione="Commento", approvato=approved)
+        url = reverse("blog:list")
+        date = timezone.localtime(post.published_at).date().isoformat()
+        response = self.client.get(url, {"topic": "eventi", "date": date})
+        self.assertEqual(list(response.context["object_list"]), [post])
+        self.assertEqual(response.context["object_list"][0].comment_count, 1)
+        response = self.client.get(url, {"topic": "eventi", "date": "2000-01-01"})
+        self.assertFalse(response.context["object_list"])
+
+    def test_like_counts_once_and_share_updates_the_total(self):
+        post = Post.objects.get(slug="cantinando-barile")
+        like_url = reverse("blog:like", args=[post.slug])
+        self.assertEqual(self.client.post(like_url).status_code, 302)
+        self.client.force_login(get_user_model().objects.create_user("maria"))
+        for _ in range(2):
+            self.assertRedirects(self.client.post(like_url), f"{post.get_absolute_url()}#reazioni")
+        share_url = reverse("blog:share", args=[post.slug])
+        self.assertEqual(self.client.get(share_url).status_code, 405)
+        self.assertEqual(self.client.post(share_url).json(), {"shares": 1})
+        post.refresh_from_db()
+        self.assertEqual((post.likes, post.shares), (1, 1))

@@ -1,22 +1,51 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}Blog | Tenute Carnevale{% endblock %}
-{% block content %}<div class="wrap page">
+{% block content %}
+<div class="wrap page">
   <h1>Blog</h1>
-  <div class="cards">
+  <form class="blog-filters" method="get" action="{% url 'blog:list' %}">
+    {{ filters.as_p }}
+    <button type="submit">{% translate "Filtra" %}</button>
+    {% if request.GET.topic or request.GET.date %}
+      <a href="{% url 'blog:list' %}">{% translate "Azzera filtri" %}</a>
+    {% endif %}
+  </form>
+  <div class="blog-list">
     {% for post in object_list %}
-      <article class="card">
-        {% if post.image %}<img src="{{ post.image.url }}" alt="" loading="lazy">{% endif %}
-        <div>
-          <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time></p>
+      <article class="blog-card">
+        <a class="blog-card-image" href="{{ post.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+          {% if post.image %}
+            <img src="{{ post.image.url }}" alt="" loading="lazy" decoding="async">
+          {% else %}
+            <img src="{% static 'site/photos/vulture-volcano-scaled-550ca24.webp' %}" alt="" loading="lazy" decoding="async">
+          {% endif %}
+        </a>
+        <div class="blog-card-content">
           <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-          <p>{{ post.excerpt|default:post.body|truncatewords:25 }}</p>
+          <div class="blog-meta">
+            <span>{% if post.author %}{{ post.author.get_full_name|default:post.author.get_username }}{% else %}{% translate "Autore non indicato" %}{% endif %}</span>
+            <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>
+            {% if post.topic %}<a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% else %}<span>{% translate "Senza argomento" %}</span>{% endif %}
+          </div>
+          <div class="blog-metrics">
+            <span><span class="visually-hidden">{% translate "Commenti" %}</span>{% include "blog/icon.html" with icon="comment" only %} {{ post.comment_count }}</span>
+            <span><span class="visually-hidden">{% translate "Mi piace" %}</span>{% include "blog/icon.html" with icon="like" only %} {{ post.likes }}</span>
+            <span><span class="visually-hidden">{% translate "Condivisioni" %}</span>{% include "blog/icon.html" with icon="share" only %} {{ post.shares }}</span>
+          </div>
+          <p>{% if post.excerpt %}{{ post.excerpt|striptags }}{% else %}{{ post.body|striptags|truncatewords:30 }}{% endif %}</p>
+          <a class="button blog-read" href="{{ post.get_absolute_url }}">{% translate "Vai all’articolo" %}</a>
         </div>
       </article>
-    {% empty %}<p>{% translate "Non ci sono ancora articoli pubblicati." %}</p>{% endfor %}
+    {% empty %}
+      <p>{% if request.GET.topic or request.GET.date %}{% translate "Nessun articolo corrisponde ai filtri." %}{% else %}{% translate "Non ci sono ancora articoli pubblicati." %}{% endif %}</p>
+    {% endfor %}
   </div>
-  {% if is_paginated %}<nav aria-label="{% translate 'Paginazione' %}">
-    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Precedente" %}</a>{% endif %}
-    <span>{% blocktranslate with page=page_obj.number total=paginator.num_pages %}Pagina {{ page }} di {{ total }}{% endblocktranslate %}</span>
-    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Successiva" %}</a>{% endif %}
-  </nav>{% endif %}
-</div>{% endblock %}
+  {% if is_paginated %}
+    <nav class="blog-pagination" aria-label="{% translate 'Paginazione' %}">
+      {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">{% translate "Precedente" %}</a>{% endif %}
+      <span>{% blocktranslate with page=page_obj.number total=paginator.num_pages %}Pagina {{ page }} di {{ total }}{% endblocktranslate %}</span>
+      {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">{% translate "Successiva" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

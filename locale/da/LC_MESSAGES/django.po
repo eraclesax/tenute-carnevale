@@ -1267,3 +1267,48 @@ msgstr ""
 "antioxidanterne. Med sit <a href=\"%(analysis_url)s\">høje indhold af "
 "antioxidanter</a> og høje røgpunkt (ca. 210 °C) kan den også bruges til "
 "<b>stegning</b>."
+
+msgid "Argomento"
+msgstr "Emne"
+
+msgid "Tutti gli argomenti"
+msgstr "Alle emner"
+
+msgid "Data di pubblicazione"
+msgstr "Udgivelsesdato"
+
+msgid "Filtra"
+msgstr "Filtrér"
+
+msgid "Azzera filtri"
+msgstr "Nulstil filtre"
+
+msgid "Autore non indicato"
+msgstr "Forfatter ikke angivet"
+
+msgid "Senza argomento"
+msgstr "Intet emne"
+
+msgid "Mi piace"
+msgstr "Synes godt om"
+
+msgid "Condivisioni"
+msgstr "Delinger"
+
+msgid "Vai all’articolo"
+msgstr "Læs artiklen"
+
+msgid "Nessun articolo corrisponde ai filtri."
+msgstr "Ingen artikler matcher filtrene."
+
+msgid "Accedi per mettere Mi piace"
+msgstr "Log ind for at synes godt om"
+
+msgid "Link copiato."
+msgstr "Link kopieret."
+
+msgid "Impossibile copiare il link."
+msgstr "Linket kunne ikke kopieres."
+
+msgid "Condividi"
+msgstr "Del"

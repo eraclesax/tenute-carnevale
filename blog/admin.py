@@ -1,25 +1,23 @@
 from django.contrib import admin
-from modeltranslation.admin import TranslationTabularInline
 
 from config.translation_admin import LocalizedContentAdmin
 
-from .models import CaratteristicaPost, Commento, Post, ValoreCaratteristicaPost
+from .models import Commento, Post, Topic
 
 
-class ValoreCaratteristicaPostInline(TranslationTabularInline):
-    model = ValoreCaratteristicaPost
-    extra = 0
+@admin.register(Topic)
+class TopicAdmin(LocalizedContentAdmin):
+    prepopulated_fields = {"slug": ("name",)}
 
 
 @admin.register(Post)
 class PostAdmin(LocalizedContentAdmin):
-    list_display = ("title", "author", "published_at")
+    list_display = ("title", "author", "topic", "published_at", "likes", "shares")
+    list_filter = ("topic", "published_at")
+    list_select_related = ("author", "topic")
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "body")
-    inlines = (ValoreCaratteristicaPostInline,)
-
-
-admin.site.register(CaratteristicaPost, LocalizedContentAdmin)
+    readonly_fields = ("likes", "shares")
 
 
 @admin.register(Commento)

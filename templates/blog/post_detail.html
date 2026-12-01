@@ -1,17 +1,30 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{{ post.title }} | Tenute Carnevale{% endblock %}
 {% block content %}<article class="wrap narrow page">
   <a href="{% url 'blog:list' %}">Blog</a>
   <h1>{{ post.title }}</h1>
-  <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}</p>
+  <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}{% if post.topic %} · <a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% endif %}</p>
   {% if post.image %}<img src="{{ post.image.url }}" alt="">{% endif %}
   {{ post.body|linebreaks }}
-  {% if specs %}
-    <section class="detail-section">
-      <h2>{% translate "Caratteristiche" %}</h2>
-      {% include "characteristics.html" %}
-    </section>
-  {% endif %}
+  <div id="reazioni" class="blog-reactions">
+    {% if liked %}
+      <span>{% include "blog/icon.html" with icon="like" only %} {% translate "Mi piace" %} · {{ post.likes }}</span>
+    {% elif request.user.is_authenticated %}
+      <form method="post" action="{% url 'blog:like' post.slug %}">
+        {% csrf_token %}
+        <button class="button blog-read">{% include "blog/icon.html" with icon="like" only %} {% translate "Mi piace" %} · {{ post.likes }}</button>
+      </form>
+    {% else %}
+      <a class="button blog-read" href="{% url 'accounts:login' %}?next={{ post.get_absolute_url|urlencode }}">{% include "blog/icon.html" with icon="like" only %} {% translate "Accedi per mettere Mi piace" %} · {{ post.likes }}</a>
+    {% endif %}
+    <form class="blog-share" action="{% url 'blog:share' post.slug %}" method="post"
+          data-link="{{ post.get_absolute_url }}" data-copied="{% translate 'Link copiato.' %}"
+          data-error="{% translate 'Impossibile copiare il link.' %}">
+      {% csrf_token %}
+      <button class="button blog-read" type="submit" disabled>{% include "blog/icon.html" with icon="share" only %} {% translate "Condividi" %} · <span>{{ post.shares }}</span></button>
+    </form>
+    <output class="blog-share-status" aria-live="polite"></output>
+  </div>
   <section id="commenti" class="detail-section">
     <h2>{% translate "Commenti" %}</h2>
     {% for comment in comments %}
@@ -30,3 +43,8 @@
     </form>
   </section>
 </article>{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/blog-share.js' %}" defer></script>
+{% endblock %}

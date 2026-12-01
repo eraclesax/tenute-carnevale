@@ -1,20 +1,40 @@
 from django.contrib import messages
-from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import Count, F, Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
-from .forms import CommentoForm
-from .models import Post
+from .forms import CommentoForm, PostFilterForm
+from .models import Post, PostLike
 
 
 class PublishedPosts:
     def get_queryset(self):
-        return Post.objects.filter(published_at__lte=timezone.now()).select_related("author")
+        return Post.objects.filter(published_at__lte=timezone.now()).select_related("author", "topic")
 
 
 class PostList(PublishedPosts, ListView):
     paginate_by = 12
+
+    def get_queryset(self):
+        self.filters = PostFilterForm(self.request.GET)
+        posts = super().get_queryset().annotate(
+            comment_count=Count("commenti", filter=Q(commenti__approvato=True)),
+        )
+        self.filters.is_valid()
+        if topic := self.filters.cleaned_data.get("topic"):
+            posts = posts.filter(topic=topic)
+        if date := self.filters.cleaned_data.get("date"):
+            posts = posts.filter(published_at__date=date)
+        return posts
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(filters=self.filters, **kwargs)
 
 
 class PostDetail(PublishedPosts, DetailView):
@@ -23,7 +43,10 @@ class PostDetail(PublishedPosts, DetailView):
         if "comment_form" not in context:
             context["comment_form"] = CommentoForm()
         context["comments"] = self.object.commenti.filter(approvato=True)
-        context["specs"] = self.object.caratteristiche.select_related("caratteristica")
+        context["liked"] = (
+            self.request.user.is_authenticated
+            and PostLike.objects.filter(post=self.object, user=self.request.user).exists()
+        )
         return context
 
     def post(self, request, *args, **kwargs):
@@ -36,3 +59,23 @@ class PostDetail(PublishedPosts, DetailView):
             messages.success(request, _("Commento ricevuto e in attesa di moderazione."))
             return redirect(f"{self.object.get_absolute_url()}#commenti")
         return self.render_to_response(self.get_context_data(comment_form=form))
+
+@login_required
+@require_POST
+@transaction.atomic
+def like_post(request, slug):
+    """Registra un Mi piace per utente e articolo pubblicato e torna alla scheda."""
+    post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
+    _, created = PostLike.objects.get_or_create(post=post, user=request.user)
+    if created:
+        Post.objects.filter(pk=post.pk).update(likes=F("likes") + 1)
+    return redirect(f"{post.get_absolute_url()}#reazioni")
+
+
+@require_POST
+def share_post(request, slug):
+    """Registra una condivisione per lo slug pubblicato e restituisce il totale in JSON."""
+    post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
+    Post.objects.filter(pk=post.pk).update(shares=F("shares") + 1)
+    post.refresh_from_db(fields=["shares"])
+    return JsonResponse({"shares": post.shares})

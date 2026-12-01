@@ -1302,3 +1302,48 @@ msgstr ""
 "roh, um die Antioxidantien zu erhalten. Dank seines <a "
 "href=\"%(analysis_url)s\">hohen Gehalts an Antioxidantien</a> und seines "
 "hohen Rauchpunkts (etwa 210 °C) eignet es sich auch zum <b>Frittieren</b>."
+
+msgid "Argomento"
+msgstr "Thema"
+
+msgid "Tutti gli argomenti"
+msgstr "Alle Themen"
+
+msgid "Data di pubblicazione"
+msgstr "Veröffentlichungsdatum"
+
+msgid "Filtra"
+msgstr "Filtern"
+
+msgid "Azzera filtri"
+msgstr "Filter zurücksetzen"
+
+msgid "Autore non indicato"
+msgstr "Kein Autor angegeben"
+
+msgid "Senza argomento"
+msgstr "Ohne Thema"
+
+msgid "Mi piace"
+msgstr "Gefällt mir"
+
+msgid "Condivisioni"
+msgstr "Geteilt"
+
+msgid "Vai all’articolo"
+msgstr "Artikel lesen"
+
+msgid "Nessun articolo corrisponde ai filtri."
+msgstr "Keine Artikel entsprechen den Filtern."
+
+msgid "Accedi per mettere Mi piace"
+msgstr "Zum Liken anmelden"
+
+msgid "Link copiato."
+msgstr "Link kopiert."
+
+msgid "Impossibile copiare il link."
+msgstr "Der Link konnte nicht kopiert werden."
+
+msgid "Condividi"
+msgstr "Teilen"
