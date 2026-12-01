@@ -35,10 +35,10 @@
               data-loading="{% translate 'Aggiunta in corso…' %}" data-error="{% translate 'Impossibile aggiornare il carrello.' %}">
           {% csrf_token %}
           <div class="quantity-control">
-            <button type="button" data-quantity-step="1" aria-label="{% translate 'Aumenta quantità' %}" hidden>+</button>
+            <button type="button" data-quantity-step="-1" aria-label="{% translate 'Aumenta quantità' %}" hidden>-</button>
             <label class="visually-hidden" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>
             {{ form.quantity }}
-            <button type="button" data-quantity-step="-1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>−</button>
+            <button type="button" data-quantity-step="1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>+</button>
           </div>
           <button type="submit">{% translate "Aggiungi al carrello" %}</button>
           <a class="button catalog-checkout" href="{% url 'shop:checkout' %}" hidden>{% translate "Vai al checkout" %}</a>

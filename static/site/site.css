@@ -649,14 +649,19 @@ main:has(.product-detail) { background: #fff; }
   border-top: 1px solid var(--line);
 }
 .product-tab-list a {
-  position: relative; padding: .75rem 1rem; text-decoration: none; color: var(--ink);
-  text-align: center; border-bottom: 1px solid var(--line);
+  position: relative; 
+  padding: .75rem 1rem; 
+  text-decoration: none; 
+  color: var(--ink);
+  text-align: center; 
+  border-bottom: 1px solid var(--line);
+  text-transform: uppercase;
 }
 @media (min-width: 46rem) {
   .product-tab-list { display: flex; flex-wrap: wrap; margin-inline: 0; border-top: 0; }
 }
 .product-tab-list a::before, .product-tab-list a::after {
-  content: ""; height: 2px; position: absolute; inset-inline: 1rem;
+  content: ""; height: 2px; position: absolute; inset-inline: 5rem;
   background: #000; transform: scaleX(0); transform-origin: left center; transition: transform .22s ease;
 }
 .product-tab-list a::before { top: 0; }
