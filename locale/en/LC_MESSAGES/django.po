@@ -1399,3 +1399,6 @@ msgstr "Continue to shipping methods"
 
 msgid "Questo campo è obbligatorio."
 msgstr "This field is required."
+
+msgid "Inserisci almeno un recapito tra email e numero di telefono."
+msgstr "Enter at least one contact method: email or phone number."

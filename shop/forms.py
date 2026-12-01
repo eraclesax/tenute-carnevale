@@ -43,16 +43,17 @@ class CheckoutForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields.pop("billing_first_name")
-        self.fields.pop("billing_last_name")
-        for field in (*BILLING_ADDRESS_FIELDS, *BUSINESS_FIELDS):
+        self.fields["email"].required = False
+        for field in SHIPPING_FIELDS:
+            self.fields[field].required = True
+        for field in (*BILLING_ADDRESS_FIELDS, *BUSINESS_FIELDS, *PRIVATE_FIELDS):
             self.fields[field].required = False
         if user is None or not user.is_authenticated:
             self.fields.pop("save_address")
 
         if self.is_bound:
             data = self.data.copy()
-            ignored = BUSINESS_FIELDS if data.get("customer_type") != "business" else ("billing_tax_id",)
+            ignored = BUSINESS_FIELDS if data.get("customer_type") != "business" else PRIVATE_FIELDS
             if not self.fields["separate_billing"].widget.value_from_datadict(data, self.files, "separate_billing"):
                 ignored = (*ignored, *BILLING_ADDRESS_FIELDS)
             for field in ignored:
@@ -68,15 +69,21 @@ class CheckoutForm(forms.ModelForm):
         return [self[field] for field in BILLING_ADDRESS_FIELDS]
 
     @property
+    def private_fields(self):
+        return [self[field] for field in PRIVATE_FIELDS]
+
+    @property
     def business_fields(self):
         return [self[field] for field in BUSINESS_FIELDS]
 
     def clean(self):
         data = super().clean()
+        if not (data.get("email") or data.get("phone")) and not ({"email", "phone"} & self.errors.keys()):
+            self.add_error(None, _("Inserisci almeno un recapito tra email e numero di telefono."))
+
+        required = []
         if data.get("separate_billing"):
-            for field in ("billing_address_line_1", "billing_city", "billing_country"):
-                if not data.get(field) and field not in self.errors:
-                    self.add_error(field, _("Questo campo è obbligatorio."))
+            required.extend(BILLING_ADDRESS_FIELDS)
         else:
             for field in BILLING_ADDRESS_FIELDS:
                 shipping_field = "shipping_" + field.removeprefix("billing_")
@@ -84,14 +91,12 @@ class CheckoutForm(forms.ModelForm):
                     data[field] = data[shipping_field]
 
         if data.get("customer_type") == "business":
-            for field in ("billing_company_name", "billing_vat_number"):
-                if not data.get(field) and field not in self.errors:
-                    self.add_error(field, _("Questo campo è obbligatorio."))
+            required.extend(BUSINESS_FIELDS)
         elif data.get("customer_type") == "private":
-            data["billing_first_name"] = data.get("shipping_first_name", "")
-            data["billing_last_name"] = data.get("shipping_last_name", "")
-            if str(data.get("billing_country", "")) == "IT" and not data.get("billing_tax_id") and "billing_tax_id" not in self.errors:
-                self.add_error("billing_tax_id", _("Inserisci il codice fiscale per la fatturazione in Italia."))
+            required.extend(PRIVATE_FIELDS)
+        for field in required:
+            if not data.get(field) and field not in self.errors:
+                self.add_error(field, _("Questo campo è obbligatorio."))
         return data
 
 

@@ -220,12 +220,14 @@ class CheckoutFormTests(TestCase):
             "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
             "shipping_address_line_1": "Via Roma 25", "shipping_city": "Barile",
             "shipping_country": "IT", "shipping_postal_code": "85022",
+            "shipping_region": "Potenza", "shipping_address_line_2": "Piano 1",
             "billing_address_line_1": "Via Roma 25", "billing_city": "Barile", "billing_country": "IT",
+            "billing_region": "Potenza", "billing_postal_code": "85022", "billing_address_line_2": "Piano 1",
         }
 
     def test_guest_order_snapshots_addresses_items_and_shipping(self):
         url = self.checkout + "?customer_type=private"
-        self.assertContains(self.client.post(url, self.address), "Inserisci il codice fiscale")
+        self.assertIn("billing_tax_id", self.client.post(url, self.address).context["form"].errors)
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
             "billing_tax_id": "TESTCF", "billing_company_name": "Ignorata",
@@ -256,6 +258,32 @@ class CheckoutFormTests(TestCase):
         self.assertContains(self.client.get(self.payment), "28,00")
         self.assertRedirects(Client().get(self.payment), self.checkout, fetch_redirect_response=False)
 
+    def test_phone_only_checkout_and_alternative_billing_validation(self):
+        details = {
+            **self.address, "email": "", "customer_type": "private",
+            "billing_first_name": "Anna", "billing_last_name": "Verdi", "billing_tax_id": "TESTCF",
+            "billing_company_name": "Da ignorare", "billing_address_line_1": "Da ignorare",
+        }
+        no_contact = self.client.post(self.checkout, {**details, "phone": ""})
+        self.assertContains(no_contact, "Inserisci almeno un recapito")
+        separate = self.client.post(self.checkout, {**details, "separate_billing": "on", "billing_region": ""})
+        self.assertIn("billing_region", separate.context["form"].errors)
+        missing_recipient = self.client.post(self.checkout, {
+            **details, "customer_type": "business", "billing_vat_number": "IT123",
+        })
+        self.assertIn("billing_recipient_code", missing_recipient.context["form"].errors)
+
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.email, "")
+        self.assertEqual(order.phone, details["phone"])
+        self.assertEqual((order.billing_first_name, order.billing_last_name), ("Anna", "Verdi"))
+        self.assertEqual(order.billing_address_line_1, order.shipping_address_line_1)
+        self.assertEqual(order.billing_company_name, "")
+
     def test_stock_change_rolls_back_the_whole_order(self):
         other_item = Product.objects.create(
             name="Olio", slug="olio", price=10, active=True, available=True, stock_quantity=1,
@@ -264,7 +292,7 @@ class CheckoutFormTests(TestCase):
         self.package.prodotti.add(other_item)
         self.client.post(other_item.get_absolute_url(), {"quantity": 1})
         url = self.checkout + "?customer_type=business"
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
 
@@ -288,7 +316,7 @@ class CheckoutFormTests(TestCase):
         page = self.client.get(url)
         self.assertContains(page, 'name="billing_vat_number"')
         self.assertEqual(page.context["form"]["customer_type"].value(), "business")
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
@@ -300,7 +328,7 @@ class CheckoutFormTests(TestCase):
     def test_zero_weight_uses_lowest_weight_band_without_a_flat_rate(self):
         Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=0)
         url = self.checkout + "?customer_type=business"
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         quotes = self.client.get(self.shipping).context["quotes"]
         self.assertEqual([rate.importo for rate in quotes.values()], [Decimal("5.00")])
@@ -316,7 +344,7 @@ class CheckoutFormTests(TestCase):
         self.package.prodotti.add(new_item)
         self.client.post(new_item.get_absolute_url(), {"quantity": 1})
         url = self.checkout + "?customer_type=business"
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         self.assertFalse(self.client.get(self.shipping).context["quotes"])
 
@@ -334,7 +362,7 @@ class CheckoutFormTests(TestCase):
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
         details = {
             **self.address, "shipping_country": "DK", "billing_country": "DK", "separate_billing": "on",
-            "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
         }
         url = self.checkout + "?customer_type=private"
         self.assertRedirects(self.client.post(url, details), self.shipping)
@@ -357,7 +385,7 @@ class CheckoutFormTests(TestCase):
     def test_receipt_review_and_admin_transition_notifications(self):
         OrderSettings.objects.create(auto_accept_orders=False, notification_email="orders@example.com")
         url = self.checkout + "?customer_type=business"
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.client.post(url, details)
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
         with self.captureOnCommitCallbacks(execute=True):
@@ -401,7 +429,7 @@ class CheckoutFormTests(TestCase):
         url = self.checkout + "?customer_type=business"
         details = {
             **self.address, "billing_company_name": "Azienda SRL",
-            "billing_vat_number": "IT123", "save_address": "on",
+            "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234", "save_address": "on",
         }
         self.assertRedirects(self.client.post(url, details), self.shipping)
         self.assertFalse(user.saved_addresses.exists())
@@ -435,7 +463,7 @@ class CheckoutFormTests(TestCase):
         cart = self.client.get(reverse("shop:cart"))
         self.assertEqual(cart.context["packing_cost"], Decimal("3.50"))
         url = self.checkout + "?customer_type=business"
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123"}
+        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         shipping = self.client.get(self.shipping)
         self.assertContains(shipping, "10,50")

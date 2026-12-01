@@ -8,7 +8,8 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
     <fieldset class="address-fields">
-      <legend>{% translate "Contatti" %}</legend>
+      <legend>{% translate "Contatti" %} *</legend>
+      <p class="checkout-contact-help">{% translate "Inserisci almeno un recapito tra email e numero di telefono." %}</p>
       <p>{{ form.email.label_tag }} {{ form.email }} {{ form.email.errors }}</p>
       <p>{{ form.phone.label_tag }} {{ form.phone }} {{ form.phone.errors }}</p>
     </fieldset>
@@ -25,24 +26,24 @@
     {% endif %}
     <fieldset class="address-fields">
       <legend>{% translate "Spedizione" %}</legend>
-      {% for field in form.shipping_fields %}<p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+      {% for field in form.shipping_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
     </fieldset>
     <fieldset>
       <legend>{% translate "Dati di fatturazione" %}</legend>
       {{ form.customer_type.errors }}
       <div class="checkout-customer-type">{{ form.customer_type }}</div>
       <div data-billing-type="private">
-        <p>{{ form.billing_tax_id.label_tag }} {{ form.billing_tax_id }} {{ form.billing_tax_id.errors }}</p>
+        {% for field in form.private_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
       </div>
       <div data-billing-type="business">
-        {% for field in form.business_fields %}<p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+        {% for field in form.business_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
       </div>
     </fieldset>
     <fieldset>
       <legend>{% translate "Indirizzo di fatturazione" %}</legend>
       <p>{{ form.separate_billing }} {{ form.separate_billing.label_tag }}</p>
       <div class="checkout-billing-address" data-billing-address>
-        {% for field in form.billing_address_fields %}<p>{{ field.label_tag }} {{ field }} {{ field.errors }}</p>{% endfor %}
+        {% for field in form.billing_address_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
       </div>
     </fieldset>
     {% if form.save_address %}<p>{{ form.save_address }} {{ form.save_address.label_tag }}</p>{% endif %}

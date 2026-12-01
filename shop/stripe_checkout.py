@@ -81,7 +81,7 @@ def start_checkout(order):
             "adaptive_pricing": {"enabled": False},
             "client_reference_id": reference,
             "metadata": {"tenute_order_reference": reference},
-            "customer_email": order.email,
+            **({"customer_email": order.email} if order.email else {}),
             "success_url": return_url,
             "cancel_url": return_url,
             "expires_at": int(expires_at.timestamp()),

@@ -7,6 +7,8 @@ from .models import Order
 
 def notify_customer(order):
     """Prepara e programma la notifica al cliente in base allo stato dell’ordine."""
+    if not order.email:
+        return
     with override(order.language):
         reference = str(order.reference)
         if order.status == Order.Status.RECEIVED:
