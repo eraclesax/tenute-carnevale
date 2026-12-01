@@ -4,7 +4,7 @@ from django.contrib import admin, messages
 from django.urls import reverse
 from django.utils.html import format_html
 
-from .models import Mail
+from .models import Mail, NotificationSettings
 
 
 @admin.register(Mail)
@@ -39,3 +39,16 @@ class MailAdmin(admin.ModelAdmin):
             message.retry = 0
             message.rendered = False
             message.save()
+
+
+@admin.register(NotificationSettings)
+class NotificationSettingsAdmin(admin.ModelAdmin):
+    fields = ("email_on_comment", "email_on_review")
+
+    def has_add_permission(self, request):
+        """Consente di creare la configurazione quando non esiste ancora."""
+        return super().has_add_permission(request) and not NotificationSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        """Impedisce di eliminare la configurazione dall’admin."""
+        return False

@@ -121,3 +121,17 @@ class Mail(models.Model):
         self.refresh_from_db()
         add_log(level=2, custom_message=f"Email {self.pk} accettata dal backend di invio.")
         return True
+
+
+class NotificationSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    email_on_comment = models.BooleanField("ricevi email alla ricezione di commenti", default=False)
+    email_on_review = models.BooleanField("ricevi email alla ricezione di recensioni", default=False)
+
+    class Meta:
+        verbose_name = "notifiche"
+        verbose_name_plural = "notifiche"
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="unique_notification_settings")]
+
+    def __str__(self):
+        return "Notifiche"

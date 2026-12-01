@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from config.reactions import reaction_visitor
+from mail.notifications import notify_feedback
 
 from .forms import CommentoForm, PostFilterForm
 from .models import Post, PostLike, PostShare
@@ -53,7 +54,12 @@ class PostDetail(PublishedPosts, DetailView):
         if form.is_valid():
             comment = form.save(commit=False)
             comment.post = self.object
-            comment.save()
+            with transaction.atomic():
+                comment.save()
+                notify_feedback(
+                    "email_on_comment", "Nuovo commento · Tenute Carnevale",
+                    f"Hai ricevuto un commento all’articolo «{self.object.title}».",
+                )
             messages.success(request, _("Commento ricevuto e in attesa di moderazione."))
             return redirect(f"{self.object.get_absolute_url()}#commenti")
         return self.render_to_response(self.get_context_data(comment_form=form))

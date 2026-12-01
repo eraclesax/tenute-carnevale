@@ -6,10 +6,14 @@ from django.core.mail import EmailMessage
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+
+from blog.models import Post
 
 from logger.models import Logger
+from shop.models import Product
 
-from .models import Mail
+from .models import Mail, NotificationSettings
 from .utils import deliver_mail
 
 
@@ -58,3 +62,42 @@ class MailTests(TestCase):
         self.assertNotIn("To", mail.outbox[0].extra_headers)
         self.assertEqual(direct.to, ["original@example.com"])
         self.assertEqual(archived.to, ["customer@example.com"])
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    ADMINS=[("Admin", "moderazione@example.com")],
+)
+class FeedbackNotificationTests(TestCase):
+    def test_admin_groups_settings(self):
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        response = self.client.get(reverse("admin:settings_index"))
+        groups = response.context["app_list"]
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["name"], "Impostazioni")
+        self.assertEqual([model["name"] for model in groups[0]["models"]], ["Ordini e pagamenti", "Notifiche"])
+        self.assertEqual(groups[0]["models"][0]["admin_url"], reverse("admin:shop_ordersettings_changelist"))
+        self.assertContains(self.client.get(reverse("admin:mail_notificationsettings_add")), "Ricevi email alla ricezione di commenti")
+
+    def test_comment_and_review_notifications_are_independent(self):
+        product = Product.objects.create(name="Vino della casa", slug="vino-della-casa", price=10, active=True)
+        post = Post.objects.create(title="Visita in cantina", slug="visita-in-cantina", published_at=timezone.now())
+        feedback = {"nome_utente": "Maria", "email": "maria@example.com", "descrizione": "Grazie!"}
+        review = {**feedback, "action": "review", "rating": 5}
+
+        prefs = NotificationSettings.objects.create(email_on_comment=True)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(post.get_absolute_url(), feedback)
+            self.client.post(product.get_absolute_url(), review)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["moderazione@example.com"])
+        self.assertIn(post.title, mail.outbox[0].body)
+
+        prefs.email_on_comment = False
+        prefs.email_on_review = True
+        prefs.save()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(post.get_absolute_url(), feedback)
+            self.client.post(product.get_absolute_url(), review)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn(product.name, mail.outbox[1].body)

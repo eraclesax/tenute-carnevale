@@ -1,8 +1,6 @@
-from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.utils.translation import gettext as _, override
 
-from mail.utils import deliver_mail
+from mail.utils import admin_recipients, deliver_mail
 
 from .models import Order
 
@@ -39,14 +37,7 @@ def notify_customer(order):
 
 def notify_store(order, config):
     """Programma l’avviso di nuovo ordine all’indirizzo configurato per il negozio."""
-    if config.notification_email:
-        recipients = [config.notification_email]
-    else:
-        recipients = [email for _, email in settings.ADMINS if email]
-        if not recipients:
-            recipients = list(get_user_model().objects.filter(
-                is_active=True, is_superuser=True,
-            ).exclude(email="").values_list("email", flat=True).distinct())
+    recipients = [config.notification_email] if config.notification_email else admin_recipients()
     if recipients:
         deliver_mail(
             "Nuovo ordine · Tenute Carnevale", f"Ordine {order.reference} ricevuto.",

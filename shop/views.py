@@ -22,6 +22,7 @@ from django_countries.fields import Country
 from accounts.address_book import address_values, save_order_address
 from accounts.forms import CustomerTypeForm
 from config.reactions import reaction_visitor
+from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
@@ -67,7 +68,12 @@ def product(request, slug):
     if review_post and review_form.is_valid():
         review = review_form.save(commit=False)
         review.prodotto = item
-        review.save()
+        with transaction.atomic():
+            review.save()
+            notify_feedback(
+                "email_on_review", "Nuova recensione · Tenute Carnevale",
+                f"Hai ricevuto una recensione per il prodotto «{item.name}».",
+            )
         messages.success(request, _("Recensione ricevuta e in attesa di moderazione."))
         return redirect(f"{item.get_absolute_url()}#recensioni")
 
