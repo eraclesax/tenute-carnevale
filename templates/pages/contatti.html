@@ -1,35 +1,48 @@
 {% extends "base.html" %}{% load i18n %}{% load static %}
 {% block title %}{% translate "Contatti" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<section class="hero"><div class="wrap">
-<h1>{% translate "CONTATTI" %}</h1> </div></section>
-<section class="editorial single wrap">
-<div>
-<h2>{% translate "Siamo a Barile, piccola comunità ai piedi del Monte Vulture" %}</h2>
-<p>{% translate "Vieni a trovarci! Compila il modulo di contatto in basso, o" %} <a href="https://wa.me/393472951853">{% translate "contattaci via WhatsApp" %}</a>{% translate ", per organizzare una visita guidata nella nostra cantina o una passeggiata tra i nostri vigneti ed oliveti." %}</p> </div>
+<section class="hero about-hero"><div class="wrap">
+<h1>{% translate "CONTATTI" %}</h1> </div>
+  {% include "pages/home_divider.html" %}
 </section>
-<section class="editorial single wrap">
-<div>
-<p>{% translate "Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi nostri prodotti?" %} <br/>{% translate "Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei nostri canali social." %} </p>
-<h2>{% translate "CONTATTI RAPIDI" %}</h2>
-<p>{% translate "Azienda Agricola Andrea Carnevale" %}<br/>C.da Macarico Piccolo<br/>Barile (PZ) – 85022</p>
-<ul>
-<li>
-<a href="mailto:info@tenute-carnevale.it">
-
-<i></i>
-info@tenute-carnevale.it
-</a>
-</li>
-<li>
-<a href="tel:+393472951853">
-
-<i></i>
-347 2951853
-</a>
-</li>
-</ul>
+<div class="home-bands about-bands">
+  <section class="home-band">
+    <div class="editorial single wrap">
+      <div>
+      <h2>{% translate "Siamo a Barile, piccola comunità ai piedi del Monte Vulture" %}</h2>
+      <p>{% translate "Vieni a trovarci! Compila il modulo di contatto in basso, o" %} <a href="https://wa.me/393472951853">{% translate "contattaci via WhatsApp" %}</a>{% translate ", per organizzare una visita guidata nella nostra cantina o una passeggiata tra i nostri vigneti ed oliveti." %}</p> </div>
+    </div>
+  </section>
+  <section class="home-band">
+    {% include "pages/home_divider.html" %}
+    <div class="editorial single wrap">
+      <div>
+      <p>{% translate "Vuoi contattarci per maggiori informazioni sulla nostra azienda e suoi nostri prodotti?" %} <br/>{% translate "Compila il modulo con i tuoi dati di contatto, oppure utilizza uno dei nostri canali social." %} </p>
+      <h2>{% translate "CONTATTI RAPIDI" %}</h2>
+      <p>{% translate "Azienda Agricola Andrea Carnevale" %}<br/>C.da Macarico Piccolo<br/>Barile (PZ) – 85022</p>
+      <ul>
+      <li>
+      <a href="mailto:info@tenute-carnevale.it">
+      info@tenute-carnevale.it
+      </a>
+      </li>
+      <li>
+      <a href="tel:+393472951853">
+      347 2951853
+      </a>
+      </li>
+      </ul>
+      </div>
+    </div>
+  </section>
+  <section class="home-band">
+    {% include "pages/home_divider.html" %}
+    {% include "pages/contact_form.html" %}
+  </section>
 </div>
-</section>
-{% include "pages/contact_form.html" %}
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/home-editorial.js' %}" defer></script>
 {% endblock %}
