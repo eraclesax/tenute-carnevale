@@ -2,7 +2,10 @@
 {% block title %}{% translate "Esito del pagamento" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page checkout-page">
-  {% if bank_transfer %}
+  {% if cash_on_delivery %}
+    <h1><span class="payment-check" aria-hidden="true">✓</span> {% translate "Ordine ricevuto" %}</h1>
+    <p>{% translate "Pagherai alla consegna." %} {% translate "Grazie per il tuo acquisto!" %} <span aria-hidden="true">😊</span></p>
+  {% elif bank_transfer %}
     <h1><span class="payment-check" aria-hidden="true">✓</span> {% translate "Ordine ricevuto" %}</h1>
     <p>{% translate "L’ordine è stato ricevuto e verrà elaborato alla ricezione del bonifico." %}</p>
     <p>{% translate "Grazie per il tuo acquisto!" %} <span aria-hidden="true">😊</span></p>
@@ -22,7 +25,10 @@
   {% endif %}
 
   <p>{% translate "Riferimento ordine" %} {{ order.code }}</p>
-  {% if bank_transfer %}
+  {% if cash_on_delivery %}
+    <p>{% translate "Supplemento contrassegno" %} · {{ order.payment_fee|floatformat:2 }} {{ order.currency }}</p>
+    <p><strong>{% translate "Importo da pagare alla consegna" %} · {{ order.total|floatformat:2 }} {{ order.currency }}</strong></p>
+  {% elif bank_transfer %}
     <h2>{% translate "Istruzioni per il bonifico" %}</h2>
     <dl>
       <dt>{% translate "Beneficiario" %}</dt><dd>{{ beneficiary }}</dd>

@@ -12,6 +12,9 @@
   </ul>
   <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ carrier_cost|floatformat:2 }} €</p>
   <p>{% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
+  {% if order.payment_method == "cash_on_delivery" %}
+    <p>{% translate "Supplemento contrassegno" %} · {{ order.payment_fee|floatformat:2 }} €</p>
+  {% endif %}
   <p><strong>{% translate "Totale con spedizione" %} {{ order.total }} €</strong></p>
   <h2>{% translate "Metodi di pagamento" %}</h2>
   {% if preferred_payment %}<p>{% translate "Metodo di pagamento" %} · {{ preferred_payment }}</p>{% endif %}

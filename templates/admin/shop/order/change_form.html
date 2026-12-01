@@ -5,6 +5,8 @@
       <h2>
         {% if order_step == "accept" %}Accetta l’ordine
         {% elif order_step == "confirm_payment" %}Conferma il pagamento e passa a In elaborazione
+        {% elif order_step == "prepare_cash_on_delivery" %}Passa a In elaborazione
+        {% elif order_step == "confirm_cash_on_delivery" %}Conferma l’incasso del contrassegno
         {% else %}Segna l’ordine come spedito{% endif %}
       </h2>
       <form method="post" action="{% url 'admin:shop_order_advance' original.pk %}">

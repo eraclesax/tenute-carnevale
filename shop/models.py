@@ -276,6 +276,8 @@ class Order(AddressDetails):
     stripe_payment_intent_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     stripe_started_at = models.DateTimeField(null=True, blank=True, editable=False)
     shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
+    packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
+    payment_fee = models.DecimalField("supplemento contrassegno", max_digits=20, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
 
@@ -301,7 +303,7 @@ class Order(AddressDetails):
 
     @property
     def total(self):
-        return self.subtotal + self.shipping_cost
+        return self.subtotal + self.shipping_cost + self.payment_fee
 
     def __str__(self):
         return self.code
@@ -352,6 +354,7 @@ class StripeRefund(models.Model):
 
 class OrderSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    round_checkout_costs = models.BooleanField("Arrotondare costi di spedizione, confezionamento, contrassegno", default=False)
     bank_transfer_enabled = models.BooleanField("bonifico bancario attivo", default=False)
     stripe_enabled = models.BooleanField("Stripe Checkout attivo", default=False)
     bank_transfer_iban = models.CharField("IBAN", max_length=34, blank=True)

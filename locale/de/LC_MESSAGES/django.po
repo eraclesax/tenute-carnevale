@@ -1501,3 +1501,26 @@ msgstr "Vielen Dank für Ihren Einkauf!"
 
 msgid "Importo da versare"
 msgstr "Zu überweisender Betrag"
+
+msgid "Contrassegno"
+msgstr "Nachnahme"
+
+msgid "Supplemento contrassegno"
+msgstr "Nachnahmegebühr"
+
+msgid "Pagherai alla consegna."
+msgstr "Sie zahlen bei Lieferung."
+
+msgid "Importo da pagare alla consegna"
+msgstr "Bei Lieferung zu zahlender Betrag"
+
+#, python-format
+msgid "Abbiamo ricevuto il pagamento in contrassegno per l’ordine %(reference)s."
+msgstr "Wir haben die Nachnahmezahlung für die Bestellung %(reference)s erhalten."
+
+msgid "Ordine in elaborazione"
+msgstr "Bestellung in Bearbeitung"
+
+#, python-format
+msgid "Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna."
+msgstr "Ihre Bestellung %(reference)s wird bearbeitet. Sie zahlen bei Lieferung."
