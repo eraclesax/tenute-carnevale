@@ -4,7 +4,7 @@
 <div class="wrap narrow page">
   {% include "accounts/navigation.html" %}
   <h1>{% translate "Dettagli ordine" %}</h1>
-  <p>{% translate "Riferimento ordine" %} · {{ order.reference }}</p>
+  <p>{% translate "Riferimento ordine" %} · {{ order.code }}</p>
   <p><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time> · {{ order.get_status_display }}</p>
   <ul class="cart-lines">
     {% for line in order.lines.all %}

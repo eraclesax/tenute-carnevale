@@ -3,7 +3,7 @@
 {% block content %}
 <div class="wrap narrow page checkout-page">
   <h1>{% translate "Pagamento" %}</h1>
-  <p>{% translate "Riferimento ordine" %} {{ order.reference }}</p>
+  <p>{% translate "Riferimento ordine" %} {{ order.code }}</p>
   <p>{{ order.get_status_display }}</p>
   <ul>
     {% for line in order.lines.all %}
@@ -21,7 +21,7 @@
     <h3>{% translate "Istruzioni per il bonifico" %}</h3>
     <p>{% translate "Beneficiario" %} · {{ beneficiary }}</p>
     <p>IBAN · {{ iban }}</p>
-    <p>{% translate "Causale" %} · {{ order.reference }}</p>
+    <p>{% translate "Causale" %} · {{ order.code }}</p>
     <p>{% translate "L’ordine è in attesa di pagamento." %}</p>
   {% elif bank_transfer_available or stripe_available %}
     <form method="post">

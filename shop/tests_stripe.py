@@ -81,7 +81,12 @@ class StripeCheckoutTests(TestCase):
             "client_reference_id": reference, "mode": "payment", "currency": "eur",
             "amount_total": 2950, "payment_status": "paid", "status": "complete",
         })
-        self.assertContains(self.client.get(success), "Pagamento completato")
+        response = self.client.get(success)
+        self.assertContains(response, "Pagamento completato")
+        self.assertContains(response, self.order.code)
+        self.assertContains(response, "✓")
+        self.assertContains(response, "😊")
+        self.assertNotContains(response, str(self.order.reference))
         self.assertRedirects(self.client.get(self.payment), success)
         self.assertRedirects(self.client.get(incomplete), success)
 

@@ -441,7 +441,7 @@ class CheckoutFormTests(TestCase):
         order = user.orders.get()
         address.shipping_address_line_1 = "Via Nuova 1"
         address.save()
-        self.assertContains(self.client.get(reverse("accounts:orders")), str(order.reference))
+        self.assertContains(self.client.get(reverse("accounts:orders")), order.code)
         order_url = reverse("accounts:order_detail", args=[order.reference])
         self.assertContains(self.client.get(order_url), "Via Roma 25")
         self.client.post(self.item.get_absolute_url(), {"quantity": 1})

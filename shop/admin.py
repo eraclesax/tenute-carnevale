@@ -127,9 +127,9 @@ class StripeRefundInline(admin.TabularInline):
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     change_form_template = "admin/shop/order/change_form.html"
-    list_display = ("reference", "created_at", "email", "customer_type", "status", "total")
+    list_display = ("code", "created_at", "email", "customer_type", "status", "total")
     list_filter = ("status", "customer_type")
-    search_fields = ("reference", "email", "shipping_last_name", "billing_company_name")
+    search_fields = ("code", "reference", "email", "shipping_last_name", "billing_company_name")
     inlines = (OrderLineInline, OrderPackageInline, StripeRefundInline)
 
     @admin.display(description="Totale rimborsato (Stripe)")

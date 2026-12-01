@@ -1,3 +1,5 @@
+import secrets
+import string
 import uuid
 from decimal import Decimal
 
@@ -6,7 +8,7 @@ from django.conf import settings
 from accounts.models import AddressDetails
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import IntegrityError, models, router, transaction
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django_countries import countries
@@ -237,6 +239,12 @@ class Recensione(models.Model):
         return f"{self.nome_utente} · {self.prodotto}"
 
 
+def generate_order_code():
+    """Genera un codice d’ordine di sei caratteri alfanumerici."""
+    alphabet = string.ascii_uppercase + string.digits
+    return "".join(secrets.choice(alphabet) for _ in range(6))
+
+
 class Order(AddressDetails):
     class Status(models.TextChoices):
         RECEIVED = "received", _("Ricevuto")
@@ -246,6 +254,7 @@ class Order(AddressDetails):
         DELETED = "deleted", _("Eliminato")
 
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    code = models.CharField("riferimento ordine", max_length=6, unique=True, default=generate_order_code, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.RECEIVED)
     user = models.ForeignKey(
@@ -275,12 +284,27 @@ class Order(AddressDetails):
         verbose_name = "ordine"
         verbose_name_plural = "ordini"
 
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            return super().save(*args, **kwargs)
+
+        database = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        for _attempt in range(5):
+            try:
+                with transaction.atomic(using=database):
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                if not type(self).objects.using(database).filter(code=self.code).exists():
+                    raise
+                self.code = generate_order_code()
+        raise IntegrityError("Impossibile assegnare un riferimento ordine univoco.")
+
     @property
     def total(self):
         return self.subtotal + self.shipping_cost
 
     def __str__(self):
-        return str(self.reference)
+        return self.code
 
 
 class OrderLine(models.Model):

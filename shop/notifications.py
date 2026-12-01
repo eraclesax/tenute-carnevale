@@ -10,7 +10,7 @@ def notify_customer(order):
     if not order.email:
         return
     with override(order.language):
-        reference = str(order.reference)
+        reference = order.code
         if order.status == Order.Status.RECEIVED:
             subject = _("Ordine accettato") if order.accepted_at else _("Ordine ricevuto")
             body = (
@@ -42,6 +42,6 @@ def notify_store(order, config):
     recipients = [config.notification_email] if config.notification_email else admin_recipients()
     if recipients:
         deliver_mail(
-            "Nuovo ordine · Tenute Carnevale", f"Ordine {order.reference} ricevuto.",
+            "Nuovo ordine · Tenute Carnevale", f"Ordine {order.code} ricevuto.",
             recipients, after_commit=True,
         )

@@ -7,7 +7,7 @@
   <ul class="cart-lines">
     {% for order in page_obj %}
       <li>
-        <a href="{% url 'accounts:order_detail' order.reference %}">{{ order.reference }}</a>
+        <a href="{% url 'accounts:order_detail' order.reference %}">{{ order.code }}</a>
         <div><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time> · {{ order.get_status_display }} · {{ order.total|floatformat:2 }} {{ order.currency }}</div>
       </li>
     {% empty %}

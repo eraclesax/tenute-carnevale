@@ -745,3 +745,5 @@ main:has(.product-detail) { background: #fff; }
 @media (min-width: 46rem) {
   .shipping-addresses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.payment-check { color: #27623a; }
