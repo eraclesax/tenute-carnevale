@@ -170,15 +170,18 @@ summary { cursor: pointer; }
 .gallery-track {
   display: flex;
   gap: .75rem;
+  margin-left: 8%;
+  margin-right: 8%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 .gallery-track img {
   flex: 0 0 clamp(14rem, 72vw, 21rem);
   width: clamp(14rem, 72vw, 21rem);
+  border-radius: 8px 8px 8px 8px;
   max-width: none;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 0.8;
   object-fit: cover;
   background: var(--line);
 }
