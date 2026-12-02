@@ -202,6 +202,7 @@ summary { cursor: pointer; }
     background: #fff;
     box-shadow: 0 .25rem .8rem #211f1d33;
   }
+  .nav-account .nav-submenu { inset-inline-end: 0; }
   .nav-submenu a { color: #9c7000; }
   .nav-submenu a:is(:hover, :focus-visible) { background: #f0eeea; color: #000; }
   .nav-group::details-content {
