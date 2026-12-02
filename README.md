@@ -368,3 +368,19 @@ python manage.py import_italian_localities
 
 Per usare un CSV aggiornato con le stesse colonne, passa il percorso come argomento.
 Il comando aggiunge le combinazioni mancanti e può essere rieseguito senza duplicati.
+
+### Preventivi Ecoparcel
+
+Configura `ECOPARCEL_API_TOKEN` nell'ambiente locale o nel file `.env`
+ignorato da Git. Da una shell in cui hai già caricato le variabili d'ambiente
+e attivato il virtualenv, prova un preventivo per un collo:
+
+```bash
+python manage.py ecoparcel_quote IT DE --weight 2 --length 30 --width 20 --height 15
+```
+
+Peso in kg, dimensioni esterne in cm. Per un pallet, usa `--package-type pallet`.
+Il comando mostra le tariffe del tuo account, con totale, imponibile, IVA e
+tempi stimati. Il preventivo usa i paesi e le dimensioni, mentre l'importo
+definitivo può dipendere dai CAP. La chiamata è di sola lettura e il checkout
+continua a calcolare la spedizione dalle tariffe manuali.
