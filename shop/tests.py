@@ -422,7 +422,7 @@ class CheckoutFormTests(TestCase):
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         quotes = self.client.get(self.shipping).context["quotes"]
-        self.assertEqual([rate.importo for rate in quotes.values()], [Decimal("5.00")])
+        self.assertEqual([rate.amount for rate in quotes.values()], [Decimal("5.00")])
         self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(quotes))}), self.payment)
         self.assertEqual(Order.objects.get().shipping_cost, Decimal("5.00"))
 
@@ -497,7 +497,7 @@ class CheckoutFormTests(TestCase):
         }
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
         page = self.client.get(self.shipping)
-        quotes = {rate.servizio_id: key for key, rate in page.context["quotes"].items()}
+        quotes = {rate.service.pk: key for key, rate in page.context["quotes"].items()}
         self.assertEqual(set(quotes), {unrestricted.pk, allowed.pk})
 
         allowed.prodotti_ammessi.remove(oil)
@@ -514,6 +514,8 @@ class CheckoutFormTests(TestCase):
         service.permette_contrassegno = True
         service.save()
         service.prodotti_ammessi.set([self.item])
+        TariffaSpedizione.objects.filter(servizio=service).delete()
+        PaeseZonaSpedizione.objects.filter(paese="IT").delete()
         fallback = ServizioSpedizione.objects.create(corriere="Manuale", nome="Standard", attivo=True)
         TariffaSpedizione.objects.create(servizio=fallback, zona=self.rate.zona, importo=9)
         details = {
@@ -521,18 +523,25 @@ class CheckoutFormTests(TestCase):
         }
 
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
-        options.side_effect = EcoparcelError("Timeout")
-        page = self.client.get(self.shipping)
-        self.assertEqual([rate.servizio_id for rate in page.context["quotes"].values()], [fallback.pk])
-        options.side_effect = None
         home = EcoparcelRate("door_to_door", Decimal("10"), Decimal("2.20"), Decimal("12.20"), 72)
         locker = EcoparcelRate("door_to_locker", Decimal("5"), Decimal("1.10"), Decimal("6.10"), 72)
         options.return_value = EcoparcelQuote("EUR", (locker, home))
         page = self.client.get(self.shipping)
-        method = next(key for key, rate in page.context["quotes"].items() if rate.servizio_id == service.pk)
+        method = next(key for key, rate in page.context["quotes"].items() if rate.service.pk == service.pk)
+        self.assertEqual({rate.service.pk for rate in page.context["quotes"].values()}, {service.pk})
+        options.assert_called_with("IT", "IT", weight=Decimal("1.600"), length=20, width=20, height=20)
+        PaeseZonaSpedizione.objects.create(paese="IT", zona=self.rate.zona)
+        options.side_effect = EcoparcelError("Timeout")
+        fallback_page = self.client.get(self.shipping)
+        self.assertEqual([rate.service.pk for rate in fallback_page.context["quotes"].values()], [fallback.pk])
+        service.prodotti_ammessi.clear()
+        options.reset_mock()
+        self.assertNotContains(self.client.get(self.shipping), str(service))
+        options.assert_not_called()
+        service.prodotti_ammessi.set([self.item])
+        options.side_effect = None
         self.assertEqual(page.context["quote_details"][method]["carrier_cost"], Decimal("12.20"))
         self.assertEqual(page.context["quote_details"][method]["payments"], [])
-        options.assert_called_with("IT", "IT", weight=Decimal("1.600"), length=20, width=20, height=20)
 
         options.return_value = EcoparcelQuote("EUR", (
             EcoparcelRate("door_to_door", Decimal("11"), Decimal("2.42"), Decimal("13.42"), 72),
@@ -540,7 +549,7 @@ class CheckoutFormTests(TestCase):
         changed = self.client.post(self.shipping, {"method": method})
         self.assertIn("method", changed.context["form"].errors)
         self.assertFalse(Order.objects.exists())
-        method = next(key for key, rate in changed.context["quotes"].items() if rate.servizio_id == service.pk)
+        method = next(key for key, rate in changed.context["quotes"].items() if rate.service.pk == service.pk)
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
         self.assertEqual(Order.objects.get().shipping_cost, Decimal("13.42"))
 
@@ -597,7 +606,7 @@ class CheckoutFormTests(TestCase):
         }
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
         page = self.client.get(self.shipping)
-        methods = {rate.servizio_id: key for key, rate in page.context["quotes"].items()}
+        methods = {rate.service.pk: key for key, rate in page.context["quotes"].items()}
         self.assertEqual(set(page.context["quote_details"][methods[service.pk]]["payments"]), {
             "cash_on_delivery_card", "cash_on_delivery_check",
         })

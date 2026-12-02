@@ -33,7 +33,7 @@ from .models import (
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
-from .shipping import ecoparcel_amount, rounded_checkout_cost, shipping_quotes
+from .shipping import checkout_shipping_quotes, rounded_checkout_cost
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
@@ -381,22 +381,12 @@ def checkout_shipping(request):
     quotes = {}
     quote_details = {}
     payments = {}
-    rates = shipping_quotes(country, lines, packing)
-    live_amount = (
-        ecoparcel_amount(country, lines, packing)
-        if any(rate.servizio.ecoparcel_live_rates and rate.allowed_count for rate in rates) else None
-    )
-    for rate in rates:
-        if rate.servizio.ecoparcel_live_rates:
-            if not rate.allowed_count or live_amount is None:
-                continue
-            carrier_amount = live_amount
-        else:
-            carrier_amount = rate.importo_con_carburante
+    for rate in checkout_shipping_quotes(country, lines, packing):
+        carrier_amount = rate.amount
         carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
         previous_total = base_total + carrier_cost
         available = online_payment_methods(config, previous_total)
-        service = rate.servizio
+        service = rate.service
         if not service.ecoparcel_live_rates:
             for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
                 service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
@@ -405,10 +395,10 @@ def checkout_shipping(request):
                     available.append(method)
         signature = salted_hmac(
             "checkout-quote",
-            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{rate.servizio.ecoparcel_live_rates}|{carrier_amount}|"
+            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.source_key}|{carrier_amount}|"
             f"{carrier_cost}|{context['packing_cost']}|{available}",
         ).hexdigest()
-        key = f"{rate.pk}:{carrier_cost:.2f}:{signature}"
+        key = f"{rate.source_key}:{carrier_cost:.2f}:{signature}"
         quotes[key] = rate
         payments.update((method, PAYMENT_LABELS[method]) for method in available)
         quote_details[key] = {"carrier_cost": carrier_cost, "base_total": previous_total, "payments": available}
@@ -418,7 +408,7 @@ def checkout_shipping(request):
     form = ShippingMethodForm(
         request.POST if request.method == "POST" else None,
         choices=[
-            (key, f"{rate.servizio} — {number_format(quote_details[key]['carrier_cost'], decimal_pos=2)} €")
+            (key, f"{rate.service} — {number_format(quote_details[key]['carrier_cost'], decimal_pos=2)} €")
             for key, rate in quotes.items()
         ],
         payment_choices=list(payments.items()),
@@ -447,7 +437,7 @@ def checkout_shipping(request):
                         "user": request.user if request.user.is_authenticated else None,
                         "language": get_language(),
                         "accepted_at": timezone.now() if config.auto_accept_orders else None,
-                        "shipping_method": str(rate.servizio),
+                        "shipping_method": str(rate.service),
                         "shipping_notes": form.cleaned_data["shipping_notes"],
                         "stock_reserved": True,
                         "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
