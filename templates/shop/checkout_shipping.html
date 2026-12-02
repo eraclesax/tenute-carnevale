@@ -4,6 +4,11 @@
 <div class="wrap page checkout-page shipping-review">
   <h1>{% translate "Spedizione" %}</h1>
   <a class="button blog-read blog-back" href="{% url 'shop:checkout' %}">{% translate "Modifica i dati di spedizione" %}</a>
+  {% if ecoparcel_missing_fields %}
+    {% with fields=ecoparcel_missing_fields|join:", " %}
+      <p>{% blocktranslate %}Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: {{ fields }}.{% endblocktranslate %}</p>
+    {% endwith %}
+  {% endif %}
   <div class="shipping-addresses">
     <section>
       <h2>{% translate "Dati di spedizione" %}</h2>

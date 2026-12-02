@@ -402,7 +402,8 @@ il tipo di collo e gli eventuali servizi aggiuntivi. Per i servizi manuali
 Il checkout invia i dati di spedizione e tutti i colli in una sola bozza.
 Ecoparcel richiede CAP, email e telefono del destinatario. L’importo viene
 ricontrollato prima di creare l’ordine. Le eventuali alternative manuali
-rimangono selezionabili se il preventivo Ecoparcel è indisponibile. Le tratte
+rimangono selezionabili se il preventivo Ecoparcel è indisponibile. Configura
+queste tariffe su servizi di altri corrieri per evitare due prezzi per Ecoparcel. Le tratte
 che richiedono una dichiarazione doganale non ancora compilata non sono quotate.
 
 Nella scheda dell’ordine trovi il riferimento `TC-WEB-…` e, per la modalità

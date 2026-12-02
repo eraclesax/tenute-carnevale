@@ -1613,3 +1613,7 @@ msgstr "Hochgeladen am"
 
 msgid "Download"
 msgstr "Download"
+
+#, python-format
+msgid "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: %(fields)s."
+msgstr "Für ein Ecoparcel-Angebot ergänzen Sie bitte diese Versandangaben: %(fields)s."

@@ -546,6 +546,13 @@ class CheckoutFormTests(TestCase):
 
         live_rate.zona = self.rate.zona
         live_rate.save(update_fields=["zona"])
+        self.assertRedirects(self.client.post(self.checkout, {**details, "phone": ""}), self.shipping)
+        missing = self.client.get(self.shipping)
+        self.assertContains(missing, "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: Numero di telefono.")
+        self.assertEqual([rate.service.pk for rate in missing.context["quotes"].values()], [fallback.pk])
+        options.assert_not_called()
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+
         page = self.client.get(self.shipping)
         method = next(key for key, rate in page.context["quotes"].items() if rate.service.pk == service.pk)
         self.assertEqual({rate.service.pk for rate in page.context["quotes"].values()}, {service.pk, fallback.pk})

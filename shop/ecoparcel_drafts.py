@@ -7,10 +7,17 @@ from itertools import islice
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from product_packaging.ecoparcel import EcoparcelError, save_draft
 
 from .models import EcoparcelDraft
+
+
+class IncompleteEcoparcelDestination(EcoparcelError):
+    def __init__(self, fields):
+        self.labels = tuple(label for _, label in fields)
+        super().__init__("Campi di spedizione Ecoparcel mancanti: " + ", ".join(key for key, _ in fields))
 
 
 def sender_details():
@@ -29,6 +36,16 @@ def sender_details():
 
 def destination_details(details):
     """Traduce i dati di spedizione del checkout nei campi del destinatario Ecoparcel."""
+    required = (
+        ("shipping_first_name", _("Nome")), ("shipping_last_name", _("Cognome")),
+        ("shipping_address_line_1", _("Indirizzo e numero civico")),
+        ("shipping_city", _("Città/Località")), ("shipping_country", _("Paese")),
+        ("shipping_postal_code", _("Codice postale")), ("phone", _("Numero di telefono")), ("email", _("Email")),
+    )
+    missing = [(key, label) for key, label in required if not details.get(key, "").strip()]
+    if missing:
+        raise IncompleteEcoparcelDestination(missing)
+
     destination = {
         "country": details["shipping_country"],
         "contact_name": f"{details['shipping_first_name']} {details['shipping_last_name']}",
@@ -38,8 +55,6 @@ def destination_details(details):
         "phone": details["phone"],
         "email_address": details["email"],
     }
-    if not all(destination.values()):
-        raise EcoparcelError("I campi di spedizione per Ecoparcel sono incompleti.")
     if details["shipping_region"]:
         destination["county"] = details["shipping_region"]
     return destination
@@ -77,8 +92,8 @@ def packed_parcels(lines, packing):
 def quote_draft(service, checkout, lines, packing, *, refresh=False):
     """Restituisce la bozza non pagata e il totale EUR per servizio, recapito e colli del checkout."""
     fields = {
-        "shipper_details": sender_details(),
         "consignee_details": destination_details(checkout["details"]),
+        "shipper_details": sender_details(),
         "parcels": packed_parcels(lines, packing),
         "transportation_type": service.ecoparcel_transportation_type,
         "package_type": service.ecoparcel_package_type,

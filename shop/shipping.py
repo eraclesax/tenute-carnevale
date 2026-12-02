@@ -8,7 +8,7 @@ from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import ServizioSpedizione, TariffaSpedizione
 
 
-from .ecoparcel_drafts import quote_draft
+from .ecoparcel_drafts import IncompleteEcoparcelDestination, quote_draft
 
 
 logger = logging.getLogger(__name__)
@@ -65,17 +65,17 @@ def shipping_quotes(country, lines, packing):
 
 
 def checkout_shipping_quotes(country, lines, packing, checkout, *, refresh=False):
-    """Restituisce preventivi manuali e bozze Ecoparcel valide per il checkout e tutti i suoi colli."""
+    """Restituisce i preventivi disponibili e le etichette dei dati mancanti per Ecoparcel."""
     quotes = [
         ShippingQuote(rate.servizio, rate.importo_con_carburante, f"manual:{rate.pk}")
         for rate in shipping_quotes(country, lines, packing)
     ]
     if not packing:
-        return quotes
+        return quotes, ()
 
     product_ids = {line["product"].pk for line in lines}
     if not product_ids:
-        return quotes
+        return quotes, ()
     coverage = TariffaSpedizione.objects.filter(servizio_id=OuterRef("pk"), zona__paesi__paese=country)
     services = list(ServizioSpedizione.objects.filter(
         Exists(coverage), attivo=True, ecoparcel_live_rates=True,
@@ -85,13 +85,16 @@ def checkout_shipping_quotes(country, lines, packing, checkout, *, refresh=False
     for service in services:
         try:
             draft = quote_draft(service, checkout, lines, packing, refresh=refresh)
+        except IncompleteEcoparcelDestination as exc:
+            logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
+            return quotes, exc.labels
         except EcoparcelError as exc:
             logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
             continue
         quotes.append(ShippingQuote(
             service, draft.amount, f"ecoparcel:{draft.pk}:{draft.fingerprint}", draft.pk, draft.fingerprint,
         ))
-    return quotes
+    return quotes, ()
 
 
 def rounded_checkout_cost(amount, round_to_unit):

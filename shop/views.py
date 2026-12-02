@@ -382,9 +382,10 @@ def checkout_shipping(request):
     quotes = {}
     quote_details = {}
     payments = {}
-    for rate in checkout_shipping_quotes(
+    rates, ecoparcel_missing_fields = checkout_shipping_quotes(
         country, lines, packing, draft, refresh=request.method == "POST",
-    ):
+    )
+    for rate in rates:
         carrier_amount = rate.amount
         carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
         previous_total = base_total + carrier_cost
@@ -489,6 +490,7 @@ def checkout_shipping(request):
         "billing_country": Country(code=draft["details"]["billing_country"]),
         "has_payment_methods": bool(payments),
         "quote_details": quote_details,
+        "ecoparcel_missing_fields": ecoparcel_missing_fields,
         "initial_total": selected_quote["base_total"] if selected_quote else None,
     })
 

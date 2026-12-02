@@ -28,6 +28,17 @@ class TariffaSpedizioneInline(admin.TabularInline):
 
 @admin.register(ServizioSpedizione)
 class ServizioSpedizioneAdmin(admin.ModelAdmin):
+    fieldsets = (
+        (None, {"fields": (
+            "corriere", "nome", "attivo", "prodotti_ammessi",
+            "permette_contrassegno", "contrassegno_carta", "contrassegno_assegno",
+            "coefficiente_pesovolumetrico", "fuel_surcharge",
+        )}),
+        ("API Ecoparcel", {"fields": (
+            "ecoparcel_live_rates", "ecoparcel_transportation_type", "ecoparcel_package_type",
+            "ecoparcel_additional_protection", "ecoparcel_flexible_cancellation",
+        )}),
+    )
     autocomplete_fields = ("prodotti_ammessi",)
     list_display = ("corriere", "nome", "attivo", "permette_contrassegno", "contrassegno_carta", "contrassegno_assegno")
     list_filter = ("attivo", "permette_contrassegno", "contrassegno_carta", "contrassegno_assegno")
