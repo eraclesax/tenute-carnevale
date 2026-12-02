@@ -14,6 +14,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from accounts.models import ItalianLocality
+from mail.models import NotificationSettings
 from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
@@ -799,6 +800,10 @@ class CheckoutFormTests(TestCase):
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_receipt_review_and_admin_transition_notifications(self):
         OrderSettings.objects.create(auto_accept_orders=False, notification_email="orders@example.com")
+        NotificationSettings.objects.create(
+            instagram_url="https://www.instagram.com/test-tenute/",
+            facebook_url="https://www.facebook.com/test-tenute/",
+        )
         url = self.checkout + "?customer_type=business"
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.client.post(url, details)
@@ -810,6 +815,15 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertEqual([email.to for email in mail.outbox], [[order.email], ["orders@example.com"]])
         self.assertIn("revisione", mail.outbox[0].body)
+        self.assertIn("2 × Vino", mail.outbox[0].body)
+        customer_html = mail.outbox[0].alternatives[0].content
+        self.assertIn("Subtotale prodotti", customer_html)
+        self.assertIn("Grazie per aver scelto Tenute Carnevale.", customer_html)
+        self.assertIn('href="https://www.instagram.com/test-tenute/"', customer_html)
+        self.assertIn("https://www.facebook.com/test-tenute/", mail.outbox[0].body)
+        self.assertIn("Via Roma 25", mail.outbox[1].body)
+        self.assertIn("Metodo di pagamento scelto", mail.outbox[1].alternatives[0].content)
+        self.assertIn('role="presentation" align="center"', mail.outbox[1].alternatives[0].content)
         self.assertContains(self.client.get(self.payment), "in attesa di revisione")
 
         self.client.force_login(get_user_model().objects.create_superuser("staff"))

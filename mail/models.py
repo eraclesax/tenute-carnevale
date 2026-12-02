@@ -128,6 +128,9 @@ class NotificationSettings(models.Model):
     email_on_comment = models.BooleanField("ricevi email alla ricezione di commenti", default=False)
     email_on_review = models.BooleanField("ricevi email alla ricezione di recensioni", default=False)
 
+    instagram_url = models.URLField("pagina Instagram", blank=True)
+    facebook_url = models.URLField("pagina Facebook", blank=True)
+
     class Meta:
         verbose_name = "notifiche"
         verbose_name_plural = "notifiche"

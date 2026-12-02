@@ -1650,3 +1650,12 @@ msgstr "Wählen Sie einen verfügbaren Paketautomaten aus."
 
 msgid "Punto di ritiro"
 msgstr "Abholstelle"
+
+msgid "Spedizione e confezionamento"
+msgstr "Versand und Verpackung"
+
+msgid "Grazie per aver scelto Tenute Carnevale."
+msgstr "Vielen Dank, dass Sie sich für Tenute Carnevale entschieden haben."
+
+msgid "Seguici anche sui nostri canali social."
+msgstr "Folgen Sie uns auch in den sozialen Medien."

@@ -1613,3 +1613,12 @@ msgstr "Vælg en ledig pakkeboks."
 
 msgid "Punto di ritiro"
 msgstr "Afhentningssted"
+
+msgid "Spedizione e confezionamento"
+msgstr "Forsendelse og emballage"
+
+msgid "Grazie per aver scelto Tenute Carnevale."
+msgstr "Tak, fordi du valgte Tenute Carnevale."
+
+msgid "Seguici anche sui nostri canali social."
+msgstr "Følg os også på sociale medier."

@@ -1616,3 +1616,12 @@ msgstr "Select an available locker."
 
 msgid "Punto di ritiro"
 msgstr "Pickup point"
+
+msgid "Spedizione e confezionamento"
+msgstr "Shipping and packaging"
+
+msgid "Grazie per aver scelto Tenute Carnevale."
+msgstr "Thank you for choosing Tenute Carnevale."
+
+msgid "Seguici anche sui nostri canali social."
+msgstr "Follow us on social media."

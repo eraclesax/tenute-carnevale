@@ -43,7 +43,10 @@ class MailAdmin(admin.ModelAdmin):
 
 @admin.register(NotificationSettings)
 class NotificationSettingsAdmin(admin.ModelAdmin):
-    fields = ("email_on_comment", "email_on_review")
+    fieldsets = (
+        (None, {"fields": ("email_on_comment", "email_on_review")}),
+        ("Social nelle email", {"fields": ("instagram_url", "facebook_url")}),
+    )
 
     def has_add_permission(self, request):
         """Consente di creare la configurazione quando non esiste ancora."""
