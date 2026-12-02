@@ -118,7 +118,15 @@ h2 { font-size: clamp(1.45rem, 3vw, 2.5rem); }
 .nav-items > a, .nav-group > summary { display: block; padding: .6rem .5rem; color: inherit; }
 summary { cursor: pointer; }
 .nav-group > summary::-webkit-details-marker { display: none; }
-.nav-submenu a { display: block; padding: .65rem .8rem; }
+.nav-submenu :is(a, .nav-logout) { display: block; padding: .65rem .8rem; }
+.nav-submenu .nav-logout {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+  font-weight: 600;
+}
 .language-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; }
 .language-switch button {
   display: grid;
@@ -151,8 +159,8 @@ summary { cursor: pointer; }
   .nav-group[open] > summary { color: #704b00; background: #fff3cc; }
   .nav-group[open] > summary::after { content: "−" / ""; }
   .nav-submenu { background: #e9e6e2; overflow: clip; min-height: 0; }
-  .nav-submenu a { color: #805a00; }
-  .nav-submenu a:is(:hover, :focus-visible, :active) { background: #dedad4; color: #6b4c00; }
+  .nav-submenu :is(a, .nav-logout) { color: #805a00; }
+  .nav-submenu :is(a, .nav-logout):is(:hover, :focus-visible, :active) { background: #dedad4; color: #6b4c00; }
   .nav-group::details-content {
     display: grid;
     grid-template-rows: 0fr;
@@ -203,8 +211,8 @@ summary { cursor: pointer; }
     box-shadow: 0 .25rem .8rem #211f1d33;
   }
   .nav-account .nav-submenu { inset-inline-end: 0; }
-  .nav-submenu a { color: #9c7000; }
-  .nav-submenu a:is(:hover, :focus-visible) { background: #f0eeea; color: #000; }
+  .nav-submenu :is(a, .nav-logout) { color: #9c7000; }
+  .nav-submenu :is(a, .nav-logout):is(:hover, :focus-visible) { background: #f0eeea; color: #000; }
   .nav-group::details-content {
     opacity: 0;
     transition: opacity .22s ease, content-visibility .22s allow-discrete;

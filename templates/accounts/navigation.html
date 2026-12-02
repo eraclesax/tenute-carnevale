@@ -1,8 +1,5 @@
 {% load i18n %}
 <nav class="account-nav" aria-label="{% translate 'Area account' %}">
-  {% if request.resolver_match.view_name != "accounts:home" %}
-    <a href="{% url 'accounts:home' %}">{% translate "Il mio account" %}</a>
-  {% endif %}
   <a href="{% url 'accounts:profile' %}">{% translate "Informazioni account" %}</a>
   <a href="{% url 'accounts:addresses' %}">{% translate "Indirizzi" %}</a>
   <a href="{% url 'accounts:orders' %}">{% translate "Ordini" %}</a>

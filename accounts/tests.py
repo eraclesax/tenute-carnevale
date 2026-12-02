@@ -19,12 +19,18 @@ class AccountFlowTests(TestCase):
             "password1": password,
             "password2": password,
         })
-        self.assertRedirects(response, reverse("accounts:home"))
+        self.assertRedirects(response, reverse("accounts:profile"))
         user = get_user_model().objects.get(username="cliente")
         self.assertTrue(user.check_password(password))
         self.assertNotEqual(user.password, password)
         self.assertEqual(self.client.get(reverse("accounts:logout")).status_code, 405)
-        self.client.post(reverse("accounts:logout"))
+        profile = self.client.get(reverse("accounts:profile"))
+        self.assertContains(profile, 'class="nav-group nav-account"')
+        self.assertContains(profile, f'action="{reverse("accounts:logout")}"')
+        self.assertRedirects(self.client.post(reverse("accounts:logout")), reverse("pages:home"))
+        guest = self.client.get(reverse("pages:home"))
+        self.assertContains(guest, f'href="{reverse("accounts:login")}"')
+        self.assertNotContains(guest, 'class="nav-group nav-account"')
 
         response = self.client.post(reverse("accounts:password_reset"), {"email": user.email})
         self.assertRedirects(response, reverse("accounts:password_reset_done"))

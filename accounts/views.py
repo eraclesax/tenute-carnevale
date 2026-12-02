@@ -25,21 +25,16 @@ def postal_code_localities(request, postal_code):
     return JsonResponse({"localities": italian_localities(postal_code)})
 
 
-@login_required
-def home(request):
-    return render(request, "accounts/home.html")
-
-
 def register(request):
     if request.user.is_authenticated:
-        return redirect("accounts:home")
+        return redirect("accounts:profile")
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
         if form.is_valid():
             user = form.save()
             login(request, user)
             messages.success(request, _("Registrazione completata."))
-            return redirect("accounts:home")
+            return redirect("accounts:profile")
         messages.error(request, _("La registrazione non è riuscita. Correggi i campi indicati."))
     return render(request, "accounts/register.html", {"form": form})
 

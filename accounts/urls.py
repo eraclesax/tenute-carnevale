@@ -1,12 +1,13 @@
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
+from django.views.generic import RedirectView
 
 from . import views
 
 app_name = "accounts"
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", RedirectView.as_view(pattern_name="accounts:profile")),
     path("profilo/", views.profile, name="profile"),
     path("indirizzi/", views.addresses, name="addresses"),
     path("indirizzi/cap/<str:postal_code>/", views.postal_code_localities, name="postal_code_localities"),
