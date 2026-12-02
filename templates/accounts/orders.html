@@ -1,18 +1,25 @@
 {% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Ordini" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<div class="wrap page">
+<div class="wrap page order-detail">
   <h1>{% translate "Ordini" %}</h1>
-  <ul class="cart-lines">
-    {% for order in page_obj %}
-      <li>
-        <a href="{% url 'accounts:order_detail' order.reference %}">{{ order.code }}</a>
-        <div><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time> · {{ order.get_status_display }} · {{ order.total|floatformat:2 }} {{ order.currency }}</div>
-      </li>
-    {% empty %}
-      <li>{% translate "Non hai ancora effettuato ordini." %}</li>
-    {% endfor %}
-  </ul>
+  {% if page_obj.object_list %}
+    <ul class="order-list">
+      {% for order in page_obj %}
+        <li class="order-list-row">
+          <dl class="order-list-summary">
+            <div><dt>{% translate "Riferimento ordine" %}</dt><dd><strong>{{ order.code }}</strong></dd></div>
+            <div><dt>{% translate "Data" %}</dt><dd><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time></dd></div>
+            <div><dt>{% translate "Stato" %}</dt><dd>{% include "accounts/order_status.html" %}</dd></div>
+            <div><dt>{% translate "Totale" %}</dt><dd class="order-list-total">{{ order.total|floatformat:2 }} {{ order.currency }}</dd></div>
+          </dl>
+          <a class="button blog-read" href="{% url 'accounts:order_detail' order.reference %}" aria-label="{% translate 'Visualizza' %} · {{ order.code }}">{% translate "Visualizza" %}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Non hai ancora effettuato ordini." %}</p>
+  {% endif %}
   {% if page_obj.has_other_pages %}
     <nav aria-label="{% translate 'Paginazione' %}">
       {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Precedente" %}</a>{% endif %}

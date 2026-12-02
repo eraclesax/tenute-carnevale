@@ -1560,3 +1560,6 @@ msgstr "Send enquiry"
 
 msgid "Richiesta ricevuta."
 msgstr "Enquiry received."
+
+msgid "Visualizza"
+msgstr "View"

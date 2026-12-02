@@ -9,10 +9,7 @@
     <div><dt>{% translate "Data" %}</dt><dd><time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j F Y" }}</time></dd></div>
     <div>
       <dt>{% translate "Stato" %}</dt>
-      <dd class="order-status">
-        <span aria-hidden="true">{% if order.status == "received" %}⏳{% elif order.status == "processing" %}⚙️{% elif order.status == "shipped" %}🚚{% elif order.status == "cancelled" %}❌{% elif order.status == "deleted" %}🗑️{% endif %}</span>
-        {{ order.get_status_display }}
-      </dd>
+      <dd>{% include "accounts/order_status.html" %}</dd>
     </div>
     {% if order.payment_method %}
       <div>

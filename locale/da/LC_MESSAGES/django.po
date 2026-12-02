@@ -1557,3 +1557,6 @@ msgstr "Send forespørgsel"
 
 msgid "Richiesta ricevuta."
 msgstr "Forespørgsel modtaget."
+
+msgid "Visualizza"
+msgstr "Vis"

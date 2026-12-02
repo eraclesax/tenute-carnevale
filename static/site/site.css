@@ -794,7 +794,7 @@ main:has(.product-detail) { background: #fff; }
 }
 .order-facts dt { font-weight: 600; }
 .order-facts dd, .order-amounts dd { margin: 0; overflow-wrap: anywhere; }
-.order-status { display: flex; align-items: baseline; gap: .4rem; }
+.order-status { display: inline-flex; align-items: baseline; gap: .4rem; }
 .order-table-wrap { overflow-x: auto; }
 .order-table { width: 100%; border-collapse: collapse; }
 .order-table :is(th, td) { padding: .65rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
@@ -813,3 +813,27 @@ main:has(.product-detail) { background: #fff; }
 .order-detail .shipping-addresses, .order-request { margin-top: 2rem; }
 .order-request { border-top: 1px solid var(--line); }
 .order-request textarea, #id_shipping_notes { width: 100%; }
+
+.order-status-check { color: #27623a; font-size: 1.2em; font-weight: 700; }
+.order-list { display: grid; gap: .75rem; list-style: none; padding: 0; }
+.order-list-row {
+  display: grid;
+  gap: .85rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: #f7f4ef;
+}
+.order-list-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0;
+}
+.order-list-summary dt { font-size: .9rem; }
+.order-list-summary dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.order-list-total { color: #23643b; font-weight: 700; }
+.order-list-row > .button { justify-self: start; }
+@media (min-width: 48rem) {
+  .order-list-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .order-list-summary { grid-template-columns: 1fr 1fr 1.4fr 1fr; }
+}

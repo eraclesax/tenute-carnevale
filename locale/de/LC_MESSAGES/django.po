@@ -1596,3 +1596,6 @@ msgstr "Anfrage senden"
 
 msgid "Richiesta ricevuta."
 msgstr "Anfrage erhalten."
+
+msgid "Visualizza"
+msgstr "Ansehen"
