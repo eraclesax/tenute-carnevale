@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import stripe
 
-# from django import forms
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Sum
@@ -10,6 +10,8 @@ from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import redirect
 # from django.shortcuts import render
 from django.urls import path, reverse
+from django.utils.formats import number_format
+from django.utils.html import format_html_join
 from django.views.decorators.http import require_POST
 # from django.views.decorators.http import require_http_methods
 from modeltranslation.admin import TranslationTabularInline
@@ -20,7 +22,7 @@ from config.translation_admin import LocalizedContentAdmin
 # from .ecoparcel_drafts import draft_amount
 # from .models import EcoparcelDraft
 from .models import (
-    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderSettings,
+    PAYMENT_LABELS, CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderSettings,
     PrezzoProdotto, Product, Recensione, StripeRefund, ValoreCaratteristicaProdotto,
 )
 from .order_workflow import advance_order, cancel_order, next_step
@@ -83,6 +85,8 @@ class RecensioneAdmin(admin.ModelAdmin):
 
 class OrderLineInline(admin.TabularInline):
     model = OrderLine
+    verbose_name = "prodotto ordinato"
+    verbose_name_plural = "Prodotti ordinati"
     fields = ("product_name", "product_sku", "quantity", "unit_price")
     readonly_fields = fields
     extra = 0
@@ -95,6 +99,8 @@ class OrderLineInline(admin.TabularInline):
 
 class OrderPackageInline(admin.TabularInline):
     model = OrderPackage
+    verbose_name = "confezione assegnata"
+    verbose_name_plural = "Confezioni assegnate"
     fields = ("name", "quantity", "content_summary", "empty_slots", "cost")
     readonly_fields = fields
     extra = 0
@@ -116,6 +122,9 @@ class OrderPackageInline(admin.TabularInline):
 
 class StripeRefundInline(admin.TabularInline):
     model = StripeRefund
+    verbose_name = "rimborso Stripe"
+    verbose_name_plural = "Rimborsi Stripe"
+    classes = ("collapse",)
     fields = ("stripe_id", "amount", "status")
     readonly_fields = fields
     extra = 0
@@ -148,13 +157,133 @@ class StripeRefundInline(admin.TabularInline):
     # return " · ".join(parts)
 
 
+class OrderAdminForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = ()
+        labels = {
+            "status": "Stato",
+            "created_at": "Ricevuto il",
+            "accepted_at": "Accettato il",
+            "shipping_method": "Servizio di spedizione",
+            "shipping_notes": "Note per la consegna",
+            "tracking_number": "Numero di tracciamento",
+            "shipped_at": "Spedito il",
+            "phone": "Telefono",
+            "user": "Account cliente",
+            "payment_confirmed_at": "Pagamento confermato il",
+            "subtotal": "Subtotale prodotti",
+            "currency": "Valuta",
+            "customer_type": "Tipo di cliente",
+            "billing_tax_id": "Codice fiscale",
+            "billing_company_name": "Denominazione",
+            "billing_vat_number": "Partita IVA",
+            "billing_recipient_code": "Codice destinatario",
+            "cancellation_reason": "Motivo dell’annullamento",
+            "reference": "Identificativo interno",
+            "language": "Lingua dell’ordine",
+            "stripe_session_id": "Sessione Stripe",
+            "stripe_payment_intent_id": "Intento di pagamento Stripe",
+            "stripe_started_at": "Pagamento Stripe avviato il",
+        }
+        help_texts = {
+            "checkout_payment_method": "È la scelta del cliente al checkout. Può comparire prima che il metodo venga registrato per l’ordine.",
+            "registered_payment_method": "È il metodo associato all’ordine. La data di conferma indica quando è stato registrato l’incasso.",
+            "stock_reservation": "Se attiva, la riserva indica che le quantità sono già state scalate mentre l’ordine attende l’incasso.",
+        }
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
+    form = OrderAdminForm
     change_form_template = "admin/shop/order/change_form.html"
     list_display = ("code", "created_at", "email", "customer_type", "status", "total")
     list_filter = ("status", "customer_type")
     search_fields = ("code", "reference", "email", "shipping_last_name", "billing_company_name")
     inlines = (OrderLineInline, OrderPackageInline, StripeRefundInline)
+
+    fieldsets = (
+        ("Riepilogo ordine", {"fields": (("code", "status", "order_total"), ("created_at", "accepted_at"))}),
+        ("Spedizione", {"fields": (
+            "shipping_address", "shipping_method", "shipping_notes", ("tracking_number", "shipped_at"),
+        )}),
+        ("Contatti", {"fields": (("email", "phone"), "user")}),
+        ("Pagamento e importi", {"fields": (
+            "checkout_payment_method", "registered_payment_method", "payment_confirmed_at",
+            ("subtotal", "carrier_cost", "packing_cost"), ("payment_fee", "currency"), "stripe_refunded_total",
+        )}),
+        ("Fatturazione", {"fields": (
+            "customer_type", "billing_address", "billing_tax_id",
+            ("billing_company_name", "billing_vat_number", "billing_recipient_code"),
+        )}),
+        ("Magazzino e annullamento", {"fields": ("stock_reservation", "cancellation_reason")}),
+        ("Dati tecnici", {"classes": ("collapse",), "fields": (
+            "reference", "language", "stripe_session_id", "stripe_payment_intent_id", "stripe_started_at",
+        )}),
+    )
+    readonly_fields = (
+        "code", "status", "order_total", "created_at", "accepted_at", "shipping_address", "shipping_method",
+        "shipping_notes", "tracking_number", "shipped_at", "email", "phone", "user", "checkout_payment_method",
+        "registered_payment_method", "payment_confirmed_at", "subtotal", "carrier_cost", "packing_cost",
+        "payment_fee", "currency", "stripe_refunded_total", "customer_type", "billing_address", "billing_tax_id",
+        "billing_company_name", "billing_vat_number", "billing_recipient_code", "stock_reservation",
+        "cancellation_reason", "reference", "language", "stripe_session_id", "stripe_payment_intent_id", "stripe_started_at",
+    )
+
+    @admin.display(description="Totale ordine")
+    def order_total(self, order):
+        """Formatta il totale nella valuta dell’ordine."""
+        return f"{number_format(order.total, decimal_pos=2)} {order.currency}"
+
+    @admin.display(description="Costo del corriere")
+    def carrier_cost(self, order):
+        """Mostra la quota del corriere al netto del confezionamento."""
+        amount = order.shipping_cost - (order.packing_cost or 0)
+        return f"{number_format(amount, decimal_pos=2)} {order.currency}"
+
+    @admin.display(description="Metodo scelto al checkout")
+    def checkout_payment_method(self, order):
+        """Mostra la scelta iniziale del cliente con la relativa spiegazione."""
+        method = order.quoted_payment_method
+        return PAYMENT_LABELS.get(method, method) if method else "Nessuna scelta registrata"
+
+    @admin.display(description="Metodo di pagamento registrato")
+    def registered_payment_method(self, order):
+        """Mostra il metodo registrato per l’ordine, indipendentemente dallo stato dell’incasso."""
+        method = order.payment_method
+        return PAYMENT_LABELS.get(method, method) if method else "In attesa di registrazione"
+
+    @admin.display(description="Scorte riservate")
+    def stock_reservation(self, order):
+        """Mostra se il magazzino mantiene una riserva in attesa dell’incasso."""
+        return "Sì" if order.stock_reserved else "No"
+
+    @admin.display(description="Destinatario e indirizzo di consegna")
+    def shipping_address(self, order):
+        """Mostra i dati di consegna nell’ordine in cui si leggono su un’etichetta."""
+        return self.address_summary(order, "shipping")
+
+    @admin.display(description="Intestatario e indirizzo di fatturazione")
+    def billing_address(self, order):
+        """Mostra i dati di fatturazione registrati nell’ordine."""
+        return self.address_summary(order, "billing")
+
+    def address_summary(self, order, prefix):
+        """Formatta le righe dell’indirizzo salvato per spedizione o fatturazione."""
+        first, last, street, extra, postcode, city, region, country = (
+            getattr(order, f"{prefix}_{name}")
+            for name in ("first_name", "last_name", "address_line_1", "address_line_2",
+                         "postal_code", "city", "region", "country")
+        )
+        name = " ".join(filter(None, (first, last)))
+        if prefix == "billing" and order.billing_company_name:
+            name = order.billing_company_name
+        locality = " ".join(filter(None, (postcode, city)))
+        if region:
+            locality = " · ".join(filter(None, (locality, region)))
+        return format_html_join(
+            "", "<div>{}</div>", ((line,) for line in (name, street, extra, locality, country.name) if line),
+        ) or "—"
 
     @admin.display(description="Totale rimborsato (Stripe)")
     def stripe_refunded_total(self, order):
@@ -163,7 +292,6 @@ class OrderAdmin(admin.ModelAdmin):
         amount = Decimal(refunded["total"]) / 100
         label = "Totale" if amount and amount >= order.total else "Parziale" if amount else ""
         return f"{amount:.2f} {order.currency}" + (f" · {label}" if label else "")
-    readonly_fields = tuple(field.name for field in Order._meta.fields if not field.primary_key) + ("stripe_refunded_total",)
 
     def has_add_permission(self, request):
         """Restituisce False per impedire l’aggiunta manuale del record dalla richiesta admin."""
