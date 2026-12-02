@@ -1611,3 +1611,9 @@ msgstr "Scheckzahlung bei Lieferung"
 
 msgid "Supplemento di pagamento"
 msgstr "Zahlungsgebühr"
+
+msgid "Caricato il"
+msgstr "Hochgeladen am"
+
+msgid "Download"
+msgstr "Download"

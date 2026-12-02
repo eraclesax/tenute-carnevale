@@ -4,7 +4,7 @@ from django.views.generic import RedirectView, TemplateView
 from blog.views import PostDetail
 
 from .search import search
-from .views import acknowledge_cookies, contact
+from .views import acknowledge_cookies, certificate_download, certificates, contact
 
 app_name = "pages"
 
@@ -19,11 +19,8 @@ urlpatterns = [
     ),
     path("il-territorio/", TemplateView.as_view(template_name="pages/il-territorio.html"), name="territory"),
     path("contatti/", contact, name="contact"),
-    path(
-        "certificati/",
-        TemplateView.as_view(template_name="pages/certificates.html", extra_context={"certificates": ()}),
-        name="certificates",
-    ),
+    path("certificati/", certificates, name="certificates"),
+    path("certificati/<int:pk>/download/", certificate_download, name="certificate_download"),
     path("cookie/", TemplateView.as_view(template_name="pages/cookies.html"), name="cookies"),
     path("cookie/presa-visione/", acknowledge_cookies, name="acknowledge_cookies"),
     path("cerca/", search, name="search"),

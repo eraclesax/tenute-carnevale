@@ -1572,3 +1572,9 @@ msgstr "Check ved levering"
 
 msgid "Supplemento di pagamento"
 msgstr "Betalingsgebyr"
+
+msgid "Caricato il"
+msgstr "Uploadet den"
+
+msgid "Download"
+msgstr "Download"

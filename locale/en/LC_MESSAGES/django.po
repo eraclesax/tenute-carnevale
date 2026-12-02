@@ -1575,3 +1575,9 @@ msgstr "Cheque on delivery"
 
 msgid "Supplemento di pagamento"
 msgstr "Payment fee"
+
+msgid "Caricato il"
+msgstr "Uploaded on"
+
+msgid "Download"
+msgstr "Download"

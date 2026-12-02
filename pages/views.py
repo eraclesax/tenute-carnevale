@@ -1,11 +1,14 @@
+from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST, require_safe
 from django.utils.translation import get_language_from_path, override
 from django.views.i18n import set_language
 from django.utils.translation import gettext as _
@@ -13,6 +16,26 @@ from django.utils.translation import gettext as _
 from mail.utils import deliver_mail
 
 from .forms import ContactForm
+from .models import Certificate
+
+
+@require_safe
+def certificates(request):
+    return render(request, "pages/certificates.html", {"certificates": Certificate.objects.filter(active=True)})
+
+
+@never_cache
+@require_safe
+def certificate_download(request, pk):
+    certificate = get_object_or_404(Certificate, pk=pk, active=True)
+    try:
+        document = certificate.file.open("rb")
+    except FileNotFoundError as exc:
+        raise Http404 from exc
+    return FileResponse(
+        document, as_attachment=True, filename=PurePosixPath(certificate.file.name).name,
+        content_type="application/pdf",
+    )
 
 
 def contact(request):

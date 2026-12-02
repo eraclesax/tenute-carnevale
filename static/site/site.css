@@ -405,9 +405,49 @@ summary { cursor: pointer; }
 @media (min-width: 46rem) {
   .footer-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem) auto; }
 }
-.certificate-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.certificate-list li { padding: 1rem; border: 1px solid var(--line); background: var(--surface); }
-.certificate-list h2 { margin-top: 0; }
+.certificate-page { background: #f7f5ef; }
+.certificate-header {
+  padding: clamp(2.5rem, 7vw, 5rem) 0;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(135deg, #581919, #470926);
+}
+.certificate-header h1 { margin: 0 0 .75rem; }
+.certificate-header p { max-width: 46ch; margin: 0 auto; }
+.certificate-content { max-width: 62rem; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+.certificate-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.certificate-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .75rem 1rem;
+  align-items: start;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-inline-start: .2rem solid #c5852e;
+  background: #fff;
+}
+.certificate-icon {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 3.35rem;
+  background: #f8eddb;
+  color: #704b00;
+  clip-path: polygon(0 0, 72% 0, 100% 24%, 100% 100%, 0 100%);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.certificate-copy { overflow-wrap: anywhere; }
+.certificate-copy h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); }
+.certificate-copy p { margin: .35rem 0 0; }
+.certificate-copy .certificate-date { color: #665951; font-size: .85rem; }
+.certificate-download { grid-column: 2; justify-self: start; white-space: nowrap; }
+.certificate-download span { margin-inline-end: .3rem; }
+.certificate-empty { text-align: center; margin: 0; padding-block: 1rem; }
+@media (min-width: 48rem) {
+  .certificate-card { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .certificate-download { grid-column: 3; }
+}
 .site-footer a { color: #f2d165; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
 .card { border: 1px solid var(--line); background: var(--surface); min-width: 0; }

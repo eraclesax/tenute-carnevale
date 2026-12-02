@@ -1,5 +1,8 @@
+from tempfile import TemporaryDirectory
+
 from django.conf import settings
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -8,6 +11,8 @@ from blog.models import Post
 
 from mail.models import Mail
 from shop.models import Product
+
+from .models import Certificate
 
 
 class SiteLanguageTests(TestCase):
@@ -128,3 +133,28 @@ class ContactTests(TestCase):
         self.assertEqual(message.to, ["contact@example.com"])
         self.assertEqual(message.reply_to, ["visitor@example.com"])
         self.assertIn("Vorrei visitare la cantina.", message.body)
+
+
+class CertificateTests(TestCase):
+    def test_only_active_certificates_are_listed_and_downloadable(self):
+        pdf = b"%PDF-1.4"
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            certificate = Certificate.objects.create(
+                title="Certificato biologico", description="Documento di prova",
+                file=SimpleUploadedFile("biologico.pdf", pdf, content_type="application/pdf"),
+            )
+            listing = reverse("pages:certificates")
+            download = reverse("pages:certificate_download", args=[certificate.pk])
+            response = self.client.get(listing)
+            self.assertContains(response, certificate.title)
+            self.assertContains(response, certificate.description)
+            self.assertContains(response, download)
+            response = self.client.get(download)
+            self.assertEqual(response["Content-Disposition"], 'attachment; filename="biologico.pdf"')
+            self.assertEqual(b"".join(response.streaming_content), pdf)
+            response.close()
+
+            certificate.active = False
+            certificate.save(update_fields=["active"])
+            self.assertNotContains(self.client.get(listing), certificate.title)
+            self.assertEqual(self.client.get(download).status_code, 404)

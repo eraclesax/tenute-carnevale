@@ -1,21 +1,34 @@
-{% extends "base.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Certificati" %} | Tenute Carnevale{% endblock %}
 {% block content %}
-<div class="wrap narrow page">
-  <h1>{% translate "Certificati" %}</h1>
-  <p>{% translate "Consulta e scarica i documenti relativi alla certificazione biologica dell’azienda." %}</p>
-  {% if certificates %}
-    <ul class="certificate-list">
-      {% for certificate in certificates %}
-        <li>
-          <h2>{{ certificate.title }}</h2>
-          <p>{{ certificate.description }}</p>
-          <a href="{% static certificate.file %}" download>{% translate "Scarica il certificato" %} (PDF)</a>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>{% translate "I certificati saranno disponibili qui appena pubblicati." %}</p>
-  {% endif %}
+<div class="certificate-page">
+  <header class="certificate-header">
+    <div class="wrap narrow">
+      <h1>{% translate "Certificati" %}</h1>
+      <p>{% translate "Consulta e scarica i documenti relativi alla certificazione biologica dell’azienda." %}</p>
+    </div>
+  </header>
+  <div class="wrap certificate-content">
+    {% if certificates %}
+      <ul class="certificate-list">
+        {% for certificate in certificates %}
+          <li class="certificate-card">
+            <span class="certificate-icon" aria-hidden="true">PDF</span>
+            <div class="certificate-copy">
+              <h2>{{ certificate.title }}</h2>
+              <p class="certificate-date">{% translate "Caricato il" %} <time datetime="{{ certificate.uploaded_at|date:'c' }}">{{ certificate.uploaded_at|date:"j F Y" }}</time></p>
+              <p>{{ certificate.description|linebreaksbr }}</p>
+            </div>
+            <a class="button certificate-download" href="{% url 'pages:certificate_download' certificate.pk %}"
+               aria-label="{% translate 'Scarica il certificato' %} · {{ certificate.title }}">
+              <span aria-hidden="true">↓</span> {% translate "Download" %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="certificate-empty">{% translate "I certificati saranno disponibili qui appena pubblicati." %}</p>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}
