@@ -65,6 +65,10 @@ class PaeseZonaSpedizione(models.Model):
 class ServizioSpedizione(models.Model):
     corriere = models.CharField(max_length=120)
     nome = models.CharField(max_length=120)
+    prodotti_ammessi = models.ManyToManyField(
+        "shop.Product", blank=True, related_name="servizi_spedizione", verbose_name="prodotti ammessi",
+        help_text="Lascia vuoto per consentire tutti i prodotti.",
+    )
     attivo = models.BooleanField(default=False)
     permette_contrassegno = models.BooleanField("Contrassegno in contanti", default=False)
     contrassegno_carta = models.BooleanField("Contrassegno con carta", default=False)

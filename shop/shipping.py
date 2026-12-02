@@ -1,12 +1,13 @@
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db.models import F
+from django.db.models import Count, F, Q
 
 from product_packaging.models import TariffaSpedizione
 
 
 def shipping_quotes(country, lines, packing):
-    """Restituisce una tariffa per servizio compatibile con il paese, il peso e il volume dei colli."""
+    """Restituisce una tariffa per servizio compatibile con l’intero carrello e la destinazione."""
+    product_ids = {line["product"].pk for line in lines}
     weights = [(line["product"].shipping_weight_kg, line["quantity"]) for line in lines]
     weights.extend((group.package.peso, group.quantity) for group in packing)
     if any(kg is None or kg < 0 for kg, _ in weights):
@@ -19,6 +20,11 @@ def shipping_quotes(country, lines, packing):
     )
     rates = TariffaSpedizione.objects.filter(
         zona__paesi__paese=country, servizio__attivo=True,
+    ).annotate(
+        allowed_count=Count("servizio__prodotti_ammessi"),
+        matching_count=Count("servizio__prodotti_ammessi", filter=Q(servizio__prodotti_ammessi__in=product_ids)),
+    ).filter(
+        Q(allowed_count=0) | Q(matching_count=len(product_ids)),
     ).select_related("servizio").order_by(
         "servizio_id", F("fino_a_kg").asc(nulls_last=True), F("fino_a_cm3").asc(nulls_last=True),
         F("fino_a_pesovolumetrico").asc(nulls_last=True), "pk",

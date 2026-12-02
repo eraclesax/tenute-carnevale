@@ -441,6 +441,36 @@ class CheckoutFormTests(TestCase):
                 with self.assertRaises(IntegrityError), transaction.atomic():
                     model.objects.filter(pk=item.pk).update(**{field: None})
 
+    def test_checkout_offers_only_services_accepting_every_product(self):
+        oil = Product.objects.create(
+            name="Olio", slug="olio", price=10, active=True, available=True,
+            stock_quantity=2, shipping_weight_kg=0,
+        )
+        self.package.prodotti.add(oil)
+        self.client.post(oil.get_absolute_url(), {"quantity": 1})
+        restricted = self.rate.servizio
+        restricted.prodotti_ammessi.set([self.item])
+
+        unrestricted = ServizioSpedizione.objects.create(corriere="Libero", nome="Standard", attivo=True)
+        allowed = ServizioSpedizione.objects.create(corriere="Compatibile", nome="Standard", attivo=True)
+        allowed.prodotti_ammessi.set([self.item, oil])
+        for service in (unrestricted, allowed):
+            TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, importo=9)
+
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        page = self.client.get(self.shipping)
+        quotes = {rate.servizio_id: key for key, rate in page.context["quotes"].items()}
+        self.assertEqual(set(quotes), {unrestricted.pk, allowed.pk})
+
+        allowed.prodotti_ammessi.remove(oil)
+        response = self.client.post(self.shipping, {"method": quotes[allowed.pk]})
+        self.assertIn("method", response.context["form"].errors)
+        self.assertFalse(Order.objects.exists())
+        self.assertRedirects(self.client.post(self.shipping, {"method": quotes[unrestricted.pk]}), self.payment)
+
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(
             bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",
