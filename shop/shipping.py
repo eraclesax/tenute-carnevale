@@ -29,10 +29,11 @@ def shipping_quotes(country, lines, packing):
             continue
         if rate.fino_a_cm3 is not None and volume >= rate.fino_a_cm3:
             continue
-        if rate.coefficiente_pesovolumetrico and rate.fino_a_pesovolumetrico is not None:
+        coefficient = rate.servizio.coefficiente_pesovolumetrico
+        if coefficient and rate.fino_a_pesovolumetrico is not None:
             # Confronta senza dividere per evitare di arrotondare il peso volumetrico alla soglia.
             limit = rate.fino_a_pesovolumetrico
-            if weight >= limit or volume >= limit * rate.coefficiente_pesovolumetrico:
+            if weight >= limit or volume >= limit * coefficient:
                 continue
         eligible.setdefault(rate.servizio_id, rate)
     return eligible.values()

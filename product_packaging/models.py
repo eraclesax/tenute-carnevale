@@ -69,6 +69,15 @@ class ServizioSpedizione(models.Model):
     permette_contrassegno = models.BooleanField("Permette pagamento in contrassegno", default=False)
     contrassegno_quota_fissa = models.DecimalField("quota fissa contrassegno (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     contrassegno_percentuale = models.DecimalField("quota percentuale contrassegno (%)", max_digits=4, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))], help_text="Inserisci 2,50 per indicare il 2,50%.")
+    coefficiente_pesovolumetrico = models.DecimalField(
+        "coefficiente di peso volumetrico (cm³/kg)", max_digits=12, decimal_places=3, null=True, blank=True,
+        help_text="Se vuoto o zero, il calcolo del peso volumetrico e il relativo limite non si applicano.",
+        validators=[MinValueValidator(0)],
+    )
+    fuel_surcharge = models.DecimalField(
+        "supplemento carburante (%)", max_digits=6, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
+    )
 
     class Meta:
         verbose_name = "servizio di spedizione"
@@ -78,6 +87,13 @@ class ServizioSpedizione(models.Model):
             models.CheckConstraint(
                 condition=models.Q(contrassegno_quota_fissa__gte=0, contrassegno_percentuale__gte=0, contrassegno_percentuale__lt=100),
                 name="servizio_quote_contrassegno_valide",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (models.Q(coefficiente_pesovolumetrico__gte=0) | models.Q(coefficiente_pesovolumetrico__isnull=True))
+                    & models.Q(fuel_surcharge__gte=0)
+                ),
+                name="servizio_coefficiente_e_carburante_validi",
             ),
         ]
 
@@ -103,15 +119,6 @@ class TariffaSpedizione(models.Model):
         help_text="Lascia vuoto per non applicare un limite di peso volumetrico. Il valore indicato è escluso.",
         validators=[MinValueValidator(Decimal("0.001"))],
     )
-    coefficiente_pesovolumetrico = models.DecimalField(
-        "coefficiente di peso volumetrico (cm³/kg)", max_digits=12, decimal_places=3, null=True, blank=True,
-        help_text="Se vuoto o zero, il calcolo del peso volumetrico e il relativo limite non si applicano.",
-        validators=[MinValueValidator(0)],
-    )
-    fuel_surcharge = models.DecimalField(
-        "supplemento carburante (%)", max_digits=6, decimal_places=2, default=0,
-        validators=[MinValueValidator(0)],
-    )
     importo = models.DecimalField(
         "tariffa in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)],
     )
@@ -136,14 +143,12 @@ class TariffaSpedizione(models.Model):
                 condition=(
                     (models.Q(fino_a_cm3__gt=0) | models.Q(fino_a_cm3__isnull=True))
                     & (models.Q(fino_a_pesovolumetrico__gt=0) | models.Q(fino_a_pesovolumetrico__isnull=True))
-                    & (models.Q(coefficiente_pesovolumetrico__gte=0) | models.Q(coefficiente_pesovolumetrico__isnull=True))
-                    & models.Q(fuel_surcharge__gte=0)
                 ),
-                name="tariffa_limiti_e_supplemento_validi",
+                name="tariffa_limiti_volumetrici_validi",
             ),
         ]
 
     @property
     def importo_con_carburante(self):
         """Restituisce il costo base maggiorato del supplemento percentuale, prima dell’arrotondamento."""
-        return self.importo * (1 + self.fuel_surcharge / Decimal("100"))
+        return self.importo * (1 + self.servizio.fuel_surcharge / Decimal("100"))

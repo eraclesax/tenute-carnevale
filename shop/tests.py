@@ -339,8 +339,10 @@ class CheckoutFormTests(TestCase):
     def test_shipping_combines_strict_limits_and_includes_fuel_surcharge(self):
         self.rate.fino_a_cm3 = Decimal("8001")
         self.rate.fino_a_pesovolumetrico = Decimal("2.001")
-        self.rate.coefficiente_pesovolumetrico = Decimal("4000")
-        self.rate.fuel_surcharge = Decimal("12.50")
+        service = self.rate.servizio
+        service.coefficiente_pesovolumetrico = Decimal("4000")
+        service.fuel_surcharge = Decimal("12.50")
+        service.save()
         self.rate.save()
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
@@ -359,11 +361,12 @@ class CheckoutFormTests(TestCase):
 
         # Con un coefficiente elevato è il peso effettivo a far raggiungere la soglia volumetrica.
         TariffaSpedizione.objects.filter(pk=self.rate.pk).update(
-            coefficiente_pesovolumetrico=10000, fino_a_pesovolumetrico=Decimal("1.600"),
+            fino_a_pesovolumetrico=Decimal("1.600"),
         )
+        ServizioSpedizione.objects.filter(pk=service.pk).update(coefficiente_pesovolumetrico=10000)
         self.assertFalse(self.client.get(self.shipping).context["quotes"])
         for disabled_coefficient in (None, Decimal("0")):
-            TariffaSpedizione.objects.filter(pk=self.rate.pk).update(
+            ServizioSpedizione.objects.filter(pk=service.pk).update(
                 coefficiente_pesovolumetrico=disabled_coefficient,
             )
             shipping = self.client.get(self.shipping)
