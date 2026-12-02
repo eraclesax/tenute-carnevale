@@ -57,18 +57,20 @@ def shipping_options(country_from, country_to, *, weight, length, width, height,
             "Authorization": f"Token {token}", "Accept": "application/json",
         })
         response = connection.getresponse()
-        if response.status != 200:
-            raise EcoparcelError(f"Ecoparcel ha restituito HTTP {response.status} durante il preventivo.")
         payload = response.read(65537)
         if len(payload) > 65536:
             raise EcoparcelError("La risposta del preventivo Ecoparcel è troppo grande.")
+        data = json.loads(payload)
+        if response.status == 400:
+            raise EcoparcelError(f"Ecoparcel ha restituito HTTP {response.status} durante il preventivo, con errore: {data["error"]}")
+        if response.status != 200:
+            raise EcoparcelError(f"Ecoparcel ha restituito HTTP {response.status} durante il preventivo. Dati restituiti: {data}")
     except (OSError, HTTPException, ValueError):
         raise EcoparcelError("Impossibile completare la richiesta del preventivo Ecoparcel.") from None
     finally:
         connection.close()
 
     try:
-        data = json.loads(payload)
         currency = data["currency"]
         rates = tuple(
             EcoparcelRate(
