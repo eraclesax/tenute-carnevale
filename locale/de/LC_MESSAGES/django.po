@@ -1566,3 +1566,33 @@ msgstr "Abbrechen"
 
 msgid "Inserisci un codice fiscale italiano valido."
 msgstr "Gib eine gültige italienische Steuernummer ein."
+
+msgid "In attesa di revisione"
+msgstr "Prüfung ausstehend"
+
+msgid "Note"
+msgstr "Hinweise"
+
+msgid "Torna agli ordini"
+msgstr "Zurück zu den Bestellungen"
+
+msgid "Data"
+msgstr "Datum"
+
+msgid "Stato"
+msgstr "Status"
+
+msgid "Prodotto"
+msgstr "Produkt"
+
+msgid "Prezzo unitario"
+msgstr "Stückpreis"
+
+msgid "Richieste sull’ordine"
+msgstr "Anfragen zur Bestellung"
+
+msgid "Invia richiesta"
+msgstr "Anfrage senden"
+
+msgid "Richiesta ricevuta."
+msgstr "Anfrage erhalten."

@@ -1527,3 +1527,33 @@ msgstr "Annuller"
 
 msgid "Inserisci un codice fiscale italiano valido."
 msgstr "Indtast et gyldigt italiensk skattenummer."
+
+msgid "In attesa di revisione"
+msgstr "Afventer gennemgang"
+
+msgid "Note"
+msgstr "Bemærkninger"
+
+msgid "Torna agli ordini"
+msgstr "Tilbage til ordrer"
+
+msgid "Data"
+msgstr "Dato"
+
+msgid "Stato"
+msgstr "Status"
+
+msgid "Prodotto"
+msgstr "Produkt"
+
+msgid "Prezzo unitario"
+msgstr "Stykpris"
+
+msgid "Richieste sull’ordine"
+msgstr "Spørgsmål om ordren"
+
+msgid "Invia richiesta"
+msgstr "Send forespørgsel"
+
+msgid "Richiesta ricevuta."
+msgstr "Forespørgsel modtaget."

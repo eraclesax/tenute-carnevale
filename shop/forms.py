@@ -50,6 +50,7 @@ class CheckoutForm(AddressDetailsForm):
 class ShippingMethodForm(forms.Form):
     method = forms.ChoiceField(label=_("Metodo di spedizione"), widget=forms.RadioSelect)
     payment = forms.ChoiceField(label=_("Metodo di pagamento"), widget=forms.RadioSelect, required=False)
+    shipping_notes = Order._meta.get_field("shipping_notes").formfield(widget=forms.Textarea(attrs={"rows": 3}))
 
     def __init__(self, *args, choices, payment_choices=(), **kwargs):
         super().__init__(*args, **kwargs)

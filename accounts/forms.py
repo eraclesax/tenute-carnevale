@@ -145,3 +145,7 @@ class AccountProfileForm(forms.ModelForm):
         if email != self.instance.email and not self.instance.check_password(self.data.get("current_password", "")):
             raise forms.ValidationError(_("Inserisci la password attuale per cambiare l’email."))
         return email
+
+
+class OrderRequestForm(forms.Form):
+    message = forms.CharField(label=_("Messaggio"), max_length=2000, widget=forms.Textarea(attrs={"rows": 4}))

@@ -1530,3 +1530,33 @@ msgstr "Cancel"
 
 msgid "Inserisci un codice fiscale italiano valido."
 msgstr "Enter a valid Italian tax code."
+
+msgid "In attesa di revisione"
+msgstr "Awaiting review"
+
+msgid "Note"
+msgstr "Notes"
+
+msgid "Torna agli ordini"
+msgstr "Back to orders"
+
+msgid "Data"
+msgstr "Date"
+
+msgid "Stato"
+msgstr "Status"
+
+msgid "Prodotto"
+msgstr "Product"
+
+msgid "Prezzo unitario"
+msgstr "Unit price"
+
+msgid "Richieste sull’ordine"
+msgstr "Order enquiries"
+
+msgid "Invia richiesta"
+msgstr "Send enquiry"
+
+msgid "Richiesta ricevuta."
+msgstr "Enquiry received."

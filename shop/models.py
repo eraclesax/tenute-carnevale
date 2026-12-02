@@ -247,7 +247,7 @@ def generate_order_code():
 
 class Order(AddressDetails):
     class Status(models.TextChoices):
-        RECEIVED = "received", _("Ricevuto")
+        RECEIVED = "received", _("In attesa di revisione")
         PROCESSING = "processing", _("In elaborazione")
         SHIPPED = "shipped", _("Spedito")
         CANCELLED = "cancelled", _("Annullato")
@@ -270,6 +270,7 @@ class Order(AddressDetails):
     cancellation_reason = models.TextField(max_length=2000, blank=True)
 
     shipping_method = models.CharField(max_length=250)
+    shipping_notes = models.TextField(_("Note"), max_length=1000, blank=True)
     payment_method = models.CharField(max_length=40, blank=True)
     stock_reserved = models.BooleanField(default=False, editable=False)
     stripe_session_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)

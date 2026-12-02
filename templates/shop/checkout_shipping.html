@@ -87,6 +87,7 @@
       {% endif %}
     </dl>
     {% if quotes %}
+      <p>{{ form.shipping_notes.label_tag }} {{ form.shipping_notes }} {{ form.shipping_notes.errors }}</p>
       <button><span id="shipping-pay-label"{% if not has_payment_methods %} hidden{% endif %}>{% translate "Procedi al pagamento" %}</span><span id="shipping-save-label"{% if has_payment_methods %} hidden{% endif %}>{% translate "Salva l’ordine" %}</span></button>
     {% endif %}
   </form>

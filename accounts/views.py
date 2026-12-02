@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -12,10 +13,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.translation import gettext as _
 
+from mail.utils import deliver_mail
 from shop.models import Order
 
 from .address_book import locked_address_book
-from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, RegistrationForm, SavedAddressForm
+from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, OrderRequestForm, RegistrationForm, SavedAddressForm
 from .italian_addresses import italian_localities
 from .models import SavedAddress
 
@@ -148,10 +150,24 @@ def orders(request):
 
 @login_required
 @never_cache
+@require_http_methods(["GET", "POST"])
 def order_detail(request, reference):
     order = get_object_or_404(request.user.orders.prefetch_related("lines", "stripe_refunds"), reference=reference)
+    form = OrderRequestForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        deliver_mail(
+            f"Richiesta per l’ordine {order.code} · Tenute Carnevale",
+            f"Ordine: {order.code}\n\n{form.cleaned_data['message']}",
+            [settings.CONTACT_EMAIL], reply_to=request.user.email or order.email, after_commit=True,
+        )
+        messages.success(request, _("Richiesta ricevuta."))
+        return redirect("accounts:order_detail", reference=order.reference)
+
     refunded_cents = sum(refund.amount_cents for refund in order.stripe_refunds.all() if refund.status == "succeeded")
-    return render(request, "accounts/order_detail.html", {"order": order, "refunded": Decimal(refunded_cents) / 100})
+    return render(request, "accounts/order_detail.html", {
+        "order": order, "refunded": Decimal(refunded_cents) / 100, "form": form,
+        "carrier_cost": order.shipping_cost - (order.packing_cost or 0),
+    })
 
 
 @login_required

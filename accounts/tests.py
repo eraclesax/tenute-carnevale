@@ -97,6 +97,23 @@ class CustomerAreaTests(TestCase):
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.email, "new@example.com")
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", CONTACT_EMAIL="shop@example.com")
+    def test_order_request_is_delivered_for_order_owner(self):
+        order = Order.objects.create(user=self.customer, shipping_cost=5, subtotal=20, shipping_notes="Suonare")
+        url = reverse("accounts:order_detail", args=[order.reference])
+        page = self.client.get(url)
+        self.assertContains(page, "In attesa di revisione")
+        self.assertContains(page, "⏳")
+        self.assertContains(page, "Suonare")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(url, {"message": "Quando verrà spedito?"}), url)
+        self.assertEqual(mail.outbox[0].to, ["shop@example.com"])
+        self.assertEqual(mail.outbox[0].reply_to, [self.customer.email])
+        self.assertIn(order.code, mail.outbox[0].subject)
+        self.assertIn("Quando verrà spedito?", mail.outbox[0].body)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(url, {"message": "Test"}).status_code, 404)
+
     def test_delete_account_requires_post_and_preserves_orders(self):
         order = Order.objects.create(
             user=self.customer, email=self.customer.email, shipping_cost=5, subtotal=20,

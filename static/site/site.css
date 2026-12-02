@@ -783,3 +783,33 @@ main:has(.product-detail) { background: #fff; }
 @media (min-width: 48rem) {
   .address-book-actions { flex-direction: row; }
 }
+
+.order-detail { max-width: 62rem; }
+.order-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  padding: 1rem;
+  background: #f7f4ef;
+}
+.order-facts dt { font-weight: 600; }
+.order-facts dd, .order-amounts dd { margin: 0; overflow-wrap: anywhere; }
+.order-status { display: flex; align-items: baseline; gap: .4rem; }
+.order-table-wrap { overflow-x: auto; }
+.order-table { width: 100%; border-collapse: collapse; }
+.order-table :is(th, td) { padding: .65rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
+.order-table thead { background: #f7f4ef; }
+.order-table :is(th, td):not(:first-child) { text-align: end; }
+.order-table td { white-space: nowrap; }
+.order-amounts { width: min(100%, 28rem); margin-inline-start: auto; }
+.order-amounts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .5rem;
+  border-bottom: 1px solid var(--line);
+}
+.order-amounts .order-grand-total { color: #23643b; font-weight: 700; }
+.order-detail .shipping-addresses, .order-request { margin-top: 2rem; }
+.order-request { border-top: 1px solid var(--line); }
+.order-request textarea, #id_shipping_notes { width: 100%; }

@@ -286,7 +286,9 @@ class CheckoutFormTests(TestCase):
         self.assertContains(self.client.post(self.shipping, {"method": method}), "conferma il costo aggiornato")
         self.assertFalse(Order.objects.exists())
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
-        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.assertRedirects(self.client.post(self.shipping, {
+            "method": method, "shipping_notes": "Suonare al secondo piano",
+        }), self.payment)
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
         self.item.refresh_from_db()
         self.assertEqual(self.item.stock_quantity, 1)
@@ -298,6 +300,7 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.phone, "+39 0123 456789")
         self.assertEqual(order.billing_company_name, "")
         self.assertEqual(order.shipping_cost, Decimal("8.00"))
+        self.assertEqual(order.shipping_notes, "Suonare al secondo piano")
         self.assertEqual(order.lines.get().unit_price, Decimal("10.00"))
         self.assertContains(self.client.get(self.payment), "28,00")
         self.assertRedirects(Client().get(self.payment), self.checkout, fetch_redirect_response=False)

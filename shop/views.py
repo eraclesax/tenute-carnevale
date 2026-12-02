@@ -421,6 +421,7 @@ def checkout_shipping(request):
                         "language": get_language(),
                         "accepted_at": timezone.now() if config.auto_accept_orders else None,
                         "shipping_method": str(rate.servizio),
+                        "shipping_notes": form.cleaned_data["shipping_notes"],
                         "stock_reserved": True,
                         "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
                         "packing_cost": context["packing_cost"],
