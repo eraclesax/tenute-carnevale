@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.functions import Coalesce
 from django_countries.fields import CountryField
 
 
@@ -88,9 +89,28 @@ class TariffaSpedizione(models.Model):
     servizio = models.ForeignKey(ServizioSpedizione, on_delete=models.PROTECT, related_name="tariffe")
     zona = models.ForeignKey(ZonaSpedizione, on_delete=models.PROTECT, related_name="tariffe")
     fino_a_kg = models.DecimalField(
-        "peso massimo incluso (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
-        help_text="Lascia vuoto per impostare una tariffa fissa.",
+        "limite di peso (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
+        help_text="Lascia vuoto per non applicare un limite di peso. Il valore indicato è escluso.",
         validators=[MinValueValidator(Decimal("0.001"))],
+    )
+    fino_a_cm3 = models.DecimalField(
+        "limite di volume (cm³)", max_digits=16, decimal_places=6, null=True, blank=True,
+        help_text="Lascia vuoto per non applicare un limite di volume. Il valore indicato è escluso.",
+        validators=[MinValueValidator(Decimal("0.000001"))],
+    )
+    fino_a_pesovolumetrico = models.DecimalField(
+        "limite di peso volumetrico (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
+        help_text="Lascia vuoto per non applicare un limite di peso volumetrico. Il valore indicato è escluso.",
+        validators=[MinValueValidator(Decimal("0.001"))],
+    )
+    coefficiente_pesovolumetrico = models.DecimalField(
+        "coefficiente di peso volumetrico (cm³/kg)", max_digits=12, decimal_places=3, null=True, blank=True,
+        help_text="Se vuoto o zero, il calcolo del peso volumetrico e il relativo limite non si applicano.",
+        validators=[MinValueValidator(0)],
+    )
+    fuel_surcharge = models.DecimalField(
+        "supplemento carburante (%)", max_digits=6, decimal_places=2, default=0,
+        validators=[MinValueValidator(0)],
     )
     importo = models.DecimalField(
         "tariffa in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)],
@@ -102,14 +122,28 @@ class TariffaSpedizione(models.Model):
         verbose_name_plural = "tariffe di spedizione"
         constraints = [
             models.UniqueConstraint(
-                fields=("servizio", "zona", "fino_a_kg"), name="tariffa_unica_per_soglia",
+                "servizio", "zona",
+                Coalesce("fino_a_kg", Decimal("0")),
+                Coalesce("fino_a_cm3", Decimal("0")),
+                Coalesce("fino_a_pesovolumetrico", Decimal("0")),
+                name="tariffa_unica_per_limiti",
             ),
             models.CheckConstraint(
                 condition=(models.Q(fino_a_kg__gt=0) | models.Q(fino_a_kg__isnull=True)) & models.Q(importo__gte=0),
                 name="tariffa_spedizione_valida",
             ),
-            models.UniqueConstraint(
-                fields=("servizio", "zona"), condition=models.Q(fino_a_kg__isnull=True),
-                name="tariffa_fissa_unica_per_servizio_zona",
+            models.CheckConstraint(
+                condition=(
+                    (models.Q(fino_a_cm3__gt=0) | models.Q(fino_a_cm3__isnull=True))
+                    & (models.Q(fino_a_pesovolumetrico__gt=0) | models.Q(fino_a_pesovolumetrico__isnull=True))
+                    & (models.Q(coefficiente_pesovolumetrico__gte=0) | models.Q(coefficiente_pesovolumetrico__isnull=True))
+                    & models.Q(fuel_surcharge__gte=0)
+                ),
+                name="tariffa_limiti_e_supplemento_validi",
             ),
         ]
+
+    @property
+    def importo_con_carburante(self):
+        """Restituisce il costo base maggiorato del supplemento percentuale, prima dell’arrotondamento."""
+        return self.importo * (1 + self.fuel_surcharge / Decimal("100"))
