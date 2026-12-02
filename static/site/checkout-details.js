@@ -13,8 +13,23 @@ function updateBillingFields() {
   }
 }
 
+/** Aggiorna l’obbligatorietà dei codici in base al paese di fatturazione effettivo. */
+function updateFiscalRequirements() {
+  const fields = checkoutDetails.elements;
+  const country = fields.separate_billing.checked ? fields.billing_country : fields.shipping_country;
+  for (const marker of checkoutDetails.querySelectorAll("[data-required-in-italy]")) {
+    const input = fields.namedItem(marker.dataset.requiredInItaly);
+    const required = country.value === "IT" && !input.disabled;
+    input.required = required;
+    marker.hidden = !required;
+  }
+}
+
 checkoutDetails.addEventListener("change", (event) => {
   if (event.target.name === "customer_type" || event.target.name === "separate_billing") updateBillingFields();
+  if (["customer_type", "separate_billing", "shipping_country", "billing_country"].includes(event.target.name)) {
+    updateFiscalRequirements();
+  }
 });
 
 if (savedAddressSelect && addresses) {
@@ -29,8 +44,10 @@ if (savedAddressSelect && addresses) {
       else field.value = value;
     }
     updateBillingFields();
+    updateFiscalRequirements();
     checkoutDetails.dispatchEvent(new Event("address:loaded"));
   });
 }
 
 updateBillingFields();
+updateFiscalRequirements();

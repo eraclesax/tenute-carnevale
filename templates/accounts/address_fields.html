@@ -8,10 +8,10 @@
   {{ form.customer_type.errors }}
   <div class="checkout-customer-type">{{ form.customer_type }}</div>
   <div data-billing-type="private">
-    {% for field in form.private_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
+    {% for field in form.private_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == "billing_tax_id" %}<span data-required-in-italy="{{ field.name }}" hidden> *</span>{% else %} *{% endif %}</label> {{ field }} {{ field.errors }}</p>{% endfor %}
   </div>
   <div data-billing-type="business">
-    {% for field in form.business_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
+    {% for field in form.business_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == "billing_recipient_code" %}<span data-required-in-italy="{{ field.name }}" hidden> *</span>{% else %} *{% endif %}</label> {{ field }} {{ field.errors }}</p>{% endfor %}
   </div>
 </fieldset>
 <fieldset>

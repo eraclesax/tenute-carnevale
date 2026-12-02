@@ -112,6 +112,26 @@ class CustomerAreaTests(TestCase):
         self.assertIsNone(order.user_id)
         self.assertEqual(order.email, self.customer.email)
 
+    def test_saves_foreign_addresses_without_italian_fiscal_codes(self):
+        url = reverse("accounts:address_add")
+        shipping = {
+            "shipping_first_name": "Mario", "shipping_last_name": "Rossi", "shipping_country": "DK",
+            "shipping_address_line_1": "Testvej 1", "shipping_city": "Copenaghen",
+            "shipping_postal_code": "1050", "shipping_region": "Hovedstaden",
+        }
+        for customer_type, details in (
+            ("private", {"billing_first_name": "Mario", "billing_last_name": "Rossi"}),
+            ("business", {"billing_company_name": "Azienda", "billing_vat_number": "DK123"}),
+        ):
+            with self.subTest(customer_type=customer_type):
+                self.assertRedirects(self.client.post(url, {
+                    **shipping, **details, "customer_type": customer_type, "label": customer_type,
+                }), reverse("accounts:addresses"))
+                address = self.customer.saved_addresses.get(label=customer_type)
+                self.assertEqual(address.billing_country, "DK")
+                self.assertEqual(address.billing_tax_id, "")
+                self.assertEqual(address.billing_recipient_code, "")
+
     def test_default_address_and_ownership(self):
         ItalianLocality.objects.create(postal_code="85022", city="Barile", province="Potenza")
         url = reverse("accounts:address_add")

@@ -252,6 +252,23 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(review["shipping_region"], "Potenza")
         self.assertEqual(review["billing_region"], "Potenza")
 
+    def test_fiscal_codes_follow_billing_country_at_checkout(self):
+        for customer_type, billing_details, code in (
+            ("private", {"billing_first_name": "Mario", "billing_last_name": "Rossi"}, "billing_tax_id"),
+            ("business", {"billing_company_name": "Azienda", "billing_vat_number": "DK123"}, "billing_recipient_code"),
+        ):
+            with self.subTest(customer_type=customer_type):
+                details = {**self.address, **billing_details, "customer_type": customer_type}
+                response = self.client.post(self.checkout, {**details, "billing_country": "DK"})
+                self.assertIn(code, response.context["form"].errors)
+                self.assertRedirects(self.client.post(self.checkout, {
+                    **details, "separate_billing": "on", "billing_country": "DK",
+                    "billing_city": "Copenaghen", "billing_postal_code": "1050", "billing_region": "Hovedstaden",
+                }), self.shipping)
+                review = self.client.get(self.shipping).context["shipping"]
+                self.assertEqual(review["billing_country"], "DK")
+                self.assertEqual(review[code], "")
+
     def test_guest_order_snapshots_addresses_items_and_shipping(self):
         url = self.checkout + "?customer_type=private"
         self.assertIn("billing_tax_id", self.client.post(url, self.address).context["form"].errors)

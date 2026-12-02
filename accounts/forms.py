@@ -100,17 +100,21 @@ class AddressDetailsForm(forms.ModelForm):
                 if shipping_field in data:
                     data[field] = data[shipping_field]
 
+        italian_billing = str(data.get("billing_country", "")) == "IT"
         if data.get("customer_type") == "business":
-            required.extend(BUSINESS_FIELDS)
+            required.extend(("billing_company_name", "billing_vat_number"))
+            if italian_billing:
+                required.append("billing_recipient_code")
         elif data.get("customer_type") == "private":
-            required.extend(PRIVATE_FIELDS)
-            tax_code = data.get("billing_tax_id")
-            if tax_code and str(data.get("billing_country", "")) == "IT":
-                normalized = tax_code.upper()
-                if is_valid_italian_tax_code(normalized):
-                    data["billing_tax_id"] = normalized
-                else:
-                    self.add_error("billing_tax_id", _("Inserisci un codice fiscale italiano valido."))
+            required.extend(("billing_first_name", "billing_last_name"))
+            if italian_billing:
+                required.append("billing_tax_id")
+                tax_code = data.get("billing_tax_id", "").upper()
+                if tax_code:
+                    if is_valid_italian_tax_code(tax_code):
+                        data["billing_tax_id"] = tax_code
+                    else:
+                        self.add_error("billing_tax_id", _("Inserisci un codice fiscale italiano valido."))
         for field in required:
             if not data.get(field) and field not in self.errors:
                 self.add_error(field, _("Questo campo è obbligatorio."))
