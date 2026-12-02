@@ -8,7 +8,7 @@ from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import ServizioSpedizione, TariffaSpedizione
 
 
-from .ecoparcel_drafts import IncompleteEcoparcelDestination, quote_draft
+from .ecoparcel_drafts import IncompleteEcoparcelDestination, locker_points, quote_draft, select_delivery_point
 
 
 logger = logging.getLogger(__name__)
@@ -21,6 +21,9 @@ class ShippingQuote:
     source_key: str
     draft_id: int | None = None
     draft_fingerprint: str = ""
+    mode: str = ""
+    points: tuple = ()
+    delivery_point_id: str = ""
 
 
 def shipping_quotes(country, lines, packing):
@@ -64,36 +67,59 @@ def shipping_quotes(country, lines, packing):
     return eligible.values()
 
 
-def checkout_shipping_quotes(country, lines, packing, checkout, *, refresh=False):
-    """Restituisce i preventivi disponibili e le etichette dei dati mancanti per Ecoparcel."""
+def eligible_ecoparcel_services(country, lines):
+    """Restituisce i servizi Ecoparcel compatibili con destinazione e prodotti."""
+    product_ids = {line["product"].pk for line in lines}
+    if not product_ids:
+        return ServizioSpedizione.objects.none()
+    coverage = TariffaSpedizione.objects.filter(servizio_id=OuterRef("pk"), zona__paesi__paese=country)
+    return ServizioSpedizione.objects.filter(
+        Exists(coverage), attivo=True, ecoparcel_live_rates=True,
+    ).annotate(
+        matching_count=Count("prodotti_ammessi", filter=Q(prodotti_ammessi__in=product_ids)),
+    ).filter(matching_count=len(product_ids)).order_by("pk")
+
+
+def checkout_shipping_quotes(country, lines, packing, checkout, *, services=(), submitted_method="", submitted_point=""):
+    """Quota corriere e locker e aggiorna la bozza selezionata prima della conferma."""
     quotes = [
         ShippingQuote(rate.servizio, rate.importo_con_carburante, f"manual:{rate.pk}")
         for rate in shipping_quotes(country, lines, packing)
     ]
-    if not packing:
-        return quotes, ()
-
-    product_ids = {line["product"].pk for line in lines}
-    if not product_ids:
-        return quotes, ()
-    coverage = TariffaSpedizione.objects.filter(servizio_id=OuterRef("pk"), zona__paesi__paese=country)
-    services = list(ServizioSpedizione.objects.filter(
-        Exists(coverage), attivo=True, ecoparcel_live_rates=True,
-    ).annotate(
-        matching_count=Count("prodotti_ammessi", filter=Q(prodotti_ammessi__in=product_ids)),
-    ).filter(matching_count=len(product_ids)).order_by("pk"))
+    selected_parts = submitted_method.split(":")
+    selected_id = selected_parts[1] if len(selected_parts) == 5 and selected_parts[0] == "ecoparcel" else ""
     for service in services:
-        try:
-            draft = quote_draft(service, checkout, lines, packing, refresh=refresh)
-        except IncompleteEcoparcelDestination as exc:
-            logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
-            return quotes, exc.labels
-        except EcoparcelError as exc:
-            logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
-            continue
-        quotes.append(ShippingQuote(
-            service, draft.amount, f"ecoparcel:{draft.pk}:{draft.fingerprint}", draft.pk, draft.fingerprint,
-        ))
+        origin = service.ecoparcel_transportation_type.split("_to_")[0]
+        for mode in (f"{origin}_to_door", f"{origin}_to_locker"):
+            try:
+                draft = quote_draft(service, checkout, lines, packing, mode=mode)
+                selected = str(draft.pk) == selected_id
+                if selected and mode.endswith("_to_door"):
+                    draft = quote_draft(service, checkout, lines, packing, mode=mode, refresh=True)
+                points = tuple(locker_points(draft)) if mode.endswith("_to_locker") else ()
+                if mode.endswith("_to_locker") and not points:
+                    continue
+                amount = draft.amount
+                delivery_point_id = draft.delivery_point.get("id", "")
+                if selected and points:
+                    point = next((point for point in points if point["id"] == submitted_point), None)
+                    if point is not None:
+                        amount = select_delivery_point(draft, point)
+                        delivery_point_id = point["id"]
+                    else:
+                        delivery_point_id = ""
+                if amount is None:
+                    continue
+            except IncompleteEcoparcelDestination as exc:
+                logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
+                return quotes, exc.labels
+            except EcoparcelError as exc:
+                logger.info("Preventivo Ecoparcel %s non disponibile per %s: %s", mode, country, exc)
+                continue
+            quotes.append(ShippingQuote(
+                service, amount, f"ecoparcel:{draft.pk}:{draft.fingerprint}", draft.pk, draft.fingerprint,
+                mode, points, delivery_point_id,
+            ))
     return quotes, ()
 
 

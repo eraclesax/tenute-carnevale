@@ -190,10 +190,11 @@ def draft_path(remote_id):
     return f"/api/order/{remote_id}/"
 
 
-def deposit_points(remote_id):
-    """Restituisce i punti di deposito disponibili per il mittente della bozza indicata."""
+def deposit_points(remote_id, *, for_consignee=False):
+    """Restituisce i punti disponibili per il mittente o il destinatario della bozza."""
     draft_path(remote_id)
-    query = urlencode({"order_id": remote_id, "for_shipper": "true", "limit": 30, "distance_km": 50})
+    side = "for_consignee" if for_consignee else "for_shipper"
+    query = urlencode({"order_id": remote_id, side: "true", "limit": 30, "distance_km": 50})
     data = benchmark_request("GET", f"/api/pudo/?{query}", draft_authorization(), expected=(200,))
     if isinstance(data, list):
         # La risposta documentata può contenere un contenitore oppure i punti direttamente.

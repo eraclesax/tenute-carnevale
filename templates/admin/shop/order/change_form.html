@@ -5,6 +5,9 @@
     <div class="module">
       <h2>Bozza Ecoparcel {{ ecoparcel_draft.remote_id }} · TC-WEB-{{ ecoparcel_draft.pk }}</h2>
       <p>Apri il portale Ecoparcel per gestire il deposito, il pagamento della spedizione e il ritiro.</p>
+      {% if ecoparcel_draft.delivery_point %}
+        <p><strong>Punto di ritiro scelto dal cliente</strong> · {{ ecoparcel_draft.delivery_point.name|default:ecoparcel_draft.delivery_point.id }} · {{ ecoparcel_draft.delivery_point.address }} · {{ ecoparcel_draft.delivery_point.postcode }} {{ ecoparcel_draft.delivery_point.city }}</p>
+      {% endif %}
       {% comment %}Scelta del deposito gestita dal portale Ecoparcel.
       {% if ecoparcel_draft.transportation_type == "locker_to_door" %}
         <p>Punto di deposito: {{ ecoparcel_draft.deposit_point|default:"Da selezionare" }}</p>

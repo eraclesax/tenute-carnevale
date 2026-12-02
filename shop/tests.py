@@ -557,19 +557,27 @@ class CheckoutFormTests(TestCase):
         options.assert_not_called()
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
 
-        page = self.client.get(self.shipping)
+        shell = self.client.get(self.shipping)
+        self.assertContains(shell, "Caricamento dei preventivi di spedizione")
+        options.assert_not_called()
+        page = self.client.get(self.shipping, {"preventivi": "1"})
         method = next(key for key, rate in page.context["quotes"].items() if rate.service.pk == service.pk)
         self.assertEqual({rate.service.pk for rate in page.context["quotes"].values()}, {service.pk, fallback.pk})
-        self.assertEqual(options.call_args.args, ("POST", "/api/order/", "Bearer test"))
-        payload = options.call_args.kwargs["body"]
+        home_request, locker_request, points_request = options.call_args_list
+        self.assertEqual(home_request.args, ("POST", "/api/order/", "Bearer test"))
+        self.assertEqual(locker_request.kwargs["body"]["orders"][0]["transportation_type"], "locker_to_locker")
+        self.assertIn("for_consignee=true", points_request.args[1])
+        payload = home_request.kwargs["body"]
         self.assertIs(payload["confirm_and_pay"], False)
         data = payload["orders"][0]
         self.assertEqual(data["transportation_type"], "locker_to_door")
         self.assertEqual(data["consignee_details"]["postcode"], "85022")
         self.assertEqual([box["weight"] for box in data["parcels"]], ["1.00", "1.00"])
         self.assertEqual([box["value"] for box in data["parcels"]], ["10.00", "10.00"])
-        self.client.get(self.shipping)
+        options.reset_mock()
+        self.client.get(self.shipping, {"preventivi": "1"})
         options.assert_called_once()
+        self.assertEqual(options.call_args.args[0], "GET")
         options.side_effect = EcoparcelError("Timeout")
         fallback_page = self.client.post(self.shipping, {"method": method})
         self.assertEqual([rate.service.pk for rate in fallback_page.context["quotes"].values()], [fallback.pk])
@@ -584,8 +592,8 @@ class CheckoutFormTests(TestCase):
 
         options.return_value = {**remote, "total_price": "13.42"}
         changed = self.client.post(self.shipping, {"method": method})
-        self.assertEqual(options.call_args.args, ("PUT", "/api/order/ABC123/", "Bearer test"))
-        self.assertIs(options.call_args.kwargs["body"]["confirm_and_pay"], False)
+        change_request = next(call for call in options.call_args_list if call.args[:2] == ("PUT", "/api/order/ABC123/"))
+        self.assertIs(change_request.kwargs["body"]["confirm_and_pay"], False)
         self.assertIn("method", changed.context["form"].errors)
         self.assertFalse(Order.objects.exists())
         method = next(key for key, rate in changed.context["quotes"].items() if rate.service.pk == service.pk)
@@ -601,6 +609,62 @@ class CheckoutFormTests(TestCase):
         self.assertNotContains(admin_page, "Seleziona punto di deposito")
         with self.assertRaises(NoReverseMatch):
             reverse("admin:shop_order_ecoparcel_deposit", args=[order.pk])
+
+    @override_settings(ECOPARCEL_SHIPPER_DETAILS=(
+        '{"country":"IT","contact_name":"Mittente","address":"Via Roma 1","city":"Barile",'
+        '"postcode":"85022","phone":"+390123456789","email_address":"shop@example.com"}'
+    ))
+    @patch("product_packaging.ecoparcel.draft_authorization", return_value="Bearer test")
+    @patch("product_packaging.ecoparcel.benchmark_request")
+    def test_ecoparcel_locker_requires_compatible_point_and_reconfirms_price(self, api, authorization):
+        service = self.rate.servizio
+        service.ecoparcel_live_rates = True
+        service.save()
+        service.prodotti_ammessi.add(self.item)
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_tax_id": "RSSMRA85T10A562S",
+        }
+        point = {"id": "42", "name": "Locker Barile", "latitude": "40.94", "longitude": "15.67"}
+        update_count = 0
+
+        def ecoparcel(method, path, authorization, *, expected, body=None):
+            nonlocal update_count
+            if method == "POST":
+                self.assertIs(body["confirm_and_pay"], False)
+                mode = body["orders"][0]["transportation_type"]
+                self.assertIn(mode, ("locker_to_door", "locker_to_locker"))
+                return {"orders": [{
+                    "id": "LOCK42" if mode == "locker_to_locker" else "HOME01",
+                    "status": "TEMP", "paid": False, "total_price": "10.00",
+                }]}
+            if method == "GET":
+                self.assertIn("order_id=LOCK42", path)
+                return {"pudo_points": [point]}
+            self.assertEqual(path, "/api/order/LOCK42/")
+            self.assertEqual(body, {"consignee_details": {"pudo_point": "42"}, "confirm_and_pay": False})
+            update_count += 1
+            return {"id": "LOCK42", "status": "TEMP", "paid": False, "total_price": "11.00"}
+
+        api.side_effect = ecoparcel
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        page = self.client.get(self.shipping, {"preventivi": "1"})
+        self.assertEqual({quote.mode for quote in page.context["quotes"].values()}, {"locker_to_door", "locker_to_locker"})
+        locker = next(key for key, quote in page.context["quotes"].items() if quote.points)
+        self.assertEqual(page.context["quote_details"][locker]["points"], (point,))
+        invalid = self.client.post(self.shipping, {"method": locker, "locker_point": "99"})
+        self.assertIn("method", invalid.context["form"].errors)
+        self.assertEqual(update_count, 0)
+        changed = self.client.post(self.shipping, {"method": locker, "locker_point": "42"})
+        self.assertIn("method", changed.context["form"].errors)
+        self.assertFalse(Order.objects.exists())
+        updated = next(key for key, quote in changed.context["quotes"].items() if quote.points)
+        self.assertNotEqual(locker, updated)
+        self.assertEqual(changed.context["quote_details"][updated]["delivery_point_id"], "42")
+        self.assertRedirects(self.client.post(self.shipping, {"method": updated, "locker_point": "42"}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.ecoparceldraft.delivery_point, point)
+        self.assertEqual(order.shipping_cost, Decimal("11.00"))
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(

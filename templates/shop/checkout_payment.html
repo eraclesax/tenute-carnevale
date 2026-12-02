@@ -11,6 +11,9 @@
     {% endfor %}
   </ul>
   <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ carrier_cost|floatformat:2 }} €</p>
+  {% with point=order.ecoparceldraft.delivery_point %}
+    {% if point %}<p>{% translate "Punto di ritiro" %} · {{ point.name|default:point.id }} · {{ point.address }} · {{ point.postcode }} {{ point.city }}</p>{% endif %}
+  {% endwith %}
   <p>{% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
   {% if order.payment_fee %}
     <p>{% translate "Supplemento di pagamento" %} · {{ order.payment_fee|floatformat:2 }} €</p>

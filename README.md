@@ -410,6 +410,14 @@ Nella scheda dell’ordine trovi il riferimento `TC-WEB-…`. La scelta del punt
 di deposito, la conferma, il pagamento e la richiesta di ritiro si gestiscono
 dal portale Ecoparcel. Django invia sempre `confirm_and_pay: false`.
 
+Dopo l'apertura della pagina di spedizione, il checkout carica in secondo
+piano le bozze per consegna a domicilio e ritiro a un locker. L'origine
+configurata sul servizio (domicilio o punto di deposito) vale per entrambe.
+L'opzione locker compare quando Ecoparcel restituisce punti compatibili con
+la bozza. La mappa OpenStreetMap mostra la posizione del punto quando
+Ecoparcel fornisce le coordinate. Il checkout salva la scelta solo dopo aver
+ricontrollato punto e prezzo.
+
 Pianifica sul server `python manage.py cleanup_ecoparcel_drafts` per eliminare
 le bozze del checkout inattive da almeno 24 ore e mai associate a un ordine.
 La scadenza è indipendente dalla sessione Django. Per una creazione con esito

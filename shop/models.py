@@ -341,12 +341,13 @@ class EcoparcelDraft(models.Model):
     fingerprint = models.CharField(max_length=64, blank=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2, null=True)
     transportation_type = models.CharField(max_length=20, blank=True)
+    delivery_point = models.JSONField(default=dict, blank=True)
     deposit_point = models.CharField(max_length=120, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=("checkout_reference", "service"), name="unique_checkout_ecoparcel_service"),
+            models.UniqueConstraint(fields=("checkout_reference", "service", "transportation_type"), name="unique_checkout_ecoparcel_mode"),
         ]
 
 

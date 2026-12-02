@@ -1620,3 +1620,33 @@ msgstr "Für ein Ecoparcel-Angebot ergänzen Sie bitte diese Versandangaben: %(f
 
 msgid "Le compagnie di spedizione a cui ci affidiamo richiedono email e numero di telefono per la consegna."
 msgstr "Unsere Versanddienstleister benötigen für die Zustellung eine E-Mail-Adresse und eine Telefonnummer."
+
+msgid "Consegna a un locker"
+msgstr "Lieferung an einen Paketautomaten"
+
+msgid "Consegna a domicilio"
+msgstr "Lieferung nach Hause"
+
+msgid "Caricamento dei preventivi di spedizione…"
+msgstr "Versandangebote werden geladen …"
+
+msgid "Riprova a caricare i preventivi"
+msgstr "Versandangebote erneut laden"
+
+msgid "Carica i preventivi di spedizione"
+msgstr "Versandangebote laden"
+
+msgid "Scegli un punto di ritiro"
+msgstr "Abholstelle auswählen"
+
+msgid "Seleziona un locker"
+msgstr "Paketautomaten auswählen"
+
+msgid "Mappa del punto di ritiro"
+msgstr "Karte der Abholstelle"
+
+msgid "Seleziona un locker disponibile."
+msgstr "Wählen Sie einen verfügbaren Paketautomaten aus."
+
+msgid "Punto di ritiro"
+msgstr "Abholstelle"

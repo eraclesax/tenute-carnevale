@@ -4,11 +4,6 @@
 <div class="wrap page checkout-page shipping-review">
   <h1>{% translate "Spedizione" %}</h1>
   <a class="button blog-read blog-back" href="{% url 'shop:checkout' %}">{% translate "Modifica i dati di spedizione" %}</a>
-  {% if ecoparcel_missing_fields %}
-    {% with fields=ecoparcel_missing_fields|join:", " %}
-      <p>{% blocktranslate %}Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: {{ fields }}.{% endblocktranslate %}</p>
-    {% endwith %}
-  {% endif %}
   <div class="shipping-addresses">
     <section>
       <h2>{% translate "Dati di spedizione" %}</h2>
@@ -42,7 +37,18 @@
   </div>
   <h2>{% translate "Prodotti" %}</h2>
   {% include "shop/cart_lines.html" %}
-  <form method="post" id="shipping-method">
+  {% if defer_quotes %}
+    <p id="shipping-quote-status" role="status">{% translate "Caricamento dei preventivi di spedizione…" %}</p>
+    <a id="shipping-quote-retry" href="?preventivi=1" hidden>{% translate "Riprova a caricare i preventivi" %}</a>
+    <noscript><a href="?preventivi=1">{% translate "Carica i preventivi di spedizione" %}</a></noscript>
+  {% endif %}
+  <div id="shipping-quote-panel"{% if defer_quotes %} hidden data-quote-url="?preventivi=1"{% endif %}>
+  {% if ecoparcel_missing_fields %}
+    {% with fields=ecoparcel_missing_fields|join:", " %}
+      <p>{% blocktranslate %}Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: {{ fields }}.{% endblocktranslate %}</p>
+    {% endwith %}
+  {% endif %}
+  <form method="post" id="shipping-method" data-initial-method="{{ initial_method }}">
     {% csrf_token %}
     {{ form.non_field_errors }}
     <dl class="shipping-totals">
@@ -62,6 +68,15 @@
               <legend class="visually-hidden">{{ form.method.label }}</legend>
               {{ form.method.errors }}{{ form.method }}
             </fieldset>
+            <div class="shipping-locker" id="shipping-locker" hidden>
+              <label for="shipping-locker-point">{% translate "Scegli un punto di ritiro" %}</label>
+              <select name="locker_point" id="shipping-locker-point" disabled>
+                <option value="">{% translate "Seleziona un locker" %}</option>
+              </select>
+              <p id="shipping-locker-address" aria-live="polite"></p>
+              <iframe id="shipping-locker-map" title="{% translate 'Mappa del punto di ritiro' %}"
+                      loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
+            </div>
           {% else %}
             {% translate "Non ci sono tariffe disponibili per questa spedizione." %}
           {% endif %}
@@ -93,12 +108,11 @@
     {% endif %}
   </form>
   {{ quote_details|json_script:"shipping-quote-details" }}
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
   {{ block.super }}
-  {% if quotes %}
-    <script src="{% static 'site/shipping.js' %}" defer></script>
-  {% endif %}
+  <script src="{% static 'site/shipping.js' %}" defer></script>
 {% endblock %}

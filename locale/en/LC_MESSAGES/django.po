@@ -1586,3 +1586,33 @@ msgstr "To see the Ecoparcel quote, fill in these shipping details: %(fields)s."
 
 msgid "Le compagnie di spedizione a cui ci affidiamo richiedono email e numero di telefono per la consegna."
 msgstr "Our shipping carriers require an email address and phone number for delivery."
+
+msgid "Consegna a un locker"
+msgstr "Delivery to a locker"
+
+msgid "Consegna a domicilio"
+msgstr "Home delivery"
+
+msgid "Caricamento dei preventivi di spedizione…"
+msgstr "Loading shipping quotes…"
+
+msgid "Riprova a caricare i preventivi"
+msgstr "Retry loading shipping quotes"
+
+msgid "Carica i preventivi di spedizione"
+msgstr "Load shipping quotes"
+
+msgid "Scegli un punto di ritiro"
+msgstr "Choose a pickup point"
+
+msgid "Seleziona un locker"
+msgstr "Select a locker"
+
+msgid "Mappa del punto di ritiro"
+msgstr "Pickup point map"
+
+msgid "Seleziona un locker disponibile."
+msgstr "Select an available locker."
+
+msgid "Punto di ritiro"
+msgstr "Pickup point"

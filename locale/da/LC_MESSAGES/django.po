@@ -1583,3 +1583,33 @@ msgstr "Udfyld disse leveringsoplysninger for at se tilbuddet fra Ecoparcel: %(f
 
 msgid "Le compagnie di spedizione a cui ci affidiamo richiedono email e numero di telefono per la consegna."
 msgstr "Vores fragtfirmaer kræver en e-mailadresse og et telefonnummer til levering."
+
+msgid "Consegna a un locker"
+msgstr "Levering til en pakkeboks"
+
+msgid "Consegna a domicilio"
+msgstr "Hjemmelevering"
+
+msgid "Caricamento dei preventivi di spedizione…"
+msgstr "Henter leveringstilbud …"
+
+msgid "Riprova a caricare i preventivi"
+msgstr "Prøv at hente leveringstilbud igen"
+
+msgid "Carica i preventivi di spedizione"
+msgstr "Hent leveringstilbud"
+
+msgid "Scegli un punto di ritiro"
+msgstr "Vælg et afhentningssted"
+
+msgid "Seleziona un locker"
+msgstr "Vælg en pakkeboks"
+
+msgid "Mappa del punto di ritiro"
+msgstr "Kort over afhentningsstedet"
+
+msgid "Seleziona un locker disponibile."
+msgstr "Vælg en ledig pakkeboks."
+
+msgid "Punto di ritiro"
+msgstr "Afhentningssted"

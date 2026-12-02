@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from product_packaging.ecoparcel import EcoparcelError, save_draft
+from product_packaging.ecoparcel import EcoparcelError, deposit_points, save_draft
 
 from .models import EcoparcelDraft
 
@@ -89,13 +89,13 @@ def packed_parcels(lines, packing):
     return parcels
 
 
-def quote_draft(service, checkout, lines, packing, *, refresh=False):
+def quote_draft(service, checkout, lines, packing, *, mode, refresh=False):
     """Restituisce la bozza non pagata e il totale EUR per servizio, recapito e colli del checkout."""
     fields = {
         "consignee_details": destination_details(checkout["details"]),
         "shipper_details": sender_details(),
         "parcels": packed_parcels(lines, packing),
-        "transportation_type": service.ecoparcel_transportation_type,
+        "transportation_type": mode,
         "package_type": service.ecoparcel_package_type,
         "addons": [name for name, enabled in (
             ("additional_protection", service.ecoparcel_additional_protection),
@@ -104,7 +104,7 @@ def quote_draft(service, checkout, lines, packing, *, refresh=False):
     }
     fingerprint = sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
     record, _ = EcoparcelDraft.objects.get_or_create(
-        checkout_reference=checkout["reference"], service=service,
+        checkout_reference=checkout["reference"], service=service, transportation_type=mode,
     )
     with transaction.atomic():
         draft = EcoparcelDraft.objects.select_for_update().get(pk=record.pk)
@@ -115,12 +115,18 @@ def quote_draft(service, checkout, lines, packing, *, refresh=False):
             and draft.updated_at >= timezone.now() - timedelta(minutes=5)
         ):
             return draft
+        if mode.endswith("_to_locker") and draft.delivery_point:
+            if draft.fingerprint != fingerprint:
+                draft.delivery_point = {}
+            fields["consignee_details"]["pudo_point"] = draft.delivery_point.get("id")
         fields["customer_reference"] = f"TC-WEB-{draft.pk}"
         try:
             result = save_draft(fields, draft.remote_id)
         except EcoparcelError as exc:
             if not draft.remote_id or exc.status != 404:
                 raise
+            draft.delivery_point = {}
+            fields["consignee_details"].pop("pudo_point", None)
             result = save_draft(fields)
         draft.remote_id = result["id"]
         draft.fingerprint = fingerprint
@@ -130,6 +136,28 @@ def quote_draft(service, checkout, lines, packing, *, refresh=False):
     if draft.amount is None:
         raise EcoparcelError("La bozza Ecoparcel non contiene un prezzo EUR valido per questa spedizione.")
     return draft
+
+
+def locker_points(draft):
+    """Restituisce i punti compatibili con la bozza, limitati ai dati mostrati al cliente."""
+    fields = ("id", "name", "address", "postcode", "city", "distance_km", "latitude", "longitude")
+    return [
+        {key: value for key, value in point.items() if key in fields and isinstance(value, (str, int, float))}
+        for point in deposit_points(draft.remote_id, for_consignee=True)
+    ]
+
+
+def select_delivery_point(draft, point):
+    """Salva il punto verificato sulla bozza non pagata e restituisce il prezzo aggiornato."""
+    with transaction.atomic():
+        current = EcoparcelDraft.objects.select_for_update().get(pk=draft.pk)
+        if current.retained or current.fingerprint != draft.fingerprint or current.remote_id != draft.remote_id:
+            raise EcoparcelError("Il preventivo del locker è cambiato.")
+        result = save_draft({"consignee_details": {"pudo_point": point["id"]}}, current.remote_id)
+        current.amount = draft_amount(result)
+        current.delivery_point = point
+        current.save(update_fields=("amount", "delivery_point", "updated_at"))
+    return current.amount
 
 
 def draft_amount(result):
