@@ -77,7 +77,7 @@ def deduct_order_stock(lines):
             raise OrderStockChanged
 
 
-def deduct_order_packages(order, packing, lines):
+def deduct_order_packages(order, packing, lines, *, shipments):
     """Scala le confezioni e registra il contenuto per l’ordine. Solleva OrderStockChanged se il piano non è più valido."""
     products = {line["product"].pk: line["product"] for line in lines}
     snapshots = []
@@ -91,7 +91,7 @@ def deduct_order_packages(order, packing, lines):
         if not updated or package.prodotti.filter(pk__in=group.contents).count() != len(group.contents):
             raise OrderStockChanged
         snapshots.append(OrderPackage(
-            order=order, package=package, name=package.nome, quantity=group.quantity,
+            order=order, shipment=shipments[package.pk], package=package, name=package.nome, quantity=group.quantity,
             empty_slots=group.empty_slots, cost=group.cost,
             contents=[
                 {"product": products[pk].name, "sku": products[pk].sku or "", "quantity": quantity}

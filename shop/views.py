@@ -31,7 +31,7 @@ from .models import (
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
-from .shipping import rounded_checkout_cost, shipping_quotes
+from .shipping import rounded_checkout_cost, shipping_plans
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
@@ -365,35 +365,49 @@ def checkout_shipping(request):
     quotes = {}
     quote_details = {}
     payments = {}
-    for rate in shipping_quotes(country, lines, packing):
-        carrier_amount = rate.importo_con_carburante
-        carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
+    products = {line["product"].pk: line["product"] for line in lines}
+    for plan in shipping_plans(country, lines, packing, config.round_checkout_costs):
+        carrier_cost = sum(shipment.cost for shipment in plan)
         previous_total = base_total + carrier_cost
         available = online_payment_methods(config, previous_total)
-        service = rate.servizio
-        for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
-            service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
-        )):
-            if enabled:
-                available.append(method)
-        signature = salted_hmac(
+        if len(plan) == 1:
+            service = plan[0].rate.servizio
+            for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
+                service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
+            )):
+                if enabled:
+                    available.append(method)
+        plan_snapshot = [
+            (shipment.rate.pk, str(shipment.cost), [group.package.pk for group in shipment.packing])
+            for shipment in plan
+        ]
+        key = salted_hmac(
             "checkout-quote",
-            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{carrier_amount}|"
-            f"{carrier_cost}|{context['packing_cost']}|{available}",
+            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{plan_snapshot}|"
+            f"{context['packing_cost']}|{available}",
         ).hexdigest()
-        key = f"{rate.pk}:{carrier_cost:.2f}:{signature}"
-        quotes[key] = rate
+        quotes[key] = plan
         payments.update((method, PAYMENT_LABELS[method]) for method in available)
-        quote_details[key] = {"carrier_cost": carrier_cost, "base_total": previous_total, "payments": available}
+        labels = []
+        for shipment in plan:
+            label = f"{shipment.rate.servizio} — {number_format(shipment.cost, decimal_pos=2)} €"
+            if len(plan) > 1:
+                contents = ", ".join(
+                    f"{quantity} × {products[pk].name}"
+                    for group in shipment.packing for pk, quantity in group.contents.items()
+                )
+                label = f"{label} ({contents})"
+            labels.append(label)
+        label = " + ".join(labels)
+        if len(plan) > 1:
+            label = _("Due spedizioni") + " · " + label
+        quote_details[key] = {"carrier_cost": carrier_cost, "base_total": previous_total, "payments": available, "label": label}
 
     initial_method = next(iter(quotes)) if len(quotes) == 1 else ""
     initial_payments = quote_details[initial_method]["payments"] if initial_method else []
     form = ShippingMethodForm(
         request.POST if request.method == "POST" else None,
-        choices=[
-            (key, f"{rate.servizio} — {number_format(quote_details[key]['carrier_cost'], decimal_pos=2)} €")
-            for key, rate in quotes.items()
-        ],
+        choices=[(key, quote["label"]) for key, quote in quote_details.items()],
         payment_choices=list(payments.items()),
         initial={
             "method": initial_method,
@@ -403,7 +417,7 @@ def checkout_shipping(request):
     if request.method == "POST":
         valid = form.is_valid()
         if valid:
-            rate = quotes[form.cleaned_data["method"]]
+            plan = quotes[form.cleaned_data["method"]]
             payment = form.cleaned_data["payment"]
             quote = quote_details[form.cleaned_data["method"]]
             if payment and payment not in quote["payments"]:
@@ -420,7 +434,7 @@ def checkout_shipping(request):
                         "user": request.user if request.user.is_authenticated else None,
                         "language": get_language(),
                         "accepted_at": timezone.now() if config.auto_accept_orders else None,
-                        "shipping_method": str(rate.servizio),
+                        "shipping_method": " + ".join(str(part.rate.servizio) for part in plan),
                         "shipping_notes": form.cleaned_data["shipping_notes"],
                         "stock_reserved": True,
                         "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
@@ -431,7 +445,11 @@ def checkout_shipping(request):
                     })
                     if created:
                         deduct_order_stock(lines)
-                        deduct_order_packages(order, packing, lines)
+                        shipments = {}
+                        for part in plan:
+                            shipment = order.shipments.create(method=str(part.rate.servizio), cost=part.cost)
+                            shipments.update((group.package.pk, shipment) for group in part.packing)
+                        deduct_order_packages(order, packing, lines, shipments=shipments)
                         OrderLine.objects.bulk_create([
                             OrderLine(
                                 order=order, product=line["product"], product_name=line["product"].name,

@@ -10,7 +10,11 @@
       <li>{{ line.quantity }} × {{ line.product_name }} · {{ line.total }} €</li>
     {% endfor %}
   </ul>
-  <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ carrier_cost|floatformat:2 }} €</p>
+  {% if order.shipments.all %}
+    {% include "shop/order_shipments.html" %}
+  {% else %}
+    <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ carrier_cost|floatformat:2 }} €</p>
+  {% endif %}
   <p>{% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
   {% if order.payment_fee %}
     <p>{% translate "Supplemento di pagamento" %} · {{ order.payment_fee|floatformat:2 }} €</p>

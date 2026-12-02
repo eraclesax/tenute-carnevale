@@ -13,9 +13,11 @@
         {% csrf_token %}
         <input type="hidden" name="step" value="{{ order_step }}">
         <div class="form-row">
-          {% if order_step == "ship" %}
+          {% if order_step == "ship" and not has_split_shipping %}
             <label for="tracking_number">Numero di tracciamento</label>
             <input type="text" name="tracking_number" id="tracking_number" maxlength="120">
+          {% elif order_step == "ship" %}
+            <p>Salva prima i numeri di tracciamento delle singole spedizioni nella tabella in basso.</p>
           {% endif %}
           <button type="submit" name="delivery" value="email">Aggiorna e invia email</button>
           <button type="submit" name="delivery" value="silent">Aggiorna senza email</button>

@@ -1575,3 +1575,9 @@ msgstr "Cheque on delivery"
 
 msgid "Supplemento di pagamento"
 msgstr "Payment fee"
+
+msgid "Due spedizioni"
+msgstr "Two shipments"
+
+msgid "Spedizioni"
+msgstr "Shipments"

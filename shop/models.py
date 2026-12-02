@@ -279,7 +279,7 @@ class Order(AddressDetails):
     tracking_number = models.CharField(max_length=120, blank=True)
     cancellation_reason = models.TextField(max_length=2000, blank=True)
 
-    shipping_method = models.CharField(max_length=250)
+    shipping_method = models.CharField(max_length=500)
     shipping_notes = models.TextField(_("Note"), max_length=1000, blank=True)
     payment_method = models.CharField(max_length=40, blank=True)
     quoted_payment_method = models.CharField("metodo di pagamento scelto al checkout", max_length=40, blank=True)
@@ -345,8 +345,24 @@ class OrderLine(models.Model):
         return self.quantity * self.unit_price
 
 
+class OrderShipment(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="shipments")
+    method = models.CharField("servizio", max_length=250)
+    cost = models.DecimalField("costo di spedizione", max_digits=14, decimal_places=2)
+    tracking_number = models.CharField("numero di tracciamento", max_length=120, blank=True)
+
+    class Meta:
+        ordering = ("pk",)
+        verbose_name = "spedizione ordine"
+        verbose_name_plural = "spedizioni ordine"
+
+    def __str__(self):
+        return self.method
+
+
 class OrderPackage(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="packages")
+    shipment = models.ForeignKey(OrderShipment, on_delete=models.SET_NULL, null=True, blank=True, related_name="packages")
     package = models.ForeignKey("packaging.Confezione", on_delete=models.SET_NULL, null=True, blank=True)
     name = models.CharField(max_length=150)
     quantity = models.PositiveIntegerField()

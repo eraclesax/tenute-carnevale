@@ -1611,3 +1611,9 @@ msgstr "Scheckzahlung bei Lieferung"
 
 msgid "Supplemento di pagamento"
 msgstr "Zahlungsgebühr"
+
+msgid "Due spedizioni"
+msgstr "Zwei Sendungen"
+
+msgid "Spedizioni"
+msgstr "Sendungen"
