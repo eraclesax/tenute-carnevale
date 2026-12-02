@@ -37,14 +37,9 @@ class CheckoutForm(AddressDetailsForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["email"].required = False
+        self.fields["phone"].required = True
         if user is None or not user.is_authenticated:
             self.fields.pop("save_address")
-
-    def clean(self):
-        data = super().clean()
-        if not (data.get("email") or data.get("phone")) and not ({"email", "phone"} & self.errors.keys()):
-            self.add_error(None, _("Inserisci almeno un recapito tra email e numero di telefono."))
-        return data
 
 
 class ShippingMethodForm(forms.Form):

@@ -104,6 +104,8 @@ def shipping_options(country_from, country_to, *, weight, length, width, height,
 
 def benchmark_request(method, path, authorization, *, expected, body=None):
     """Esegue una chiamata Ecoparcel e restituisce il JSON o None per una cancellazione."""
+    endpoint = path.partition("?")[0]
+    operation = f"{method} {endpoint}"
     headers = {"Authorization": authorization, "Accept": "application/json"}
     payload = None
     if body is not None:
@@ -115,15 +117,19 @@ def benchmark_request(method, path, authorization, *, expected, body=None):
         connection.request(method, path, body=payload, headers=headers)
         response = connection.getresponse()
         if response.status not in expected:
-            raise EcoparcelError(f"Ecoparcel ha risposto HTTP {response.status} a {method}.", status=response.status)
+            raise EcoparcelError(f"Ecoparcel ha risposto HTTP {response.status} a {operation}.", status=response.status)
         if method == "DELETE":
             return None
         data = response.read(65537)
         if len(data) > 65536:
-            raise EcoparcelError("Risposta Ecoparcel troppo grande.")
+            raise EcoparcelError(f"Risposta Ecoparcel troppo grande per {operation}.")
         return json.loads(data)
-    except (OSError, HTTPException, ValueError):
-        raise EcoparcelError(f"Richiesta Ecoparcel {method} non riuscita o scaduta.") from None
+    except TimeoutError:
+        raise EcoparcelError(f"Timeout Ecoparcel per {operation}.") from None
+    except (OSError, HTTPException) as exc:
+        raise EcoparcelError(f"Errore di connessione Ecoparcel per {operation} ({type(exc).__name__}).") from None
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise EcoparcelError(f"Risposta Ecoparcel vuota o non JSON per {operation}.") from None
     finally:
         connection.close()
 

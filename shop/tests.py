@@ -352,8 +352,8 @@ class CheckoutFormTests(TestCase):
             "billing_first_name": "Anna", "billing_last_name": "Verdi", "billing_tax_id": "RSSMRA85T10A562S",
             "billing_company_name": "Da ignorare", "billing_address_line_1": "Da ignorare",
         }
-        no_contact = self.client.post(self.checkout, {**details, "phone": ""})
-        self.assertContains(no_contact, "Inserisci almeno un recapito")
+        no_phone = self.client.post(self.checkout, {**details, "email": self.address["email"], "phone": ""})
+        self.assertIn("phone", no_phone.context["form"].errors)
         separate = self.client.post(self.checkout, {
             **details, "separate_billing": "on", "billing_country": "DK",
             "billing_city": "Copenaghen", "billing_postal_code": "1050", "billing_region": "",
@@ -546,9 +546,9 @@ class CheckoutFormTests(TestCase):
 
         live_rate.zona = self.rate.zona
         live_rate.save(update_fields=["zona"])
-        self.assertRedirects(self.client.post(self.checkout, {**details, "phone": ""}), self.shipping)
+        self.assertRedirects(self.client.post(self.checkout, {**details, "email": ""}), self.shipping)
         missing = self.client.get(self.shipping)
-        self.assertContains(missing, "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: Numero di telefono.")
+        self.assertContains(missing, "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: Email.")
         self.assertEqual([rate.service.pk for rate in missing.context["quotes"].values()], [fallback.pk])
         options.assert_not_called()
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
