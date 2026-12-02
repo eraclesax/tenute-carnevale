@@ -447,7 +447,6 @@ class CheckoutFormTests(TestCase):
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(
             bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",
-            bank_transfer_fixed_fee=Decimal("1"), bank_transfer_percentage_fee=Decimal("10"),
         )
         Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=Decimal("1.500"))
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
@@ -471,6 +470,7 @@ class CheckoutFormTests(TestCase):
         order = Order.objects.get()
         self.assertContains(response, "verrà elaborato alla ricezione del bonifico")
         self.assertContains(response, "IT00TEST")
+        self.assertNotContains(response, "Supplemento di pagamento")
         self.assertContains(response, "Azienda")
         self.assertContains(response, order.code)
         self.assertContains(response, f"{order.total:.2f}".replace(".", ",") + " EUR")
@@ -478,8 +478,8 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.payment_method, "bank_transfer")
         self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertEqual(order.shipping_cost, Decimal("9.00"))
-        self.assertEqual(order.payment_fee, Decimal("4.33"))
-        self.assertEqual(order.total, Decimal("33.33"))
+        self.assertEqual(order.payment_fee, Decimal("0.00"))
+        self.assertEqual(order.total, Decimal("29.00"))
 
 
     def test_cash_on_delivery_uses_selected_service_and_rounded_costs(self):
@@ -490,7 +490,6 @@ class CheckoutFormTests(TestCase):
         self.rate.save(update_fields=["importo"])
         service = ServizioSpedizione.objects.create(
             corriere="Corriere", nome="Contrassegno", attivo=True, contrassegno_carta=True, contrassegno_assegno=True,
-            contrassegno_quota_fissa=Decimal("1.00"), contrassegno_percentuale=Decimal("10.00"),
         )
         TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, importo=Decimal("7.50"))
         details = {
@@ -499,7 +498,7 @@ class CheckoutFormTests(TestCase):
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
         page = self.client.get(self.shipping)
         methods = {rate.servizio_id: key for key, rate in page.context["quotes"].items()}
-        self.assertEqual(set(page.context["quote_details"][methods[service.pk]]["fees"]), {
+        self.assertEqual(set(page.context["quote_details"][methods[service.pk]]["payments"]), {
             "cash_on_delivery_card", "cash_on_delivery_check",
         })
         incompatible = self.client.post(self.shipping, {
@@ -515,10 +514,10 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.payment_method, "cash_on_delivery_card")
         self.assertEqual(order.packing_cost, Decimal("2.00"))
         self.assertEqual(order.shipping_cost, Decimal("10.00"))
-        self.assertEqual(order.payment_fee, Decimal("4.00"))
-        self.assertEqual(order.total, Decimal("34.00"))
+        self.assertEqual(order.payment_fee, Decimal("0.00"))
+        self.assertEqual(order.total, Decimal("30.00"))
         self.assertIsNone(order.payment_confirmed_at)
-        self.assertContains(self.client.get(confirmation), "34,00 EUR")
+        self.assertContains(self.client.get(confirmation), "30,00 EUR")
         self.assertContains(self.client.get(confirmation), "Contrassegno con carta")
         for step in ("prepare_cash_on_delivery", "ship", "confirm_cash_on_delivery"):
             self.assertEqual(next_step(order), step)

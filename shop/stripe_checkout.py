@@ -56,12 +56,12 @@ def amount_in_cents(order):
     return int(order.total * 100)
 
 
-def start_checkout(order, *, fee):
+def start_checkout(order):
     """Crea o recupera la sessione Stripe per l’ordine e restituisce l’URL di pagamento se aperta, altrimenti None."""
     now = timezone.now()
     eligible = eligible_orders().filter(pk=order.pk)
     eligible.filter(payment_method="", quoted_payment_method__in=("", "stripe")).update(
-        payment_method="stripe", stripe_started_at=now, payment_fee=fee,
+        payment_method="stripe", stripe_started_at=now,
     )
     order = eligible.filter(payment_method="stripe").first()
     if order is None:

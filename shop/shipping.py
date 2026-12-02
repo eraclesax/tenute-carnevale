@@ -42,10 +42,3 @@ def shipping_quotes(country, lines, packing):
 def rounded_checkout_cost(amount, round_to_unit):
     """Arrotonda l’importo Decimal all’euro o al centesimo, con i valori a metà verso l’alto."""
     return amount.quantize(Decimal("1") if round_to_unit else Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
-def payment_fee(fixed_fee, percentage_fee, previous_total, round_to_unit):
-    """Calcola e arrotonda il supplemento da quote fissa e percentuale e totale parziale."""
-    percentage = percentage_fee / Decimal("100")
-    fee = (fixed_fee + previous_total * percentage) / (1 - percentage)
-    return rounded_checkout_cost(fee, round_to_unit)

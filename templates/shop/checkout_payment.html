@@ -23,8 +23,8 @@
   {% elif payment_choices %}
     <form method="post">
       {% csrf_token %}
-      {% for method, label, fee in payment_choices %}
-        <button name="method" value="{{ method }}">{{ label }}{% if fee and not order.payment_label %} (+{{ fee|floatformat:2 }} €){% endif %}</button>
+      {% for method, label in payment_choices %}
+        <button name="method" value="{{ method }}">{{ label }}</button>
       {% endfor %}
     </form>
   {% elif order.status == "received" %}

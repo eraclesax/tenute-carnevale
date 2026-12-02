@@ -76,10 +76,6 @@
             <span id="shipping-no-payment"{% if has_payment_methods %} hidden{% endif %}>{% translate "Nessun metodo di pagamento disponibile." %}</span>
           </dd>
         </div>
-        <div id="shipping-payment-fee"{% if not initial_fee %} hidden style="display: none"{% endif %}>
-          <dt><span aria-hidden="true">+</span> {% translate "Supplemento di pagamento" %}</dt>
-          <dd><output id="shipping-fee" class="shipping-money">{{ initial_fee|floatformat:2 }} €</output></dd>
-        </div>
         <div class="shipping-grand-total">
           <dt>{% translate "Totale" %}</dt>
           <dd><output id="shipping-total" class="shipping-money" aria-live="polite">{% if initial_total is not None %}{{ initial_total|floatformat:2 }} €{% else %}—{% endif %}</output></dd>

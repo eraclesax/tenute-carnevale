@@ -232,10 +232,7 @@ class OrderSettingsAdmin(admin.ModelAdmin):
         ("Metodi di pagamento", {"fields": (
             "bank_transfer_enabled", "bank_transfer_iban", "bank_transfer_beneficiary", "stripe_enabled",
         )}),
-        ("Costi", {"fields": (
-            "bank_transfer_fixed_fee", "bank_transfer_percentage_fee",
-            "stripe_fixed_fee", "stripe_percentage_fee", "round_checkout_costs",
-        )}),
+        ("Costi", {"fields": ("round_checkout_costs",)}),
         ("Ordini e avvisi", {"fields": ("auto_accept_orders", "notification_email")}),
     )
 

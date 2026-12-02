@@ -377,42 +377,18 @@ class StripeRefund(models.Model):
 
 class OrderSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
-    round_checkout_costs = models.BooleanField("Arrotondare costi di spedizione, confezionamento, pagamento", default=False)
+    round_checkout_costs = models.BooleanField("Arrotondare costi di spedizione e confezionamento", default=False)
     bank_transfer_enabled = models.BooleanField("bonifico bancario attivo", default=False)
     stripe_enabled = models.BooleanField("Stripe Checkout attivo", default=False)
     bank_transfer_iban = models.CharField("IBAN", max_length=34, blank=True)
     bank_transfer_beneficiary = models.CharField("intestatario del conto", max_length=200, blank=True)
-    bank_transfer_fixed_fee = models.DecimalField(
-        "quota fissa bonifico (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)],
-    )
-    bank_transfer_percentage_fee = models.DecimalField(
-        "quota percentuale bonifico (%)", max_digits=4, decimal_places=2, default=0,
-        validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))],
-    )
-    stripe_fixed_fee = models.DecimalField(
-        "quota fissa carta (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)],
-    )
-    stripe_percentage_fee = models.DecimalField(
-        "quota percentuale carta (%)", max_digits=4, decimal_places=2, default=0,
-        validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))],
-    )
     notification_email = models.EmailField("email per gli avvisi", blank=True)
     auto_accept_orders = models.BooleanField("accetta gli ordini automaticamente", default=True)
 
     class Meta:
         verbose_name = "impostazioni ordini e pagamenti"
         verbose_name_plural = "impostazioni ordini e pagamenti"
-        constraints = [
-            models.CheckConstraint(condition=models.Q(id=1), name="uniche_impostazioni_ordini"),
-            models.CheckConstraint(
-                condition=models.Q(
-                    bank_transfer_fixed_fee__gte=0, bank_transfer_percentage_fee__gte=0,
-                    bank_transfer_percentage_fee__lt=100, stripe_fixed_fee__gte=0,
-                    stripe_percentage_fee__gte=0, stripe_percentage_fee__lt=100,
-                ),
-                name="quote_pagamento_valide",
-            ),
-        ]
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="uniche_impostazioni_ordini")]
 
     def clean(self):
         super().clean()

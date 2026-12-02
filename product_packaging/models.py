@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Coalesce
 from django_countries.fields import CountryField
@@ -69,8 +69,6 @@ class ServizioSpedizione(models.Model):
     permette_contrassegno = models.BooleanField("Contrassegno in contanti", default=False)
     contrassegno_carta = models.BooleanField("Contrassegno con carta", default=False)
     contrassegno_assegno = models.BooleanField("Contrassegno con assegno", default=False)
-    contrassegno_quota_fissa = models.DecimalField("quota fissa contrassegno (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)])
-    contrassegno_percentuale = models.DecimalField("quota percentuale contrassegno (%)", max_digits=4, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))], help_text="Inserisci 2,50 per indicare il 2,50%.")
     coefficiente_pesovolumetrico = models.DecimalField(
         "coefficiente di peso volumetrico (cm³/kg)", max_digits=12, decimal_places=3, null=True, blank=True,
         help_text="Se vuoto o zero, il calcolo del peso volumetrico e il relativo limite non si applicano.",
@@ -86,10 +84,6 @@ class ServizioSpedizione(models.Model):
         verbose_name_plural = "servizi di spedizione"
         constraints = [
             models.UniqueConstraint(fields=("corriere", "nome"), name="servizio_unico_per_corriere"),
-            models.CheckConstraint(
-                condition=models.Q(contrassegno_quota_fissa__gte=0, contrassegno_percentuale__gte=0, contrassegno_percentuale__lt=100),
-                name="servizio_quote_contrassegno_valide",
-            ),
             models.CheckConstraint(
                 condition=(
                     (models.Q(coefficiente_pesovolumetrico__gte=0) | models.Q(coefficiente_pesovolumetrico__isnull=True))
