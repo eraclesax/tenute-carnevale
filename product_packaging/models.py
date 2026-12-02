@@ -17,9 +17,9 @@ class Confezione(models.Model):
     disponibile = models.BooleanField(default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
     costo = models.DecimalField("costo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    altezza = models.DecimalField("altezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
-    larghezza = models.DecimalField("larghezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
-    lunghezza = models.DecimalField("lunghezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    altezza = models.PositiveIntegerField("altezza in cm", validators=[MinValueValidator(1)])
+    larghezza = models.PositiveIntegerField("larghezza in cm", validators=[MinValueValidator(1)])
+    lunghezza = models.PositiveIntegerField("lunghezza in cm", validators=[MinValueValidator(1)])
     peso = models.DecimalField("peso in kg", max_digits=8, decimal_places=3, validators=[MinValueValidator(0)])
 
     class Meta:

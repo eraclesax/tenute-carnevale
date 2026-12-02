@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, override_settings
 
 @override_settings(ECOPARCEL_API_TOKEN="test-token")
 class EcoparcelQuoteTests(SimpleTestCase):
-    args = ("IT", "DE", "--weight", "2", "--length", "30", "--width", "20", "--height", "15")
+    args = ("IT", "DE", "--weight", "2.123", "--length", "30.010", "--width", "20", "--height", "15.001")
 
     @patch("product_packaging.ecoparcel.HTTPSConnection")
     def test_command_queries_live_rate_endpoint_without_creating_order(self, https):
@@ -29,7 +29,7 @@ class EcoparcelQuoteTests(SimpleTestCase):
         connection.request.assert_called_once_with(
             "GET",
             "/api/shipping_price/options/?country_from=IT&country_to=DE&package_type=parcel"
-            "&weight=2&length=30&width=20&height=15",
+            "&weight=2.13&length=30.01&width=20&height=15.01",
             headers={"Authorization": "Token test-token", "Accept": "application/json"},
         )
         self.assertIn("12.20 EUR (netto 10.00, IVA 2.20) · 72 h", output.getvalue())

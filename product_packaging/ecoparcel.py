@@ -1,7 +1,7 @@
 import json
 import re
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_CEILING
 from http.client import HTTPException, HTTPSConnection
 from urllib.parse import urlencode
 
@@ -48,8 +48,13 @@ def shipping_options(country_from, country_to, *, weight, length, width, height,
     if package_type not in {"parcel", "pallet"}:
         raise EcoparcelError("Il tipo di collo deve essere parcel o pallet.")
 
+    # L’API accetta al massimo due decimali. Arrotonda per eccesso per non sottostimare il collo.
+    for name, value in dimensions.items():
+        if value.as_tuple().exponent < -2:
+            dimensions[name] = value.quantize(Decimal("0.01"), rounding=ROUND_CEILING)
+    measurements = {name: format(value, "f") for name, value in dimensions.items()}
     query = urlencode({
-        "country_from": country_from, "country_to": country_to, "package_type": package_type, **dimensions,
+        "country_from": country_from, "country_to": country_to, "package_type": package_type, **measurements,
     })
     connection = HTTPSConnection("www.ecoparcel.eu", timeout=5)
     try:
