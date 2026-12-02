@@ -2,7 +2,6 @@
 {% block title %}{% translate "Ordini" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap page">
-  {% include "accounts/navigation.html" %}
   <h1>{% translate "Ordini" %}</h1>
   <ul class="cart-lines">
     {% for order in page_obj %}

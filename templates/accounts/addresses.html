@@ -2,7 +2,6 @@
 {% block title %}{% translate "Indirizzi" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page">
-  {% include "accounts/navigation.html" %}
   <h1>{% translate "Indirizzi" %}</h1>
   <p><a class="button" href="{% url 'accounts:address_add' %}">{% translate "Aggiungi indirizzo" %}</a></p>
   {% for address in addresses %}

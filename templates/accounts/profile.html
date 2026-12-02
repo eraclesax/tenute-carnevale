@@ -2,7 +2,6 @@
 {% block title %}{% translate "Informazioni account" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page">
-  {% include "accounts/navigation.html" %}
   <h1>{% translate "Informazioni account" %}</h1>
   <p>{% translate "Nome utente" %} · {{ user.username }}</p>
   <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Salva" %}</button></form>
