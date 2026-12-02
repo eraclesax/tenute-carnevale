@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db.models import Count, F, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 
 from product_packaging.ecoparcel import EcoparcelError, shipping_options
 from product_packaging.models import ServizioSpedizione, TariffaSpedizione
@@ -33,6 +33,7 @@ def shipping_quotes(country, lines, packing):
     )
     rates = TariffaSpedizione.objects.filter(
         zona__paesi__paese=country, servizio__attivo=True, servizio__ecoparcel_live_rates=False,
+        importo__isnull=False,
     ).annotate(
         allowed_count=Count("servizio__prodotti_ammessi"),
         matching_count=Count("servizio__prodotti_ammessi", filter=Q(servizio__prodotti_ammessi__in=product_ids)),
@@ -90,7 +91,10 @@ def checkout_shipping_quotes(country, lines, packing):
     product_ids = {line["product"].pk for line in lines}
     if not product_ids:
         return quotes
-    services = list(ServizioSpedizione.objects.filter(attivo=True, ecoparcel_live_rates=True).annotate(
+    coverage = TariffaSpedizione.objects.filter(servizio_id=OuterRef("pk"), zona__paesi__paese=country)
+    services = list(ServizioSpedizione.objects.filter(
+        Exists(coverage), attivo=True, ecoparcel_live_rates=True,
+    ).annotate(
         matching_count=Count("prodotti_ammessi", filter=Q(prodotti_ammessi__in=product_ids)),
     ).filter(matching_count=len(product_ids)).order_by("pk"))
     if services:

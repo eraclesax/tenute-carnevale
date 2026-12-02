@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Coalesce
@@ -124,7 +125,9 @@ class TariffaSpedizione(models.Model):
         validators=[MinValueValidator(Decimal("0.001"))],
     )
     importo = models.DecimalField(
-        "tariffa in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)],
+        "tariffa in EUR", max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text="Obbligatoria per i servizi manuali. Per Ecoparcel l’importo proviene dal preventivo.",
+        validators=[MinValueValidator(0)],
     )
 
     class Meta:
@@ -151,6 +154,12 @@ class TariffaSpedizione(models.Model):
                 name="tariffa_limiti_volumetrici_validi",
             ),
         ]
+
+    def clean(self):
+        super().clean()
+        service = getattr(self, "servizio", None)
+        if service is not None and not service.ecoparcel_live_rates and self.importo is None:
+            raise ValidationError({"importo": "Inserisci la tariffa in EUR per il servizio manuale."})
 
     @property
     def importo_con_carburante(self):

@@ -385,11 +385,13 @@ tempi stimati. Il preventivo usa i paesi e le dimensioni, mentre l'importo
 definitivo può dipendere dai CAP. La chiamata è di sola lettura.
 
 In Django Admin, attiva **Preventivo Ecoparcel** su un servizio di spedizione
-e configura **Prodotti ammessi**. Ecoparcel valuta le destinazioni senza
-richiedere una tariffa locale per zona. L'importo proviene dal preventivo
+e configura **Prodotti ammessi**. Aggiungi una tariffa per ogni zona coperta
+e lascia vuoto **Tariffa in EUR**. L'importo proviene dal preventivo
 lordo Ecoparcel, con l'eventuale arrotondamento del negozio. Il costo delle confezioni si somma a parte.
 Il preventivo è per consegna a domicilio di un solo collo, con partenza
 dall'Italia. Attiva il servizio solo per prodotti accettati da Ecoparcel.
+
+Per i servizi manuali, **Tariffa in EUR** resta obbligatoria.
 
 Il checkout ricontrolla l'importo prima di creare l'ordine. Se l'API non
 risponde o la spedizione non è quotabile, mostra le eventuali alternative

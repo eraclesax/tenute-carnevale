@@ -5,9 +5,11 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.core.management import CommandError, call_command
-from django.test import SimpleTestCase, override_settings
+from django.forms import inlineformset_factory
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from product_packaging.ecoparcel import EcoparcelError
+from product_packaging.models import ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 
 @override_settings(ECOPARCEL_API_TOKEN="test-token")
@@ -111,3 +113,20 @@ class EcoparcelBenchmarkTests(SimpleTestCase):
                 stdout=StringIO(), stderr=StringIO(),
             )
         self.assertEqual(request.call_args.args[:2], ("DELETE", "/api/order/TEST01/"))
+
+
+class ShippingTariffTests(TestCase):
+    def test_inline_requires_amount_only_for_manual_service(self):
+        zone = ZonaSpedizione.objects.create(nome="Estero")
+        formset = inlineformset_factory(ServizioSpedizione, TariffaSpedizione, fields=("zona", "importo"))
+        data = {"tariffe-TOTAL_FORMS": "1", "tariffe-INITIAL_FORMS": "0", "tariffe-0-zona": str(zone.pk)}
+        service = ServizioSpedizione(corriere="Corriere", nome="Standard")
+        manual = formset(data, instance=service)
+        self.assertFalse(manual.is_valid())
+        self.assertIn("importo", manual.forms[0].errors)
+
+        service.ecoparcel_live_rates = True
+        live = formset(data, instance=service)
+        self.assertTrue(live.is_valid(), live.errors)
+        service.save()
+        self.assertIsNone(live.save()[0].importo)
