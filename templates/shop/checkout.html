@@ -10,8 +10,15 @@
     <fieldset class="address-fields">
       <legend>{% translate "Contatti" %}</legend>
       <p class="checkout-contact-help">{% translate "Le compagnie di spedizione a cui ci affidiamo richiedono email e numero di telefono per la consegna." %}</p>
-      <p>{{ form.email.label_tag }} * {{ form.email }} {{ form.email.errors }}</p>
-      <p>{{ form.phone.label_tag }} * {{ form.phone }} {{ form.phone.errors }}</p>
+      {% for field in form %}
+        {% if field.name == "email" or field.name == "phone" %}
+          <div class="checkout-contact-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endif %}
+      {% endfor %}
     </fieldset>
     {% if saved_addresses %}
       <p>
