@@ -20,7 +20,7 @@ class Confezione(models.Model):
     altezza = models.DecimalField("altezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
     larghezza = models.DecimalField("larghezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
     lunghezza = models.DecimalField("lunghezza in cm", max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
-    peso = models.DecimalField("peso in kg", max_digits=8, decimal_places=3, null=True, blank=True, validators=[MinValueValidator(0)])
+    peso = models.DecimalField("peso in kg", max_digits=8, decimal_places=3, validators=[MinValueValidator(0)])
 
     class Meta:
         ordering = ("nome", "pk")

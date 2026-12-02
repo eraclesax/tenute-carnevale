@@ -23,7 +23,7 @@ from .models import Order, OrderLine, OrderSettings, Product
 )
 class StripeCheckoutTests(TestCase):
     def setUp(self):
-        self.product = Product.objects.create(name="Vino", slug="vino", price=12, stock_quantity=3)
+        self.product = Product.objects.create(shipping_weight_kg=0, name="Vino", slug="vino", price=12, stock_quantity=3)
         self.order = Order.objects.create(
             email="cliente@example.com", customer_type=Order.CustomerType.PRIVATE,
             shipping_method="Standard", subtotal=24, shipping_cost=Decimal("5.50"),

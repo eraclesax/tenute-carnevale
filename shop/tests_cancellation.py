@@ -13,7 +13,7 @@ from .models import Order, OrderLine, Product
 class OrderCancellationTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser("admin"))
-        self.product = Product.objects.create(name="Vino", slug="vino", price=10, stock_quantity=3)
+        self.product = Product.objects.create(shipping_weight_kg=0, name="Vino", slug="vino", price=10, stock_quantity=3)
         self.order = Order.objects.create(
             email="customer@example.com", customer_type=Order.CustomerType.PRIVATE,
             shipping_method="Standard", shipping_cost=0, subtotal=20, stock_reserved=True,

@@ -76,9 +76,9 @@ class SiteLanguageTests(TestCase):
 
 
     def test_site_search_includes_public_content_and_excerpts(self):
-        Product.objects.create(name="Prodotto ricerca", slug="ricerca-pubblica", price=10,
+        Product.objects.create(shipping_weight_kg=0, name="Prodotto ricerca", slug="ricerca-pubblica", price=10,
                                active=True, description="Dettagli della cantina.")
-        Product.objects.create(name="Prodotto nascosto", slug="ricerca-nascosta", price=10,
+        Product.objects.create(shipping_weight_kg=0, name="Prodotto nascosto", slug="ricerca-nascosta", price=10,
                                description="Dettagli della cantina.")
         Post.objects.create(title="Notizia prova", slug="notizia-prova", published_at=timezone.now(),
                             body="Paragrafo iniziale. " * 20 + "Dettagli della cantina.")

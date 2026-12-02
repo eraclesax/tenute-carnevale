@@ -53,6 +53,7 @@ class AccountFlowTests(TestCase):
         password = "Password-di-prova-637!"
         get_user_model().objects.create_user(username="cliente", password=password)
         product = Product.objects.create(
+            shipping_weight_kg=0,
             name="Vino", slug="vino", price="10.00", active=True, available=True, stock_quantity=3,
         )
         self.client.post(product.get_absolute_url(), {"quantity": 2})

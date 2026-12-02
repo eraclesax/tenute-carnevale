@@ -35,7 +35,7 @@ def cheapest_packing(lines):
     demand = {line["product"].pk: line["quantity"] for line in lines}
     packages = list(
         Confezione.objects.filter(
-            disponibile=True, stock_quantity__gt=0, peso__isnull=False, prodotti__in=demand,
+            disponibile=True, stock_quantity__gt=0, prodotti__in=demand,
         ).distinct().order_by("pk").prefetch_related(Prefetch(
             "prodotti", queryset=Product.objects.filter(pk__in=demand).only("pk").order_by("pk"), to_attr="matching_products",
         ))

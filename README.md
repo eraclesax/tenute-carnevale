@@ -118,8 +118,8 @@ Il checkout distingue privati e aziende, raccoglie indirizzi internazionali
 e propone i servizi attivi per la zona del paese di spedizione. Una tariffa
 con soglia di peso vuota è fissa. Il peso di spedizione è la somma dei pesi
 dei prodotti e delle confezioni selezionate. Si applica la più piccola
-soglia sufficiente, con tariffa fissa di riserva se configurata. Un prodotto
-nel carrello con peso vuoto blocca la spedizione. Un peso di zero è valido.
+soglia sufficiente, con tariffa fissa di riserva se configurata. Il peso di prodotti e confezioni
+è obbligatorio. Un peso di zero è valido.
 I supplementi per CAP restano da integrare.
 
 In **Confezionamento → Confezioni** imposta capacità, prodotti compatibili,

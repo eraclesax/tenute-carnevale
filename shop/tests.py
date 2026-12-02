@@ -4,6 +4,7 @@ from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -28,11 +29,12 @@ class CatalogTests(TestCase):
     def test_category_filter_and_low_stock_display(self):
         category = Category.objects.create(name="Vini", slug="vini")
         product = Product.objects.create(
+            shipping_weight_kg=0,
             name="Vino test", slug="vino-test", product_type="Vino rosso", price=10,
             active=True, available=True, stock_quantity=3, low_stock_threshold=4,
         )
         product.categories.add(category)
-        Product.objects.create(name="Olio test", slug="olio-test", price=10, active=True)
+        Product.objects.create(shipping_weight_kg=0, name="Olio test", slug="olio-test", price=10, active=True)
         url = reverse("shop:catalog")
         params = {"category": category.slug, "q": "Vino"}
         response = self.client.get(url, params)
@@ -53,6 +55,7 @@ class CatalogTests(TestCase):
 
     def test_quick_add_respects_stock_and_supports_normal_form_submission(self):
         product = Product.objects.create(
+            shipping_weight_kg=0,
             name="Vino test", slug="vino-test", price=10,
             active=True, available=True, stock_quantity=2,
         )
@@ -69,6 +72,7 @@ class CatalogTests(TestCase):
 
     def test_product_detail_renders_safe_formatting_and_counts_reactions_once(self):
         product = Product.objects.create(
+            shipping_weight_kg=0,
             name="Vino test", slug="vino-test", price=10, active=True,
             description='<h2 style="color: red">Profilo</h2><ul><li>Fruttato</li></ul>'
                         '<script>alert(1)</script><a href="javascript:alert(2)">test</a>',
@@ -90,6 +94,7 @@ class CartTests(TestCase):
     def test_checkout_uses_current_catalog_and_cart_can_be_edited(self):
         category = Category.objects.create(name="Vini", slug="vini")
         product = Product.objects.create(
+            shipping_weight_kg=0,
             name="Vino", slug="vino", active=True,
             available=True, stock_quantity=10, sku="VINO", price=Decimal("12.50"),
         )
@@ -181,6 +186,7 @@ class ProductDetailTests(TestCase):
 class PersistentCartTests(TestCase):
     def test_session_cookie_restores_cart_and_rejects_excess_stock(self):
         product = Product.objects.create(
+            shipping_weight_kg=0,
             name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=2,
         )
         response = self.client.post(product.get_absolute_url(), {"quantity": 2})
@@ -425,24 +431,15 @@ class CheckoutFormTests(TestCase):
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
         self.assertEqual(Order.objects.get().shipping_cost, Decimal("7.88"))
 
-    def test_missing_weight_blocks_even_a_previously_quoted_flat_rate(self):
-        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
-        new_item = Product.objects.create(
-            name="Olio", slug="olio", price=10, active=True, available=True, stock_quantity=1,
-        )
-        self.assertIsNone(new_item.shipping_weight_kg)
-        self.package.prodotti.add(new_item)
-        self.client.post(new_item.get_absolute_url(), {"quantity": 1})
-        url = self.checkout + "?customer_type=business"
-        details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
-        self.assertRedirects(self.client.post(url, details), self.shipping)
-        self.assertFalse(self.client.get(self.shipping).context["quotes"])
-
-        Product.objects.filter(pk=new_item.pk).update(shipping_weight_kg=0)
-        method = next(iter(self.client.get(self.shipping).context["quotes"]))
-        Product.objects.filter(pk=new_item.pk).update(shipping_weight_kg=None)
-        self.assertFalse(self.client.post(self.shipping, {"method": method}).context["quotes"])
-        self.assertFalse(Order.objects.exists())
+    def test_product_and_package_weights_require_explicit_values(self):
+        for item, field in ((self.item, "shipping_weight_kg"), (self.package, "peso")):
+            with self.subTest(field=field):
+                model = type(item)
+                weight = model._meta.get_field(field)
+                self.assertIsNone(getattr(model(), field))
+                self.assertTrue(weight.formfield().required)
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    model.objects.filter(pk=item.pk).update(**{field: None})
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(

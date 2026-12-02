@@ -9,7 +9,7 @@ from shop.models import Product
 
 class WarehouseAdminTests(TestCase):
     def setUp(self):
-        self.product = Product.objects.create(name="Vino", slug="vino", price=10)
+        self.product = Product.objects.create(shipping_weight_kg=0, name="Vino", slug="vino", price=10)
         self.package = Confezione.objects.create(
             nome="Scatola", costo=2, altezza=20, larghezza=10, lunghezza=12, peso=1,
         )

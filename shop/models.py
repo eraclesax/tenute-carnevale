@@ -49,7 +49,7 @@ class Product(models.Model):
         help_text="Mostra «Quasi esaurito» sotto questa quantità. Usa 0 per disattivare l’avviso.",
     )
     shipping_weight_kg = models.DecimalField(
-        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3, null=True, blank=True,
+        "peso indicativo di spedizione in kg", max_digits=8, decimal_places=3,
         validators=[MinValueValidator(0)],
     )
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)

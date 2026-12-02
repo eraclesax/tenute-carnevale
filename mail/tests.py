@@ -80,7 +80,7 @@ class FeedbackNotificationTests(TestCase):
         self.assertContains(self.client.get(reverse("admin:mail_notificationsettings_add")), "Ricevi email alla ricezione di commenti")
 
     def test_comment_and_review_notifications_are_independent(self):
-        product = Product.objects.create(name="Vino della casa", slug="vino-della-casa", price=10, active=True)
+        product = Product.objects.create(shipping_weight_kg=0, name="Vino della casa", slug="vino-della-casa", price=10, active=True)
         post = Post.objects.create(title="Visita in cantina", slug="visita-in-cantina", published_at=timezone.now())
         feedback = {"nome_utente": "Maria", "email": "maria@example.com", "descrizione": "Grazie!"}
         review = {**feedback, "action": "review", "rating": 5}
