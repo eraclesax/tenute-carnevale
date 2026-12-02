@@ -424,6 +424,8 @@ campione, replicato una, due o quattro volte nella stessa spedizione.
 }
 ```
 
+Per controllare il file localmente puoi aggiungere `--validate-only` al comando.
+
 Il report mostra mediana, 95° percentile e massimo delle richieste
 riuscite. Le pause per il limite di frequenza sono escluse dai tempi.
 Il test crea bozze sull'account Ecoparcel con pagamento disabilitato e

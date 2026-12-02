@@ -63,6 +63,26 @@ class EcoparcelBenchmarkTests(SimpleTestCase):
         }), encoding="utf-8")
         self.draft = {"id": "TEST01", "status": "TEMP", "paid": False, "total_price": "12.20"}
 
+    @override_settings(ECOPARCEL_API_TOKEN="")
+    @patch("product_packaging.management.commands.ecoparcel_benchmark.benchmark_request")
+    def test_validate_only_reports_scenario_errors_without_calling_api(self, request):
+        output = StringIO()
+        call_command("ecoparcel_benchmark", str(self.scenario), "--validate-only", stdout=output)
+        self.assertIn("Scenario valido", output.getvalue())
+
+        data = json.loads(self.scenario.read_text())
+        data["parcel"].pop("weight")
+        self.scenario.write_text(json.dumps(data))
+        with self.assertRaisesRegex(CommandError, r"parcel\.weight"):
+            call_command("ecoparcel_benchmark", str(self.scenario), "--validate-only")
+        self.scenario.write_text("{\n  invalid")
+        with self.assertRaisesRegex(CommandError, "riga 2, colonna 3"):
+            call_command("ecoparcel_benchmark", str(self.scenario), "--validate-only")
+        self.scenario.unlink()
+        with self.assertRaisesRegex(CommandError, "File scenario non trovato"):
+            call_command("ecoparcel_benchmark", str(self.scenario), "--validate-only")
+        request.assert_not_called()
+
     @patch("product_packaging.management.commands.ecoparcel_benchmark.sleep")
     @patch("product_packaging.management.commands.ecoparcel_benchmark.benchmark_request")
     def test_benchmark_measures_one_multicollo_draft_and_deletes_it(self, request, sleep):

@@ -14,15 +14,62 @@ from django.core.management.base import BaseCommand, CommandError
 from product_packaging.ecoparcel import EcoparcelError, benchmark_request
 
 
+def read_scenario(path):
+    """Legge lo scenario locale e restituisce mittente, destinatario e collo campione."""
+    path = Path(path).expanduser()
+    try:
+        raw = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        raise CommandError(f"File scenario non trovato: {path}.") from None
+    except UnicodeError:
+        raise CommandError("Il file scenario deve essere codificato in UTF-8.") from None
+    except OSError:
+        raise CommandError(f"Impossibile leggere il file scenario: {path}.") from None
+
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise CommandError(f"JSON non valido alla riga {exc.lineno}, colonna {exc.colno}.") from None
+    if not isinstance(data, dict):
+        raise CommandError("Lo scenario deve essere un oggetto JSON.")
+
+    text_fields = ("country", "contact_name", "address", "city", "postcode", "phone", "email_address")
+    for section, fields in (
+        ("shipper_details", text_fields), ("consignee_details", text_fields), ("parcel", ("description",)),
+    ):
+        if not isinstance(data.get(section), dict):
+            raise CommandError(f"La sezione {section} deve essere un oggetto JSON.")
+        for field in fields:
+            value = data[section].get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise CommandError(f"Il campo {section}.{field} deve contenere testo.")
+
+    parcel = data["parcel"]
+    for field in ("width", "height", "length", "weight", "value"):
+        try:
+            number = Decimal(str(parcel.get(field)))
+        except InvalidOperation:
+            raise CommandError(f"Il campo parcel.{field} deve essere un numero positivo.") from None
+        if not number.is_finite() or number <= 0:
+            raise CommandError(f"Il campo parcel.{field} deve essere un numero positivo.")
+    return data["shipper_details"], data["consignee_details"], parcel
+
+
 class Command(BaseCommand):
     help = "Misura i tempi di autenticazione, creazione e aggiornamento di bozze Ecoparcel non pagate."
 
     def add_arguments(self, parser):
         parser.add_argument("scenario", type=Path, help="File JSON con mittente, destinatario e collo campione")
+        parser.add_argument("--validate-only", action="store_true", help="Controlla il file senza chiamare Ecoparcel")
         parser.add_argument("--samples", type=int, default=3, help="Ripetizioni per numero di colli")
         parser.add_argument("--parcels", type=int, nargs="+", default=[1, 2, 4], help="Numeri di colli da provare")
 
     def handle(self, *args, **options):
+        shipper, consignee, parcel = read_scenario(options["scenario"])
+        if options["validate_only"]:
+            self.stdout.write("Scenario valido.")
+            return
+
         token = settings.ECOPARCEL_API_TOKEN
         if not token:
             raise CommandError("Configura ECOPARCEL_API_TOKEN nell’ambiente.")
@@ -30,19 +77,6 @@ class Command(BaseCommand):
         samples = options["samples"]
         if not 1 <= samples <= 20 or not counts or any(not 1 <= count <= 20 for count in counts):
             raise CommandError("Ripetizioni e numero di colli devono essere compresi tra 1 e 20.")
-        try:
-            scenario = Path(options["scenario"]).read_text(encoding="utf-8")
-            data = json.loads(scenario)
-            shipper, consignee, parcel = (data[key] for key in ("shipper_details", "consignee_details", "parcel"))
-            for address in (shipper, consignee):
-                for key in ("country", "contact_name", "address", "city", "postcode", "phone", "email_address"):
-                    if not isinstance(address[key], str) or not address[key].strip():
-                        raise ValueError
-            for key in ("description", "width", "height", "length", "weight", "value"):
-                if not parcel[key]:
-                    raise ValueError
-        except (OSError, KeyError, TypeError, ValueError):
-            raise CommandError("Scenario JSON non valido. Usa il formato documentato nel README.") from None
 
         durations = defaultdict(list)
         next_request_at = monotonic()
