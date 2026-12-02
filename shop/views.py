@@ -31,7 +31,7 @@ from .models import (
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
-from .shipping import rounded_checkout_cost, shipping_quotes
+from .shipping import ecoparcel_amount, rounded_checkout_cost, shipping_quotes
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
@@ -365,20 +365,31 @@ def checkout_shipping(request):
     quotes = {}
     quote_details = {}
     payments = {}
-    for rate in shipping_quotes(country, lines, packing):
-        carrier_amount = rate.importo_con_carburante
+    rates = shipping_quotes(country, lines, packing)
+    live_amount = (
+        ecoparcel_amount(country, lines, packing)
+        if any(rate.servizio.ecoparcel_live_rates and rate.allowed_count for rate in rates) else None
+    )
+    for rate in rates:
+        if rate.servizio.ecoparcel_live_rates:
+            if not rate.allowed_count or live_amount is None:
+                continue
+            carrier_amount = live_amount
+        else:
+            carrier_amount = rate.importo_con_carburante
         carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
         previous_total = base_total + carrier_cost
         available = online_payment_methods(config, previous_total)
         service = rate.servizio
-        for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
-            service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
-        )):
-            if enabled:
-                available.append(method)
+        if not service.ecoparcel_live_rates:
+            for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
+                service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
+            )):
+                if enabled:
+                    available.append(method)
         signature = salted_hmac(
             "checkout-quote",
-            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{carrier_amount}|"
+            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{rate.servizio.ecoparcel_live_rates}|{carrier_amount}|"
             f"{carrier_cost}|{context['packing_cost']}|{available}",
         ).hexdigest()
         key = f"{rate.pk}:{carrier_cost:.2f}:{signature}"

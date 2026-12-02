@@ -9,6 +9,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import ItalianLocality
+from product_packaging.ecoparcel import EcoparcelError, EcoparcelQuote, EcoparcelRate
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 from .models import Category, FasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
@@ -470,6 +471,44 @@ class CheckoutFormTests(TestCase):
         self.assertIn("method", response.context["form"].errors)
         self.assertFalse(Order.objects.exists())
         self.assertRedirects(self.client.post(self.shipping, {"method": quotes[unrestricted.pk]}), self.payment)
+
+    @patch("shop.shipping.shipping_options")
+    def test_ecoparcel_checkout_uses_live_quote_and_revalidates_price(self, options):
+        service = self.rate.servizio
+        service.ecoparcel_live_rates = True
+        service.fuel_surcharge = 20
+        service.permette_contrassegno = True
+        service.save()
+        service.prodotti_ammessi.set([self.item])
+        fallback = ServizioSpedizione.objects.create(corriere="Manuale", nome="Standard", attivo=True)
+        TariffaSpedizione.objects.create(servizio=fallback, zona=self.rate.zona, importo=9)
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
+        }
+
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        options.side_effect = EcoparcelError("Timeout")
+        page = self.client.get(self.shipping)
+        self.assertEqual([rate.servizio_id for rate in page.context["quotes"].values()], [fallback.pk])
+        options.side_effect = None
+        home = EcoparcelRate("door_to_door", Decimal("10"), Decimal("2.20"), Decimal("12.20"), 72)
+        locker = EcoparcelRate("door_to_locker", Decimal("5"), Decimal("1.10"), Decimal("6.10"), 72)
+        options.return_value = EcoparcelQuote("EUR", (locker, home))
+        page = self.client.get(self.shipping)
+        method = next(key for key, rate in page.context["quotes"].items() if rate.servizio_id == service.pk)
+        self.assertEqual(page.context["quote_details"][method]["carrier_cost"], Decimal("12.20"))
+        self.assertEqual(page.context["quote_details"][method]["payments"], [])
+        options.assert_called_with("IT", "IT", weight=Decimal("1.600"), length=20, width=20, height=20)
+
+        options.return_value = EcoparcelQuote("EUR", (
+            EcoparcelRate("door_to_door", Decimal("11"), Decimal("2.42"), Decimal("13.42"), 72),
+        ))
+        changed = self.client.post(self.shipping, {"method": method})
+        self.assertIn("method", changed.context["form"].errors)
+        self.assertFalse(Order.objects.exists())
+        method = next(key for key, rate in changed.context["quotes"].items() if rate.servizio_id == service.pk)
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.assertEqual(Order.objects.get().shipping_cost, Decimal("13.42"))
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(

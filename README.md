@@ -382,5 +382,15 @@ python manage.py ecoparcel_quote IT DE --weight 2 --length 30 --width 20 --heigh
 Peso in kg, dimensioni esterne in cm. Per un pallet, usa `--package-type pallet`.
 Il comando mostra le tariffe del tuo account, con totale, imponibile, IVA e
 tempi stimati. Il preventivo usa i paesi e le dimensioni, mentre l'importo
-definitivo può dipendere dai CAP. La chiamata è di sola lettura e il checkout
-continua a calcolare la spedizione dalle tariffe manuali.
+definitivo può dipendere dai CAP. La chiamata è di sola lettura.
+
+In Django Admin, attiva **Preventivo Ecoparcel** su un servizio di spedizione
+e configura **Prodotti ammessi** e le zone e soglie delle tariffe. Per questo
+servizio l'importo proviene dal preventivo lordo Ecoparcel, con l'eventuale
+arrotondamento del negozio. Il costo delle confezioni si somma a parte.
+Il preventivo è per consegna a domicilio di un solo collo, con partenza
+dall'Italia. Attiva il servizio solo per prodotti accettati da Ecoparcel.
+
+Il checkout ricontrolla l'importo prima di creare l'ordine. Se l'API non
+risponde o la spedizione non è quotabile, mostra le eventuali alternative
+manuali configurate come servizi separati. La prenotazione rimane manuale.

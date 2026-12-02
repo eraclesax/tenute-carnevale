@@ -1,9 +1,13 @@
+import logging
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db.models import Count, F, Q
 
+from product_packaging.ecoparcel import EcoparcelError, shipping_options
 from product_packaging.models import TariffaSpedizione
 
+
+logger = logging.getLogger(__name__)
 
 def shipping_quotes(country, lines, packing):
     """Restituisce una tariffa per servizio compatibile con l’intero carrello e la destinazione."""
@@ -43,6 +47,25 @@ def shipping_quotes(country, lines, packing):
                 continue
         eligible.setdefault(rate.servizio_id, rate)
     return eligible.values()
+
+
+def ecoparcel_amount(country, lines, packing):
+    """Restituisce il prezzo EUR a domicilio per un singolo collo, oppure None se indisponibile."""
+    if len(packing) != 1 or packing[0].quantity != 1:
+        return None
+    package = packing[0].package
+    weight = package.peso + sum(line["product"].shipping_weight_kg * line["quantity"] for line in lines)
+    try:
+        quote = shipping_options(
+            "IT", country, weight=max(Decimal("1"), weight),
+            length=package.lunghezza, width=package.larghezza, height=package.altezza,
+        )
+    except EcoparcelError as exc:
+        logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
+        return None
+    if quote.currency != "EUR":
+        return None
+    return next((rate.total for rate in quote.rates if rate.transportation_type == "door_to_door"), None)
 
 
 def rounded_checkout_cost(amount, round_to_unit):

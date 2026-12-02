@@ -69,6 +69,10 @@ class ServizioSpedizione(models.Model):
         "shop.Product", blank=True, related_name="servizi_spedizione", verbose_name="prodotti ammessi",
         help_text="Lascia vuoto per consentire tutti i prodotti.",
     )
+    ecoparcel_live_rates = models.BooleanField(
+        "preventivo Ecoparcel", default=False,
+        help_text="Usa il prezzo Ecoparcel per la consegna a domicilio di un solo collo. Compila i prodotti ammessi.",
+    )
     attivo = models.BooleanField(default=False)
     permette_contrassegno = models.BooleanField("Contrassegno in contanti", default=False)
     contrassegno_carta = models.BooleanField("Contrassegno con carta", default=False)
