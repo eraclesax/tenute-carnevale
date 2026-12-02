@@ -1,10 +1,13 @@
 import re
+from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+
+from shop.models import Product
 
 from .models import ItalianLocality
 
@@ -29,7 +32,8 @@ class AccountFlowTests(TestCase):
         self.assertContains(profile, f'action="{reverse("accounts:logout")}"')
         self.assertRedirects(self.client.post(reverse("accounts:logout")), reverse("pages:home"))
         guest = self.client.get(reverse("pages:home"))
-        self.assertContains(guest, f'href="{reverse("accounts:login")}"')
+        login_query = urlencode({"next": reverse("pages:home")})
+        self.assertContains(guest, f'href="{reverse("accounts:login")}?{login_query}"')
         self.assertNotContains(guest, 'class="nav-group nav-account"')
 
         response = self.client.post(reverse("accounts:password_reset"), {"email": user.email})
@@ -43,6 +47,31 @@ class AccountFlowTests(TestCase):
         })
         self.assertRedirects(response, reverse("accounts:password_reset_complete"))
         self.assertTrue(self.client.login(username=user.username, password=new_password))
+
+
+    def test_login_returns_to_previous_page_and_keeps_guest_cart(self):
+        password = "Password-di-prova-637!"
+        get_user_model().objects.create_user(username="cliente", password=password)
+        product = Product.objects.create(
+            name="Vino", slug="vino", price="10.00", active=True, available=True, stock_quantity=3,
+        )
+        self.client.post(product.get_absolute_url(), {"quantity": 2})
+        prices_before_login = self.client.session["cart_prices"]
+        previous = reverse("shop:catalog") + "?availability=available&q=Vino"
+        login = reverse("accounts:login")
+        destination = login + "?" + urlencode({"next": previous})
+        self.assertContains(self.client.get(previous), f'href="{destination}"')
+        self.assertContains(self.client.get(destination), f'name="next" value="{previous.replace("&", "&amp;")}"')
+        self.assertRedirects(self.client.post(login, {
+            "username": "cliente", "password": password, "next": previous,
+        }), previous)
+        self.assertEqual(self.client.session["product_cart"], {str(product.pk): 2})
+        self.assertEqual(self.client.session["cart_prices"], prices_before_login)
+
+        self.client.post(reverse("accounts:logout"))
+        self.assertRedirects(self.client.post(login, {
+            "username": "cliente", "password": password, "next": "https://example.com/",
+        }), reverse("accounts:profile"))
 
 
 class AccountMessageTests(TestCase):

@@ -42,7 +42,8 @@
             </form>
           </div></details>
         {% else %}
-          <a href="{% url 'accounts:login' %}">{% translate "Accedi" %}</a>
+          {% url 'accounts:login' as login_url %}
+          <a href="{{ login_url }}{% if request.path != login_url %}?next={{ request.get_full_path|urlencode:'' }}{% endif %}">{% translate "Accedi" %}</a>
         {% endif %}
         <form class="language-switch" aria-label="{% translate 'Lingua' %}" method="post" action="{% url 'set_language' %}">
           {% csrf_token %}
