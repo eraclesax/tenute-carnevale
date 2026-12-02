@@ -14,7 +14,7 @@ from modeltranslation.admin import TranslationTabularInline
 from config.translation_admin import LocalizedContentAdmin
 
 from .models import (
-    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderShipment, OrderSettings,
+    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderSettings,
     PrezzoProdotto, Product, Recensione, StripeRefund, ValoreCaratteristicaProdotto,
 )
 from .order_workflow import advance_order, cancel_order, next_step
@@ -87,21 +87,9 @@ class OrderLineInline(admin.TabularInline):
         return False
 
 
-class OrderShipmentInline(admin.TabularInline):
-    model = OrderShipment
-    fields = ("method", "cost", "tracking_number")
-    readonly_fields = ("method", "cost")
-    extra = 0
-    can_delete = False
-
-    def has_add_permission(self, request, obj=None):
-        """Mantiene la creazione delle spedizioni nel checkout."""
-        return False
-
-
 class OrderPackageInline(admin.TabularInline):
     model = OrderPackage
-    fields = ("shipment", "name", "quantity", "content_summary", "empty_slots", "cost")
+    fields = ("name", "quantity", "content_summary", "empty_slots", "cost")
     readonly_fields = fields
     extra = 0
     can_delete = False
@@ -142,7 +130,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_display = ("code", "created_at", "email", "customer_type", "status", "total")
     list_filter = ("status", "customer_type")
     search_fields = ("code", "reference", "email", "shipping_last_name", "billing_company_name")
-    inlines = (OrderLineInline, OrderShipmentInline, OrderPackageInline, StripeRefundInline)
+    inlines = (OrderLineInline, OrderPackageInline, StripeRefundInline)
 
     @admin.display(description="Totale rimborsato (Stripe)")
     def stripe_refunded_total(self, order):
@@ -177,7 +165,6 @@ class OrderAdmin(admin.ModelAdmin):
         editable = order is not None and self.has_change_permission(request, order)
         context = {
             **(extra_context or {}),
-            "has_split_shipping": order is not None and order.shipments.count() > 1,
             "order_step": next_step(order) if editable else None,
             "can_cancel_order": editable and order.status != Order.Status.DELETED,
         }

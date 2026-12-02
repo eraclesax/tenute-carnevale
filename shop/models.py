@@ -345,24 +345,8 @@ class OrderLine(models.Model):
         return self.quantity * self.unit_price
 
 
-class OrderShipment(models.Model):
-    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="shipments")
-    method = models.CharField("servizio", max_length=250)
-    cost = models.DecimalField("costo di spedizione", max_digits=14, decimal_places=2)
-    tracking_number = models.CharField("numero di tracciamento", max_length=120, blank=True)
-
-    class Meta:
-        ordering = ("pk",)
-        verbose_name = "spedizione ordine"
-        verbose_name_plural = "spedizioni ordine"
-
-    def __str__(self):
-        return self.method
-
-
 class OrderPackage(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="packages")
-    shipment = models.ForeignKey(OrderShipment, on_delete=models.SET_NULL, null=True, blank=True, related_name="packages")
     package = models.ForeignKey("packaging.Confezione", on_delete=models.SET_NULL, null=True, blank=True)
     name = models.CharField(max_length=150)
     quantity = models.PositiveIntegerField()

@@ -837,7 +837,3 @@ main:has(.product-detail) { background: #fff; }
   .order-list-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .order-list-summary { grid-template-columns: 1fr 1fr 1.4fr 1fr; }
 }
-
-.order-shipment-list { display: grid; gap: .75rem; padding-inline-start: 1.5rem; }
-.order-shipment-list > li { padding: .65rem .85rem; border-bottom: 1px solid var(--line); }
-.order-shipment-list ul { margin-block: .35rem 0; }

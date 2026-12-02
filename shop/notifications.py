@@ -36,12 +36,7 @@ def notify_customer(order, *, payment_received=False):
         elif order.status == Order.Status.SHIPPED:
             subject = _("Ordine spedito")
             body = _("Il tuo ordine %(reference)s è stato spedito.") % {"reference": reference}
-            shipments_with_tracking = order.shipments.exclude(tracking_number="")
-            for shipment in shipments_with_tracking:
-                body += f"\n{shipment.method} · " + _("Numero di tracciamento: %(tracking)s") % {
-                    "tracking": shipment.tracking_number,
-                }
-            if order.tracking_number and not shipments_with_tracking:
+            if order.tracking_number:
                 body += "\n" + _("Numero di tracciamento: %(tracking)s") % {"tracking": order.tracking_number}
         else:
             return

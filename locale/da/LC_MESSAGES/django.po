@@ -1572,9 +1572,3 @@ msgstr "Check ved levering"
 
 msgid "Supplemento di pagamento"
 msgstr "Betalingsgebyr"
-
-msgid "Due spedizioni"
-msgstr "To forsendelser"
-
-msgid "Spedizioni"
-msgstr "Forsendelser"

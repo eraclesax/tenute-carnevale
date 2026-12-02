@@ -387,7 +387,7 @@ class CheckoutFormTests(TestCase):
         details = {**self.address, "billing_company_name": "Azienda SRL", "billing_vat_number": "IT123", "billing_recipient_code": "ABC1234"}
         self.assertRedirects(self.client.post(url, details), self.shipping)
         quotes = self.client.get(self.shipping).context["quotes"]
-        self.assertEqual([plan[0].cost for plan in quotes.values()], [Decimal("5.00")])
+        self.assertEqual([rate.importo for rate in quotes.values()], [Decimal("5.00")])
         self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(quotes))}), self.payment)
         self.assertEqual(Order.objects.get().shipping_cost, Decimal("5.00"))
 
@@ -494,7 +494,7 @@ class CheckoutFormTests(TestCase):
         }
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
         page = self.client.get(self.shipping)
-        methods = {plan[0].rate.servizio_id: key for key, plan in page.context["quotes"].items()}
+        methods = {rate.servizio_id: key for key, rate in page.context["quotes"].items()}
         self.assertEqual(set(page.context["quote_details"][methods[service.pk]]["payments"]), {
             "cash_on_delivery_card", "cash_on_delivery_check",
         })
@@ -596,40 +596,6 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(
             self.client.post(reverse("accounts:resume_payment", args=[order.reference])).status_code, 404,
         )
-
-    def test_checkout_splits_packed_products_across_cheaper_services(self):
-        oil = Product.objects.create(
-            name="Olio", slug="olio", price=10, active=True, available=True,
-            stock_quantity=3, shipping_weight_kg=Decimal("0.800"),
-        )
-        oil_box = make_package(oil, nome="Scatola olio", costo=Decimal("1"))
-        self.client.post(oil.get_absolute_url(), {"quantity": 1})
-        original_service = self.rate.servizio
-        original_service.prodotti_ammessi.set([self.item])
-        oil_service = ServizioSpedizione.objects.create(corriere="Corriere olio", nome="Standard", attivo=True)
-        oil_service.prodotti_ammessi.set([oil])
-        TariffaSpedizione.objects.create(servizio=oil_service, zona=self.rate.zona, importo=3)
-        combined = ServizioSpedizione.objects.create(corriere="Corriere unico", nome="Standard", attivo=True)
-        TariffaSpedizione.objects.create(servizio=combined, zona=self.rate.zona, importo=15)
-        details = {
-            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
-        }
-
-        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
-        page = self.client.get(self.shipping)
-        self.assertContains(page, "Due spedizioni")
-        self.assertContains(page, "Corriere unico")
-        split = next(key for key, plan in page.context["quotes"].items() if len(plan) == 2)
-        self.assertRedirects(self.client.post(self.shipping, {"method": split}), self.payment)
-        order = Order.objects.get()
-        self.assertEqual(order.shipping_cost, Decimal("11.00"))
-        self.assertEqual(order.total, Decimal("41.00"))
-        self.assertEqual(
-            {shipment.method: shipment.packages.get().package for shipment in order.shipments.all()},
-            {str(original_service): self.package, str(oil_service): oil_box},
-        )
-        oil_box.refresh_from_db()
-        self.assertEqual(oil_box.stock_quantity, 4)
 
     def test_packing_mix_is_priced_and_reserved_in_shipping(self):
         other = Product.objects.create(

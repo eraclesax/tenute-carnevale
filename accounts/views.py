@@ -152,7 +152,7 @@ def orders(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def order_detail(request, reference):
-    order = get_object_or_404(request.user.orders.prefetch_related("lines", "stripe_refunds", "shipments__packages"), reference=reference)
+    order = get_object_or_404(request.user.orders.prefetch_related("lines", "stripe_refunds"), reference=reference)
     form = OrderRequestForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         deliver_mail(

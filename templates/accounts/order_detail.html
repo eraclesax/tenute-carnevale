@@ -17,12 +17,9 @@
         <dd>{{ order.payment_label }}</dd>
       </div>
     {% endif %}
-    {% if not order.shipments.all %}<div><dt>{% translate "Spedizione" %}</dt><dd>{{ order.shipping_method }}</dd></div>{% endif %}
+    <div><dt>{% translate "Spedizione" %}</dt><dd>{{ order.shipping_method }}</dd></div>
     {% if order.tracking_number %}<div><dt>{% translate "Numero di tracciamento" %}</dt><dd>{{ order.tracking_number }}</dd></div>{% endif %}
   </dl>
-  {% if order.shipments.all %}
-    {% include "shop/order_shipments.html" %}
-  {% endif %}
   <h2>{% translate "Prodotti" %}</h2>
   <div class="order-table-wrap">
     <table class="order-table">
