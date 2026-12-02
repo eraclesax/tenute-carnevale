@@ -15,7 +15,7 @@ from django.utils.translation import gettext as _
 from shop.models import Order
 
 from .address_book import locked_address_book
-from .forms import AccountProfileForm, CustomerTypeForm, RegistrationForm, SavedAddressForm
+from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, RegistrationForm, SavedAddressForm
 from .italian_addresses import italian_localities
 from .models import SavedAddress
 
@@ -79,29 +79,36 @@ def addresses(request):
 @require_http_methods(["GET", "POST"])
 def edit_address(request, pk=None):
     existing = get_object_or_404(request.user.saved_addresses, pk=pk) if pk is not None else None
-    customer_type = existing.customer_type if existing else request.GET.get("customer_type")
-    form = None
-    if customer_type in SavedAddress.CustomerType.values:
-        form = SavedAddressForm(
-            request.POST if request.method == "POST" else None, instance=existing, customer_type=customer_type,
+    initial = {"customer_type": existing.customer_type if existing else SavedAddress.CustomerType.PRIVATE}
+    if existing:
+        initial["separate_billing"] = any(
+            getattr(existing, field) != getattr(existing, "shipping_" + field.removeprefix("billing_"))
+            for field in BILLING_ADDRESS_FIELDS
         )
-        if request.method == "POST" and form.is_valid():
-            address = form.save(commit=False)
-            with transaction.atomic():
-                book = locked_address_book(request.user)
-                if existing:
-                    current = get_object_or_404(book, pk=pk)
-                    address.is_default = current.is_default
-                else:
-                    address.user = request.user
-                    address.is_default = not book.exists()
-                address.save()
-            messages.success(request, _("Indirizzo salvato."))
-            return redirect("accounts:addresses")
-    return render(request, "accounts/address_form.html", {
-        "form": form, "is_edit": existing is not None,
-        "type_form": CustomerTypeForm(initial={"customer_type": customer_type}),
-    })
+    else:
+        requested_type = request.GET.get("customer_type")
+        if requested_type in SavedAddress.CustomerType.values:
+            initial["customer_type"] = requested_type
+
+    data = None
+    if request.method == "POST":
+        data = request.POST.copy()
+        data.setdefault("customer_type", initial["customer_type"])
+    form = SavedAddressForm(data, instance=existing, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        address = form.save(commit=False)
+        with transaction.atomic():
+            book = locked_address_book(request.user)
+            if existing:
+                current = get_object_or_404(book, pk=pk)
+                address.is_default = current.is_default
+            else:
+                address.user = request.user
+                address.is_default = not book.exists()
+            address.save()
+        messages.success(request, _("Indirizzo salvato."))
+        return redirect("accounts:addresses")
+    return render(request, "accounts/address_form.html", {"form": form, "is_edit": existing is not None})
 
 
 @login_required

@@ -114,19 +114,23 @@ class CustomerAreaTests(TestCase):
 
     def test_default_address_and_ownership(self):
         ItalianLocality.objects.create(postal_code="85022", city="Barile", province="Potenza")
-        url = reverse("accounts:address_add") + "?customer_type=private"
+        url = reverse("accounts:address_add")
         fields = {
-            "label": "Casa", "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
+            "label": "Casa", "customer_type": "private", "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
             "shipping_address_line_1": "Via Roma 1", "shipping_city": "Barile", "shipping_country": "IT",
             "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_address_line_1": "Via Roma 1",
             "billing_city": "Barile", "billing_country": "IT", "billing_tax_id": "TESTCF",
-            "shipping_postal_code": "85022", "billing_postal_code": "85022",
+            "shipping_postal_code": "85022", "shipping_address_line_2": "Piano 1",
         }
         self.assertRedirects(self.client.post(url, fields), reverse("accounts:addresses"))
         address = self.customer.saved_addresses.get(label="Casa")
         self.assertTrue(address.is_default)
         self.assertEqual(address.shipping_region, "Potenza")
         self.assertEqual(address.billing_region, "Potenza")
+        self.assertEqual(address.billing_postal_code, "85022")
+        self.assertEqual(address.billing_address_line_1, address.shipping_address_line_1)
+        self.assertFalse(self.client.get(reverse("accounts:address_edit", args=[address.pk]))
+                         .context["form"]["separate_billing"].value())
         self.client.post(url, {**fields, "label": "Ufficio"})
         office = self.customer.saved_addresses.get(label="Ufficio")
         action = reverse("accounts:address_action", args=[office.pk])

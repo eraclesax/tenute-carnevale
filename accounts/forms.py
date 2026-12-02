@@ -3,7 +3,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
 from .italian_addresses import clean_italian_address
-from .models import AddressDetails, SavedAddress, User
+from .models import SavedAddress, User
 
 
 class RegistrationForm(UserCreationForm):
@@ -12,14 +12,6 @@ class RegistrationForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "email")
-
-
-class CustomerTypeForm(forms.Form):
-    customer_type = forms.ChoiceField(
-        label=_("Tipo di acquisto"),
-        choices=(("private", _("Privato")), ("business", _("Azienda"))),
-        widget=forms.RadioSelect,
-    )
 
 
 SHIPPING_FIELDS = (
@@ -42,6 +34,15 @@ ADDRESS_LABELS = {
 
 
 class AddressDetailsForm(forms.ModelForm):
+    customer_type = forms.ChoiceField(
+        label=_("Tipo di acquisto"),
+        choices=(("private", _("Privato")), ("business", _("Azienda"))),
+        widget=forms.RadioSelect,
+    )
+    separate_billing = forms.BooleanField(
+        label=_("Indirizzo di fatturazione diverso da indirizzo di spedizione"), required=False,
+    )
+
     class Meta:
         fields = ADDRESS_FIELDS
         labels = {
@@ -52,41 +53,66 @@ class AddressDetailsForm(forms.ModelForm):
             "billing_recipient_code": _("Codice destinatario"),
         }
 
-    def __init__(self, *args, customer_type, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.customer_type = customer_type
-        self.instance.customer_type = customer_type
-        is_business = customer_type == AddressDetails.CustomerType.BUSINESS
-        for field in PRIVATE_FIELDS if is_business else BUSINESS_FIELDS:
-            self.fields.pop(field)
-        for field in ("billing_company_name", "billing_vat_number") if is_business else (
-            "billing_first_name", "billing_last_name",
-        ):
+        for field in SHIPPING_FIELDS:
             self.fields[field].required = True
+        self.fields["shipping_region"].required = False
+        for field in (*BILLING_ADDRESS_FIELDS, *BUSINESS_FIELDS, *PRIVATE_FIELDS):
+            self.fields[field].required = False
+
+        if self.is_bound:
+            data = self.data.copy()
+            ignored = BUSINESS_FIELDS if data.get("customer_type") != "business" else PRIVATE_FIELDS
+            if not self.fields["separate_billing"].widget.value_from_datadict(data, self.files, "separate_billing"):
+                ignored = (*ignored, *BILLING_ADDRESS_FIELDS)
+            for field in ignored:
+                data.pop(field, None)
+            self.data = data
 
     @property
     def shipping_fields(self):
         return [self[field] for field in SHIPPING_FIELDS]
 
     @property
-    def billing_fields(self):
-        return [self[field] for field in (*PRIVATE_FIELDS, *BUSINESS_FIELDS, *BILLING_ADDRESS_FIELDS) if field in self.fields]
+    def billing_address_fields(self):
+        return [self[field] for field in BILLING_ADDRESS_FIELDS]
+
+    @property
+    def private_fields(self):
+        return [self[field] for field in PRIVATE_FIELDS]
+
+    @property
+    def business_fields(self):
+        return [self[field] for field in BUSINESS_FIELDS]
 
     def clean(self):
         data = super().clean()
         clean_italian_address(self, data, "shipping")
-        clean_italian_address(self, data, "billing")
-        if self.customer_type == AddressDetails.CustomerType.PRIVATE and str(data.get("billing_country", "")) == "IT":
-            if not data.get("billing_tax_id"):
-                self.add_error("billing_tax_id", _("Inserisci il codice fiscale per la fatturazione in Italia."))
-        return data
+        required = ["shipping_region"]
+        if data.get("separate_billing"):
+            clean_italian_address(self, data, "billing")
+            required.extend(BILLING_ADDRESS_FIELDS)
+        else:
+            for field in BILLING_ADDRESS_FIELDS:
+                shipping_field = "shipping_" + field.removeprefix("billing_")
+                if shipping_field in data:
+                    data[field] = data[shipping_field]
 
+        if data.get("customer_type") == "business":
+            required.extend(BUSINESS_FIELDS)
+        elif data.get("customer_type") == "private":
+            required.extend(PRIVATE_FIELDS)
+        for field in required:
+            if not data.get(field) and field not in self.errors:
+                self.add_error(field, _("Questo campo è obbligatorio."))
+        return data
 
 
 class SavedAddressForm(AddressDetailsForm):
     class Meta(AddressDetailsForm.Meta):
         model = SavedAddress
-        fields = ("label",) + ADDRESS_FIELDS
+        fields = ("label", "customer_type") + ADDRESS_FIELDS
         labels = {**AddressDetailsForm.Meta.labels, "label": _("Nome dell’indirizzo")}
 
 

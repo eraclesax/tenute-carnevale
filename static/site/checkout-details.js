@@ -1,4 +1,4 @@
-const checkoutDetails = document.querySelector("#checkout-details");
+const checkoutDetails = document.querySelector("form[data-localities-url]");
 const savedAddressSelect = checkoutDetails.elements.saved_address;
 const addresses = document.querySelector("#checkout-saved-addresses");
 
