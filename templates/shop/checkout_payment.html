@@ -12,19 +12,20 @@
   </ul>
   <p>{% translate "Spedizione" %} · {{ order.shipping_method }} · {{ carrier_cost|floatformat:2 }} €</p>
   <p>{% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
-  {% if order.payment_method == "cash_on_delivery" %}
-    <p>{% translate "Supplemento contrassegno" %} · {{ order.payment_fee|floatformat:2 }} €</p>
+  {% if order.payment_fee %}
+    <p>{% translate "Supplemento di pagamento" %} · {{ order.payment_fee|floatformat:2 }} €</p>
   {% endif %}
   <p><strong>{% translate "Totale con spedizione" %} {{ order.total }} €</strong></p>
   <h2>{% translate "Metodi di pagamento" %}</h2>
-  {% if preferred_payment %}<p>{% translate "Metodo di pagamento" %} · {{ preferred_payment }}</p>{% endif %}
+  {% if order.payment_label %}<p>{% translate "Metodo di pagamento" %} · {{ order.payment_label }}</p>{% endif %}
   {% if awaiting_review %}
     <p>{% translate "L’ordine è in attesa di revisione." %}</p>
-  {% elif bank_transfer_available or stripe_available %}
+  {% elif payment_choices %}
     <form method="post">
       {% csrf_token %}
-      {% if stripe_available %}<button name="method" value="stripe">{% translate "Paga con carta (via Stripe)" %}</button>{% endif %}
-      {% if bank_transfer_available %}<button name="method" value="bank_transfer">{% translate "Scegli bonifico bancario" %}</button>{% endif %}
+      {% for method, label, fee in payment_choices %}
+        <button name="method" value="{{ method }}">{{ label }}{% if fee and not order.payment_label %} (+{{ fee|floatformat:2 }} €){% endif %}</button>
+      {% endfor %}
     </form>
   {% elif order.status == "received" %}
     <p>{% translate "Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento." %}</p>

@@ -20,7 +20,7 @@ def notify_customer(order, *, payment_received=False):
                 _("Abbiamo accettato il tuo ordine %(reference)s.") if order.accepted_at
                 else _("Abbiamo ricevuto l’ordine %(reference)s. Ti comunicheremo l’esito della revisione.")
             ) % {"reference": reference}
-        elif order.status == Order.Status.PROCESSING and order.payment_method == "cash_on_delivery":
+        elif order.status == Order.Status.PROCESSING and order.is_cash_on_delivery:
             subject = _("Ordine in elaborazione")
             body = _("Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna.") % {"reference": reference}
         elif order.status == Order.Status.PROCESSING:

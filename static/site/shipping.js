@@ -12,7 +12,7 @@ function updateShippingTotal() {
   const selection = shippingForm.querySelector('input[name="method"]:checked');
   const quote = selection ? quotes[selection.value] : null;
   const available = paymentInputs.filter((input) => {
-    const enabled = quote ? quote.payments.includes(input.value) : input.value !== "cash_on_delivery";
+    const enabled = quote ? Object.hasOwn(quote.fees, input.value) : !input.value.startsWith("cash_on_delivery");
     input.disabled = !enabled;
     input.closest("label").hidden = !enabled;
     input.required = false;
@@ -27,11 +27,11 @@ function updateShippingTotal() {
 
   if (hasPayment) available[0].required = Boolean(quote);
   if (quote && available.length === 1) available[0].checked = true;
-  const cashSelected = available.some((input) => input.checked && input.value === "cash_on_delivery");
-  const fee = cashSelected ? Number(quote.fee) : 0;
-  feeRow.hidden = !cashSelected;
-  feeRow.style.display = cashSelected ? "" : "none";
-  if (cashSelected) feeOutput.value = money.format(fee);
+  const selectedPayment = available.find((input) => input.checked);
+  const fee = Number(quote?.fees[selectedPayment?.value] ?? 0);
+  feeRow.hidden = fee === 0;
+  feeRow.style.display = fee ? "" : "none";
+  if (fee) feeOutput.value = money.format(fee);
   shippingTotal.value = quote ? money.format(Number(quote.base_total) + fee) : "—";
 }
 

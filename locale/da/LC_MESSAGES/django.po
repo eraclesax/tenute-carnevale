@@ -1560,3 +1560,15 @@ msgstr "Forespørgsel modtaget."
 
 msgid "Visualizza"
 msgstr "Vis"
+
+msgid "Contrassegno in contanti"
+msgstr "Kontant ved levering"
+
+msgid "Contrassegno con carta"
+msgstr "Kortbetaling ved levering"
+
+msgid "Contrassegno con assegno"
+msgstr "Check ved levering"
+
+msgid "Supplemento di pagamento"
+msgstr "Betalingsgebyr"

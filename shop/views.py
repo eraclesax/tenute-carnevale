@@ -26,10 +26,12 @@ from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
-from .models import Category, Order, OrderLine, OrderSettings, Product, ProductLike, ProductShare
+from .models import (
+    CASH_ON_DELIVERY_METHODS, PAYMENT_LABELS, Category, Order, OrderLine, OrderSettings, Product, ProductLike, ProductShare,
+)
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
-from .shipping import cash_on_delivery_fee, rounded_checkout_cost, shipping_quotes
+from .shipping import payment_fee, rounded_checkout_cost, shipping_quotes
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
@@ -367,27 +369,28 @@ def checkout_shipping(request):
         carrier_amount = rate.importo_con_carburante
         carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
         previous_total = base_total + carrier_cost
-        fee = cash_on_delivery_fee(rate.servizio, previous_total, config.round_checkout_costs)
+        fees = online_payment_fees(config, previous_total)
+        service = rate.servizio
+        delivery_fee = payment_fee(
+            service.contrassegno_quota_fissa, service.contrassegno_percentuale, previous_total, config.round_checkout_costs,
+        )
+        for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
+            service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
+        )):
+            if enabled:
+                fees[method] = delivery_fee
         signature = salted_hmac(
             "checkout-quote",
             f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{carrier_amount}|"
-            f"{carrier_cost}|{context['packing_cost']}|{fee}",
+            f"{carrier_cost}|{context['packing_cost']}|{sorted(fees.items())}",
         ).hexdigest()
         key = f"{rate.pk}:{carrier_cost:.2f}:{signature}"
         quotes[key] = rate
-        available = enabled_payment_methods(config, previous_total)
-        if fee is not None:
-            available["cash_on_delivery"] = _("Contrassegno")
-        payments.update(available)
-        quote_details[key] = {
-            "carrier_cost": carrier_cost,
-            "base_total": previous_total,
-            "payments": list(available),
-            "fee": fee,
-        }
+        payments.update((method, PAYMENT_LABELS[method]) for method in fees)
+        quote_details[key] = {"carrier_cost": carrier_cost, "base_total": previous_total, "fees": fees}
 
     initial_method = next(iter(quotes)) if len(quotes) == 1 else ""
-    initial_payments = quote_details[initial_method]["payments"] if initial_method else []
+    initial_payments = list(quote_details[initial_method]["fees"]) if initial_method else []
     form = ShippingMethodForm(
         request.POST if request.method == "POST" else None,
         choices=[
@@ -406,10 +409,10 @@ def checkout_shipping(request):
             rate = quotes[form.cleaned_data["method"]]
             payment = form.cleaned_data["payment"]
             quote = quote_details[form.cleaned_data["method"]]
-            if payment and payment not in quote["payments"]:
+            if payment and payment not in quote["fees"]:
                 form.add_error("payment", _("Seleziona un metodo di pagamento disponibile."))
                 valid = False
-            elif not payment and quote["payments"]:
+            elif not payment and quote["fees"]:
                 form.add_error("payment", form.fields["payment"].error_messages["required"])
                 valid = False
         if valid:
@@ -425,8 +428,9 @@ def checkout_shipping(request):
                         "stock_reserved": True,
                         "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
                         "packing_cost": context["packing_cost"],
-                        "payment_method": "cash_on_delivery" if payment == "cash_on_delivery" else "",
-                        "payment_fee": quote["fee"] if payment == "cash_on_delivery" else Decimal("0"),
+                        "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
+                        "quoted_payment_method": payment,
+                        "payment_fee": quote["fees"].get(payment, Decimal("0")),
                         "subtotal": context["subtotal"],
                     })
                     if created:
@@ -448,11 +452,10 @@ def checkout_shipping(request):
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
                 return redirect("shop:cart")
             request.session["checkout_order"] = str(order.reference)
-            request.session["checkout_payment_choice"] = {"order": str(order.reference), "method": payment}
             request.session.pop("checkout_draft", None)
             request.session.pop("product_cart", None)
             request.session.pop("cart_prices", None)
-            if order.payment_method == "cash_on_delivery" and order.accepted_at:
+            if order.is_cash_on_delivery and order.accepted_at:
                 return redirect("shop:payment_complete")
             if created and payment and order.accepted_at:
                 return process_payment(request, order, payment)
@@ -460,10 +463,7 @@ def checkout_shipping(request):
         if "method" in form.errors:
             messages.warning(request, _("Seleziona una tariffa di spedizione disponibile e conferma il costo aggiornato."))
     selected_quote = quote_details.get(form["method"].value())
-    selected_fee = (
-        selected_quote["fee"]
-        if selected_quote and form["payment"].value() == "cash_on_delivery" else None
-    )
+    selected_fee = selected_quote["fees"].get(form["payment"].value()) if selected_quote else None
     return render(request, "shop/checkout_shipping.html", {
         **context, "form": form, "quotes": quotes, "shipping": draft["details"],
         "shipping_country": Country(code=country),
@@ -475,26 +475,35 @@ def checkout_shipping(request):
     })
 
 
-def enabled_payment_methods(config, total):
-    """Restituisce i metodi configurati e utilizzabili per l’importo indicato."""
-    choices = {}
+def online_payment_fees(config, subtotal, *, selected="", saved_fee=Decimal("0")):
+    """Restituisce i supplementi dei metodi attivi, usando l’importo salvato se il metodo è già scelto."""
+    fees = {}
     if config.bank_transfer_enabled and config.bank_transfer_iban and config.bank_transfer_beneficiary:
-        choices["bank_transfer"] = _("Bonifico bancario")
-    if config.stripe_enabled and stripe_configured() and total >= Decimal("0.50"):
-        choices["stripe"] = _("Paga con carta (via Stripe)")
-    return choices
+        fees["bank_transfer"] = payment_fee(
+            config.bank_transfer_fixed_fee, config.bank_transfer_percentage_fee, subtotal, config.round_checkout_costs,
+        )
+    if config.stripe_enabled and stripe_configured():
+        fees["stripe"] = payment_fee(
+            config.stripe_fixed_fee, config.stripe_percentage_fee, subtotal, config.round_checkout_costs,
+        )
+    if selected:
+        fees = {selected: saved_fee} if selected in fees else {}
+    if "stripe" in fees and subtotal + fees["stripe"] < Decimal("0.50"):
+        del fees["stripe"]
+    return fees
 
 
 def order_payment_options(order, config):
-    """Restituisce i metodi che possono essere avviati per lo stato dell’ordine."""
+    """Restituisce i metodi avviabili per l’ordine e i rispettivi supplementi."""
     if order.status != Order.Status.RECEIVED or not order.accepted_at:
-        return set()
-    methods = set(enabled_payment_methods(config, order.total))
+        return {}
+    fees = online_payment_fees(
+        config, order.subtotal + order.shipping_cost,
+        selected=order.payment_method or order.quoted_payment_method, saved_fee=order.payment_fee,
+    )
     if not order.stock_reserved or order.currency != "EUR":
-        methods.discard("stripe")
-    if order.payment_method:
-        methods.intersection_update({order.payment_method})
-    return methods
+        fees.pop("stripe", None)
+    return fees
 
 
 def process_payment(request, order, method):
@@ -502,7 +511,7 @@ def process_payment(request, order, method):
     available = order_payment_options(order, OrderSettings.current())
     if method == "stripe" and method in available:
         try:
-            stripe_url = start_checkout(order)
+            stripe_url = start_checkout(order, fee=available[method])
         except stripe.StripeError as exc:
             logger.warning("Errore Stripe Checkout per l’ordine %s (%s).", order.reference, type(exc).__name__)
             messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
@@ -511,11 +520,11 @@ def process_payment(request, order, method):
                 return redirect(stripe_url)
             messages.info(request, _("La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."))
     elif method == "bank_transfer" and method in available:
-        updated = Order.objects.filter(
-            pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False,
-            payment_method__in=("", "bank_transfer"),
-        ).update(payment_method="bank_transfer")
-        if updated:
+        pending = Order.objects.filter(pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False)
+        updated = pending.filter(payment_method="", quoted_payment_method__in=("", "bank_transfer")).update(
+            payment_method="bank_transfer", payment_fee=available[method],
+        )
+        if updated or pending.filter(payment_method="bank_transfer").exists():
             return redirect("shop:payment_complete")
         messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
     else:
@@ -548,7 +557,7 @@ def payment_result(request, incomplete=False):
     config = OrderSettings.current()
     available = order_payment_options(order, config)
     bank_transfer = not paid and order.payment_method == "bank_transfer" and "bank_transfer" in available
-    cash_on_delivery = order.payment_method == "cash_on_delivery" and order.accepted_at and not paid and not closed
+    cash_on_delivery = order.is_cash_on_delivery and order.accepted_at and not paid and not closed
     if (paid or bank_transfer or cash_on_delivery) and incomplete:
         return redirect("shop:payment_complete")
     if closed and not paid and not incomplete:
@@ -577,9 +586,8 @@ def checkout_payment(request):
         return redirect("shop:payment_complete")
     if order.status in {Order.Status.CANCELLED, Order.Status.DELETED}:
         return redirect("shop:payment_incomplete")
-    if order.payment_method == "cash_on_delivery" and order.accepted_at:
+    if order.is_cash_on_delivery and order.accepted_at:
         return redirect("shop:payment_complete")
-    reference = str(order.reference)
     config = OrderSettings.current()
     available = order_payment_options(order, config)
     if request.method == "POST":
@@ -588,18 +596,13 @@ def checkout_payment(request):
     bank_transfer_available = "bank_transfer" in available
     if bank_transfer_available and order.payment_method == "bank_transfer":
         return redirect("shop:payment_complete")
-    preference = request.session.get("checkout_payment_choice", {})
-    preferred_payment = None
-    if preference.get("order") == reference and order.status == Order.Status.RECEIVED and not order.payment_method:
-        preferred_payment = enabled_payment_methods(config, order.total).get(preference.get("method"))
     packing_cost = order.packing_cost
     if packing_cost is None:
         packing_cost = order.packages.aggregate(total=Sum("cost", default=Decimal("0")))["total"]
     return render(request, "shop/checkout_payment.html", {
-        "order": order, "bank_transfer_available": bank_transfer_available,
+        "order": order,
+        "payment_choices": [(method, PAYMENT_LABELS[method], fee) for method, fee in available.items()],
         "awaiting_review": not order.accepted_at,
-        "stripe_available": "stripe" in available,
-        "preferred_payment": preferred_payment,
         "packing_cost": packing_cost,
         "carrier_cost": order.shipping_cost - packing_cost,
     })

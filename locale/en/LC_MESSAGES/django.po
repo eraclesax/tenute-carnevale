@@ -1563,3 +1563,15 @@ msgstr "Enquiry received."
 
 msgid "Visualizza"
 msgstr "View"
+
+msgid "Contrassegno in contanti"
+msgstr "Cash on delivery"
+
+msgid "Contrassegno con carta"
+msgstr "Card on delivery"
+
+msgid "Contrassegno con assegno"
+msgstr "Cheque on delivery"
+
+msgid "Supplemento di pagamento"
+msgstr "Payment fee"

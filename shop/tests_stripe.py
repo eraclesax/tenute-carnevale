@@ -39,6 +39,9 @@ class StripeCheckoutTests(TestCase):
 
     @patch("shop.stripe_checkout.stripe.StripeClient")
     def test_stripe_starts_a_single_session_from_the_order_total(self, sdk):
+        OrderSettings.objects.filter(pk=self.config.pk).update(
+            stripe_fixed_fee=Decimal("1"), stripe_percentage_fee=Decimal("10"),
+        )
         self.assertContains(self.client.get(self.payment), "Paga con carta (via Stripe)")
         sessions = sdk.return_value.v1.checkout.sessions
         checkout = SimpleNamespace(id="cs_test_checkout", status="open", url="https://checkout.stripe.com/test")
@@ -52,14 +55,17 @@ class StripeCheckoutTests(TestCase):
         self.assertEqual(self.order.stripe_session_id, checkout.id)
         self.assertEqual(self.order.status, Order.Status.RECEIVED)
         params = sessions.create.call_args.args[0]
-        self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"], 2950)
+        self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"], 3389)
         self.assertEqual(params["metadata"]["tenute_order_reference"], str(self.order.reference))
         self.assertEqual(params["success_url"], "https://shop.example.com/pagamento/completato/")
         self.assertEqual(params["cancel_url"], "https://shop.example.com/pagamento/non-completato/")
         self.assertEqual(
             sessions.create.call_args.kwargs["options"]["idempotency_key"], f"tenute-order-{self.order.reference}",
         )
+        OrderSettings.objects.filter(pk=self.config.pk).update(stripe_fixed_fee=10)
         self.client.post(self.payment, {"method": "stripe"})
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.payment_fee, Decimal("4.39"))
         sessions.create.assert_called_once()
         sessions.retrieve.assert_called_once_with(checkout.id)
 

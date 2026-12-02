@@ -245,6 +245,16 @@ def generate_order_code():
     return "".join(secrets.choice(alphabet) for _ in range(6))
 
 
+PAYMENT_LABELS = {
+    "bank_transfer": _("Bonifico bancario"),
+    "stripe": _("Paga con carta (via Stripe)"),
+    "cash_on_delivery": _("Contrassegno in contanti"),
+    "cash_on_delivery_card": _("Contrassegno con carta"),
+    "cash_on_delivery_check": _("Contrassegno con assegno"),
+}
+CASH_ON_DELIVERY_METHODS = ("cash_on_delivery", "cash_on_delivery_card", "cash_on_delivery_check")
+
+
 class Order(AddressDetails):
     class Status(models.TextChoices):
         RECEIVED = "received", _("In attesa di revisione")
@@ -272,13 +282,14 @@ class Order(AddressDetails):
     shipping_method = models.CharField(max_length=250)
     shipping_notes = models.TextField(_("Note"), max_length=1000, blank=True)
     payment_method = models.CharField(max_length=40, blank=True)
+    quoted_payment_method = models.CharField("metodo di pagamento scelto al checkout", max_length=40, blank=True)
     stock_reserved = models.BooleanField(default=False, editable=False)
     stripe_session_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     stripe_payment_intent_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     stripe_started_at = models.DateTimeField(null=True, blank=True, editable=False)
     shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
     packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
-    payment_fee = models.DecimalField("supplemento contrassegno", max_digits=20, decimal_places=2, default=0)
+    payment_fee = models.DecimalField("supplemento di pagamento", max_digits=20, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
 
@@ -301,6 +312,17 @@ class Order(AddressDetails):
                     raise
                 self.code = generate_order_code()
         raise IntegrityError("Impossibile assegnare un riferimento ordine univoco.")
+
+    @property
+    def is_cash_on_delivery(self):
+        """Indica se il metodo registrato prevede il pagamento alla consegna."""
+        return self.payment_method in CASH_ON_DELIVERY_METHODS
+
+    @property
+    def payment_label(self):
+        """Restituisce il nome del metodo registrato o selezionato al checkout."""
+        method = self.payment_method or self.quoted_payment_method
+        return PAYMENT_LABELS.get(method, method)
 
     @property
     def total(self):
@@ -355,18 +377,42 @@ class StripeRefund(models.Model):
 
 class OrderSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
-    round_checkout_costs = models.BooleanField("Arrotondare costi di spedizione, confezionamento, contrassegno", default=False)
+    round_checkout_costs = models.BooleanField("Arrotondare costi di spedizione, confezionamento, pagamento", default=False)
     bank_transfer_enabled = models.BooleanField("bonifico bancario attivo", default=False)
     stripe_enabled = models.BooleanField("Stripe Checkout attivo", default=False)
     bank_transfer_iban = models.CharField("IBAN", max_length=34, blank=True)
     bank_transfer_beneficiary = models.CharField("intestatario del conto", max_length=200, blank=True)
+    bank_transfer_fixed_fee = models.DecimalField(
+        "quota fissa bonifico (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)],
+    )
+    bank_transfer_percentage_fee = models.DecimalField(
+        "quota percentuale bonifico (%)", max_digits=4, decimal_places=2, default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))],
+    )
+    stripe_fixed_fee = models.DecimalField(
+        "quota fissa carta (EUR)", max_digits=10, decimal_places=2, default=0, validators=[MinValueValidator(0)],
+    )
+    stripe_percentage_fee = models.DecimalField(
+        "quota percentuale carta (%)", max_digits=4, decimal_places=2, default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(Decimal("99.99"))],
+    )
     notification_email = models.EmailField("email per gli avvisi", blank=True)
     auto_accept_orders = models.BooleanField("accetta gli ordini automaticamente", default=True)
 
     class Meta:
         verbose_name = "impostazioni ordini e pagamenti"
         verbose_name_plural = "impostazioni ordini e pagamenti"
-        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="uniche_impostazioni_ordini")]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(id=1), name="uniche_impostazioni_ordini"),
+            models.CheckConstraint(
+                condition=models.Q(
+                    bank_transfer_fixed_fee__gte=0, bank_transfer_percentage_fee__gte=0,
+                    bank_transfer_percentage_fee__lt=100, stripe_fixed_fee__gte=0,
+                    stripe_percentage_fee__gte=0, stripe_percentage_fee__lt=100,
+                ),
+                name="quote_pagamento_valide",
+            ),
+        ]
 
     def clean(self):
         super().clean()

@@ -25,8 +25,11 @@
   {% endif %}
 
   <p>{% translate "Riferimento ordine" %} {{ order.code }}</p>
+  {% if order.payment_fee %}
+    <p>{% translate "Supplemento di pagamento" %} · {{ order.payment_fee|floatformat:2 }} {{ order.currency }}</p>
+  {% endif %}
   {% if cash_on_delivery %}
-    <p>{% translate "Supplemento contrassegno" %} · {{ order.payment_fee|floatformat:2 }} {{ order.currency }}</p>
+    <p>{% translate "Metodo di pagamento" %} · {{ order.payment_label }}</p>
     <p><strong>{% translate "Importo da pagare alla consegna" %} · {{ order.total|floatformat:2 }} {{ order.currency }}</strong></p>
   {% elif bank_transfer %}
     <h2>{% translate "Istruzioni per il bonifico" %}</h2>

@@ -11,10 +11,10 @@
       <dt>{% translate "Stato" %}</dt>
       <dd>{% include "accounts/order_status.html" %}</dd>
     </div>
-    {% if order.payment_method %}
+    {% if order.payment_label %}
       <div>
         <dt>{% translate "Metodo di pagamento" %}</dt>
-        <dd>{% if order.payment_method == "stripe" %}{% translate "Paga con carta (via Stripe)" %}{% elif order.payment_method == "bank_transfer" %}{% translate "Bonifico bancario" %}{% elif order.payment_method == "cash_on_delivery" %}{% translate "Contrassegno" %}{% else %}{{ order.payment_method }}{% endif %}</dd>
+        <dd>{{ order.payment_label }}</dd>
       </div>
     {% endif %}
     <div><dt>{% translate "Spedizione" %}</dt><dd>{{ order.shipping_method }}</dd></div>
@@ -40,7 +40,7 @@
     <div><dt>{% translate "Subtotale prodotti" %}</dt><dd>{{ order.subtotal|floatformat:2 }} {{ order.currency }}</dd></div>
     <div><dt>{% translate "Spedizione" %}</dt><dd>{{ carrier_cost|floatformat:2 }} {{ order.currency }}</dd></div>
     {% if order.packing_cost %}<div><dt>{% translate "Confezioni antishock" %}</dt><dd>{{ order.packing_cost|floatformat:2 }} {{ order.currency }}</dd></div>{% endif %}
-    {% if order.payment_fee %}<div><dt>{% translate "Supplemento contrassegno" %}</dt><dd>{{ order.payment_fee|floatformat:2 }} {{ order.currency }}</dd></div>{% endif %}
+    {% if order.payment_fee %}<div><dt>{% translate "Supplemento di pagamento" %}</dt><dd>{{ order.payment_fee|floatformat:2 }} {{ order.currency }}</dd></div>{% endif %}
     <div class="order-grand-total"><dt>{% translate "Totale" %}</dt><dd>{{ order.total|floatformat:2 }} {{ order.currency }}</dd></div>
     {% if refunded %}<div><dt>{% translate "Totale rimborsato" %}</dt><dd>{{ refunded|floatformat:2 }} {{ order.currency }}</dd></div>{% endif %}
   </dl>

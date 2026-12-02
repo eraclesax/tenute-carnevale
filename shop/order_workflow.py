@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from product_packaging.models import Confezione
 
-from .models import Order, OrderPackage, Product
+from .models import CASH_ON_DELIVERY_METHODS, Order, OrderPackage, Product
 from .notifications import notify_customer
 
 
@@ -13,12 +13,12 @@ def next_step(order):
     if order.status == Order.Status.RECEIVED:
         if not order.accepted_at:
             return "accept"
-        if order.payment_method == "cash_on_delivery":
+        if order.is_cash_on_delivery:
             return "prepare_cash_on_delivery"
-        return "confirm_payment" if order.payment_method != "stripe" else None
+        return "confirm_payment" if (order.payment_method or order.quoted_payment_method) != "stripe" else None
     if order.status == Order.Status.PROCESSING:
         return "ship"
-    if order.status == Order.Status.SHIPPED and order.payment_method == "cash_on_delivery" and not order.payment_confirmed_at:
+    if order.status == Order.Status.SHIPPED and order.is_cash_on_delivery and not order.payment_confirmed_at:
         return "confirm_cash_on_delivery"
     return None
 
@@ -34,16 +34,16 @@ def advance_order(order, step, *, notify, tracking_number=""):
     elif step == "confirm_payment":
         pending = pending.filter(
             status=Order.Status.RECEIVED, accepted_at__isnull=False,
-        ).exclude(payment_method__in=["stripe", "cash_on_delivery"])
+        ).exclude(payment_method__in=("stripe", *CASH_ON_DELIVERY_METHODS)).exclude(quoted_payment_method="stripe")
         fields = {"status": Order.Status.PROCESSING, "payment_confirmed_at": now, "stock_reserved": False}
     elif step == "prepare_cash_on_delivery":
         pending = pending.filter(
-            status=Order.Status.RECEIVED, accepted_at__isnull=False, payment_method="cash_on_delivery",
+            status=Order.Status.RECEIVED, accepted_at__isnull=False, payment_method__in=CASH_ON_DELIVERY_METHODS,
         )
         fields = {"status": Order.Status.PROCESSING}
     elif step == "confirm_cash_on_delivery":
         pending = pending.filter(
-            status=Order.Status.SHIPPED, payment_method="cash_on_delivery", payment_confirmed_at__isnull=True,
+            status=Order.Status.SHIPPED, payment_method__in=CASH_ON_DELIVERY_METHODS, payment_confirmed_at__isnull=True,
         )
         fields = {"payment_confirmed_at": now, "stock_reserved": False}
     elif step == "ship":
