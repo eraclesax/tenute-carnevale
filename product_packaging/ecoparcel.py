@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_CEILING
@@ -8,6 +9,9 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.cache import cache
+
+
+logger = logging.getLogger(__name__)
 
 
 class EcoparcelError(Exception):
@@ -117,6 +121,9 @@ def benchmark_request(method, path, authorization, *, expected, body=None):
         connection.request(method, path, body=payload, headers=headers)
         response = connection.getresponse()
         if response.status not in expected:
+            if response.status == 400 and method == "POST" and endpoint == "/api/order/":
+                error_body = response.read().decode("utf-8", errors="replace")
+                logger.warning("Ecoparcel HTTP 400 per %s. Corpo della risposta: %s", operation, error_body)
             raise EcoparcelError(f"Ecoparcel ha risposto HTTP {response.status} a {operation}.", status=response.status)
         if method == "DELETE":
             return None
