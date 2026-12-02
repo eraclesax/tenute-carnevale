@@ -86,6 +86,7 @@ def deduct_order_packages(order, packing, lines):
         updated = Confezione.objects.filter(
             pk=package.pk, disponibile=True, stock_quantity__gte=group.quantity,
             peso=package.peso, capacita=package.capacita, costo=package.costo, costo_riempitivo=package.costo_riempitivo,
+            altezza=package.altezza, larghezza=package.larghezza, lunghezza=package.lunghezza,
         ).update(stock_quantity=F("stock_quantity") - group.quantity)
         if not updated or package.prodotti.filter(pk__in=group.contents).count() != len(group.contents):
             raise OrderStockChanged

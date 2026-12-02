@@ -354,7 +354,8 @@ def checkout_shipping(request):
     )
     packing = context["packing"]
     packing_snapshot = "|".join(
-        f"{group.package.pk}:{group.quantity}:{group.cost}:{group.package.peso}:{sorted(group.contents.items())}"
+        f"{group.package.pk}:{group.quantity}:{group.cost}:{group.package.peso}:"
+        f"{group.package.altezza}:{group.package.larghezza}:{group.package.lunghezza}:{sorted(group.contents.items())}"
         for group in packing
     )
     config = OrderSettings.current()
@@ -363,12 +364,13 @@ def checkout_shipping(request):
     quote_details = {}
     payments = {}
     for rate in shipping_quotes(country, lines, packing):
-        carrier_cost = rounded_checkout_cost(rate.importo, config.round_checkout_costs)
+        carrier_amount = rate.importo_con_carburante
+        carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
         previous_total = base_total + carrier_cost
         fee = cash_on_delivery_fee(rate.servizio, previous_total, config.round_checkout_costs)
         signature = salted_hmac(
             "checkout-quote",
-            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{rate.importo}|"
+            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.pk}|{carrier_amount}|"
             f"{carrier_cost}|{context['packing_cost']}|{fee}",
         ).hexdigest()
         key = f"{rate.pk}:{carrier_cost:.2f}:{signature}"

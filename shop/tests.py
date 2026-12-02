@@ -336,6 +336,43 @@ class CheckoutFormTests(TestCase):
         self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(quotes))}), self.payment)
         self.assertEqual(Order.objects.get().shipping_cost, Decimal("5.00"))
 
+    def test_shipping_combines_strict_limits_and_includes_fuel_surcharge(self):
+        self.rate.fino_a_cm3 = Decimal("8001")
+        self.rate.fino_a_pesovolumetrico = Decimal("2.001")
+        self.rate.coefficiente_pesovolumetrico = Decimal("4000")
+        self.rate.fuel_surcharge = Decimal("12.50")
+        self.rate.save()
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+
+        for field, equality_limit in (
+            ("fino_a_kg", Decimal("1.600")),
+            ("fino_a_cm3", Decimal("8000")),
+            ("fino_a_pesovolumetrico", Decimal("2.000")),
+        ):
+            with self.subTest(field=field):
+                TariffaSpedizione.objects.filter(pk=self.rate.pk).update(**{field: equality_limit})
+                self.assertFalse(self.client.get(self.shipping).context["quotes"])
+                TariffaSpedizione.objects.filter(pk=self.rate.pk).update(**{field: getattr(self.rate, field)})
+
+        # Con un coefficiente elevato è il peso effettivo a far raggiungere la soglia volumetrica.
+        TariffaSpedizione.objects.filter(pk=self.rate.pk).update(
+            coefficiente_pesovolumetrico=10000, fino_a_pesovolumetrico=Decimal("1.600"),
+        )
+        self.assertFalse(self.client.get(self.shipping).context["quotes"])
+        for disabled_coefficient in (None, Decimal("0")):
+            TariffaSpedizione.objects.filter(pk=self.rate.pk).update(
+                coefficiente_pesovolumetrico=disabled_coefficient,
+            )
+            shipping = self.client.get(self.shipping)
+            self.assertContains(shipping, "7,88")
+
+        method = next(iter(shipping.context["quotes"]))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.assertEqual(Order.objects.get().shipping_cost, Decimal("7.88"))
+
     def test_missing_weight_blocks_even_a_previously_quoted_flat_rate(self):
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
         new_item = Product.objects.create(
