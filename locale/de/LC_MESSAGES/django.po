@@ -1617,3 +1617,6 @@ msgstr "Download"
 #, python-format
 msgid "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: %(fields)s."
 msgstr "Für ein Ecoparcel-Angebot ergänzen Sie bitte diese Versandangaben: %(fields)s."
+
+msgid "Le compagnie di spedizione a cui ci affidiamo richiedono email e numero di telefono per la consegna."
+msgstr "Unsere Versanddienstleister benötigen für die Zustellung eine E-Mail-Adresse und eine Telefonnummer."

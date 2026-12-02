@@ -1583,3 +1583,6 @@ msgstr "Download"
 #, python-format
 msgid "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: %(fields)s."
 msgstr "To see the Ecoparcel quote, fill in these shipping details: %(fields)s."
+
+msgid "Le compagnie di spedizione a cui ci affidiamo richiedono email e numero di telefono per la consegna."
+msgstr "Our shipping carriers require an email address and phone number for delivery."

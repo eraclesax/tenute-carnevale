@@ -362,6 +362,8 @@ def checkout_shipping(request):
         if not draft and request.method == "POST" and request.session.get("checkout_order"):
             return redirect("shop:checkout_payment")
         return redirect("shop:checkout")
+    if not draft["details"].get("email") or not draft["details"].get("phone"):
+        return redirect("shop:checkout")
     context = checkout_cart(request)
     if context is None:
         return redirect("shop:cart")

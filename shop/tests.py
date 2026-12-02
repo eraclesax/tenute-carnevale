@@ -346,14 +346,16 @@ class CheckoutFormTests(TestCase):
         self.assertContains(self.client.get(self.payment), "28,00")
         self.assertRedirects(Client().get(self.payment), self.checkout, fetch_redirect_response=False)
 
-    def test_phone_only_checkout_and_alternative_billing_validation(self):
+    def test_required_checkout_contacts_and_alternative_billing_validation(self):
         details = {
-            **self.address, "email": "", "customer_type": "private",
+            **self.address, "customer_type": "private",
             "billing_first_name": "Anna", "billing_last_name": "Verdi", "billing_tax_id": "RSSMRA85T10A562S",
             "billing_company_name": "Da ignorare", "billing_address_line_1": "Da ignorare",
         }
         no_phone = self.client.post(self.checkout, {**details, "email": self.address["email"], "phone": ""})
         self.assertIn("phone", no_phone.context["form"].errors)
+        no_email = self.client.post(self.checkout, {**details, "email": ""})
+        self.assertIn("email", no_email.context["form"].errors)
         separate = self.client.post(self.checkout, {
             **details, "separate_billing": "on", "billing_country": "DK",
             "billing_city": "Copenaghen", "billing_postal_code": "1050", "billing_region": "",
@@ -369,7 +371,7 @@ class CheckoutFormTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
         order = Order.objects.get()
-        self.assertEqual(order.email, "")
+        self.assertEqual(order.email, self.address["email"])
         self.assertEqual(order.phone, details["phone"])
         self.assertEqual((order.billing_first_name, order.billing_last_name), ("Anna", "Verdi"))
         self.assertEqual(order.billing_address_line_1, order.shipping_address_line_1)
@@ -546,10 +548,12 @@ class CheckoutFormTests(TestCase):
 
         live_rate.zona = self.rate.zona
         live_rate.save(update_fields=["zona"])
-        self.assertRedirects(self.client.post(self.checkout, {**details, "email": ""}), self.shipping)
-        missing = self.client.get(self.shipping)
-        self.assertContains(missing, "Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: Email.")
-        self.assertEqual([rate.service.pk for rate in missing.context["quotes"].values()], [fallback.pk])
+        session = self.client.session
+        draft = session["checkout_draft"]
+        draft["details"]["email"] = ""
+        session["checkout_draft"] = draft
+        session.save()
+        self.assertRedirects(self.client.get(self.shipping), self.checkout)
         options.assert_not_called()
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
 

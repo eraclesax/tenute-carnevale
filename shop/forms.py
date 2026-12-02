@@ -36,7 +36,7 @@ class CheckoutForm(AddressDetailsForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["email"].required = False
+        self.fields["email"].required = True
         self.fields["phone"].required = True
         if user is None or not user.is_authenticated:
             self.fields.pop("save_address")
