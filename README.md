@@ -406,11 +406,9 @@ rimangono selezionabili se il preventivo Ecoparcel è indisponibile. Configura
 queste tariffe su servizi di altri corrieri per evitare due prezzi per Ecoparcel. Le tratte
 che richiedono una dichiarazione doganale non ancora compilata non sono quotate.
 
-Nella scheda dell’ordine trovi il riferimento `TC-WEB-…` e, per la modalità
-con deposito, **Seleziona punto di deposito**. La tendina mostra i punti
-restituiti da Ecoparcel per quella bozza e salva la scelta sul portale.
-Django invia sempre `confirm_and_pay: false`. Conferma, pagamento e richiesta
-di ritiro si gestiscono dal portale Ecoparcel.
+Nella scheda dell’ordine trovi il riferimento `TC-WEB-…`. La scelta del punto
+di deposito, la conferma, il pagamento e la richiesta di ritiro si gestiscono
+dal portale Ecoparcel. Django invia sempre `confirm_and_pay: false`.
 
 Pianifica sul server `python manage.py cleanup_ecoparcel_drafts` per eliminare
 le bozze del checkout inattive da almeno 24 ore e mai associate a un ordine.

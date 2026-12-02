@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 
 from accounts.models import ItalianLocality
 from product_packaging.ecoparcel import EcoparcelError
@@ -596,22 +596,11 @@ class CheckoutFormTests(TestCase):
 
         staff = get_user_model().objects.create_superuser("super", "admin@example.com", "test-password")
         self.client.force_login(staff)
-        url = reverse("admin:shop_order_ecoparcel_deposit", args=[order.pk])
-        points = [{"pudo_points": [{"id": "42", "name": "Locker", "address": "Via Roma 2", "distance_km": 0.5}]}]
-        options.return_value = points
-        self.assertContains(self.client.get(url), "Locker · Via Roma 2 · 0.5 km")
-        self.assertIn("for_shipper=true", options.call_args.args[1])
-        self.assertContains(self.client.post(url, {"point": "99"}), "99")
-        options.side_effect = [points, remote]
-        self.assertRedirects(
-            self.client.post(url, {"point": "42"}),
-            reverse("admin:shop_order_change", args=[order.pk]),
-        )
-        self.assertEqual(options.call_args.kwargs["body"], {
-            "confirm_and_pay": False, "shipper_details": {"pudo_point": "42"},
-        })
-        order.ecoparceldraft.refresh_from_db()
-        self.assertEqual(order.ecoparceldraft.deposit_point, "42")
+        admin_page = self.client.get(reverse("admin:shop_order_change", args=[order.pk]))
+        self.assertContains(admin_page, "Bozza Ecoparcel ABC123")
+        self.assertNotContains(admin_page, "Seleziona punto di deposito")
+        with self.assertRaises(NoReverseMatch):
+            reverse("admin:shop_order_ecoparcel_deposit", args=[order.pk])
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(

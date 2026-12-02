@@ -2,22 +2,25 @@ from decimal import Decimal
 
 import stripe
 
-from django import forms
+# from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Sum
 from django.http import Http404, HttpResponseBadRequest
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect
+# from django.shortcuts import render
 from django.urls import path, reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_POST
+# from django.views.decorators.http import require_http_methods
 from modeltranslation.admin import TranslationTabularInline
 
 from config.translation_admin import LocalizedContentAdmin
-from product_packaging.ecoparcel import EcoparcelError, deposit_points, save_draft
+# from product_packaging.ecoparcel import EcoparcelError, deposit_points, save_draft
 
-from .ecoparcel_drafts import draft_amount
+# from .ecoparcel_drafts import draft_amount
+# from .models import EcoparcelDraft
 from .models import (
-    CaratteristicaProdotto, Category, EcoparcelDraft, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderSettings,
+    CaratteristicaProdotto, Category, FasciaPrezzo, ImmagineProdotto, PaeseFasciaPrezzo, Order, OrderLine, OrderPackage, OrderSettings,
     PrezzoProdotto, Product, Recensione, StripeRefund, ValoreCaratteristicaProdotto,
 )
 from .order_workflow import advance_order, cancel_order, next_step
@@ -127,21 +130,22 @@ class StripeRefundInline(admin.TabularInline):
         return request.user.has_perm("shop.view_order") or request.user.has_perm("shop.change_order")
 
 
-def deposit_point_label(point):
-    """Formatta le informazioni restituite da Ecoparcel per la tendina dei punti di deposito."""
-    parts = [str(point[key]) for key in ("name", "carrier", "address", "postcode", "city", "country", "point_type")
-             if point.get(key) and isinstance(point[key], (str, int, float))]
-    if point.get("distance_km") is not None:
-        parts.append(f"{point['distance_km']} km")
-    if point.get("latitude") and point.get("longitude"):
-        parts.append(f"{point['latitude']}, {point['longitude']}")
-    hours = point.get("opening_hours")
-    if isinstance(hours, dict):
-        parts.extend(f"{day} {hours[day]}" for day in hours)
-    elif isinstance(hours, str):
-        parts.append(hours)
-    parts.append(str(point["id"]))
-    return " · ".join(parts)
+# Scelta del deposito sospesa. I punti si gestiscono dal portale Ecoparcel.
+# def deposit_point_label(point):
+    # """Formatta le informazioni restituite da Ecoparcel per la tendina dei punti di deposito."""
+    # parts = [str(point[key]) for key in ("name", "carrier", "address", "postcode", "city", "country", "point_type")
+             # if point.get(key) and isinstance(point[key], (str, int, float))]
+    # if point.get("distance_km") is not None:
+        # parts.append(f"{point['distance_km']} km")
+    # if point.get("latitude") and point.get("longitude"):
+        # parts.append(f"{point['latitude']}, {point['longitude']}")
+    # hours = point.get("opening_hours")
+    # if isinstance(hours, dict):
+        # parts.extend(f"{day} {hours[day]}" for day in hours)
+    # elif isinstance(hours, str):
+        # parts.append(hours)
+    # parts.append(str(point["id"]))
+    # return " · ".join(parts)
 
 
 @admin.register(Order)
@@ -168,11 +172,11 @@ class OrderAdmin(admin.ModelAdmin):
     def get_urls(self):
         """Restituisce le rotte admin per avanzare o annullare un ordine, insieme alle rotte standard."""
         return [
-            path(
-                "<int:object_id>/ecoparcel/",
-                self.admin_site.admin_view(require_http_methods(["GET", "POST"])(self.ecoparcel_deposit)),
-                name="shop_order_ecoparcel_deposit",
-            ),
+            # path(
+                # "<int:object_id>/ecoparcel/",
+                # self.admin_site.admin_view(require_http_methods(["GET", "POST"])(self.ecoparcel_deposit)),
+                # name="shop_order_ecoparcel_deposit",
+            # ),
             path(
                 "<int:object_id>/avanza/",
                 self.admin_site.admin_view(require_POST(self.advance)),
@@ -192,59 +196,59 @@ class OrderAdmin(admin.ModelAdmin):
             **(extra_context or {}),
             "order_step": next_step(order) if editable else None,
             "ecoparcel_draft": getattr(order, "ecoparceldraft", None),
-            "can_select_deposit": editable and order.status != Order.Status.DELETED,
+            # "can_select_deposit": editable and order.status != Order.Status.DELETED,
             "can_cancel_order": editable and order.status != Order.Status.DELETED,
         }
         return super().change_view(request, object_id, form_url, context)
 
-    def ecoparcel_deposit(self, request, object_id):
-        order = self.get_object(request, str(object_id))
-        if order is None or order.status == Order.Status.DELETED:
-            raise Http404
-        if not self.has_change_permission(request, order):
-            raise PermissionDenied
-        draft = EcoparcelDraft.objects.filter(order=order, transportation_type="locker_to_door").first()
-        if draft is None or not draft.remote_id:
-            raise Http404
+    # def ecoparcel_deposit(self, request, object_id):
+        # order = self.get_object(request, str(object_id))
+        # if order is None or order.status == Order.Status.DELETED:
+            # raise Http404
+        # if not self.has_change_permission(request, order):
+            # raise PermissionDenied
+        # draft = EcoparcelDraft.objects.filter(order=order, transportation_type="locker_to_door").first()
+        # if draft is None or not draft.remote_id:
+            # raise Http404
 
-        choices = []
-        error = ""
-        try:
-            choices = [(str(point["id"]), deposit_point_label(point)) for point in deposit_points(draft.remote_id)]
-        except EcoparcelError:
-            error = "Impossibile caricare i punti di deposito da Ecoparcel. Riprova tra poco."
-        form = forms.Form(request.POST if request.method == "POST" else None)
-        form.fields["point"] = forms.ChoiceField(
-            label="Punto di deposito", choices=[("", "Seleziona un punto"), *choices], initial=draft.deposit_point,
-        )
-        change_url = reverse(f"{self.admin_site.name}:shop_order_change", args=[order.pk])
-        if choices and request.method == "POST" and form.is_valid():
-            point_id = form.cleaned_data["point"]
-            try:
-                result = save_draft({"shipper_details": {"pudo_point": point_id}}, draft.remote_id)
-            except EcoparcelError:
-                form.add_error("point", "Ecoparcel non ha confermato il punto di deposito. Riprova o verifica la bozza.")
-            else:
-                draft.deposit_point = point_id
-                draft.save(update_fields=["deposit_point", "updated_at"])
-                self.log_change(request, order, "Punto di deposito Ecoparcel aggiornato")
-                self.message_user(request, "Punto di deposito salvato nella bozza Ecoparcel.")
-                amount = draft_amount(result)
-                if amount is None:
-                    self.message_user(
-                        request, "Verifica la disponibilità e gli avvisi della bozza sul portale.", level=messages.WARNING,
-                    )
-                elif amount != draft.amount:
-                    self.message_user(
-                        request, f"Ecoparcel ha ricalcolato il costo della bozza a {amount:.2f} €.",
-                        level=messages.WARNING,
-                    )
-                return redirect(change_url)
+        # choices = []
+        # error = ""
+        # try:
+            # choices = [(str(point["id"]), deposit_point_label(point)) for point in deposit_points(draft.remote_id)]
+        # except EcoparcelError:
+            # error = "Impossibile caricare i punti di deposito da Ecoparcel. Riprova tra poco."
+        # form = forms.Form(request.POST if request.method == "POST" else None)
+        # form.fields["point"] = forms.ChoiceField(
+            # label="Punto di deposito", choices=[("", "Seleziona un punto"), *choices], initial=draft.deposit_point,
+        # )
+        # change_url = reverse(f"{self.admin_site.name}:shop_order_change", args=[order.pk])
+        # if choices and request.method == "POST" and form.is_valid():
+            # point_id = form.cleaned_data["point"]
+            # try:
+                # result = save_draft({"shipper_details": {"pudo_point": point_id}}, draft.remote_id)
+            # except EcoparcelError:
+                # form.add_error("point", "Ecoparcel non ha confermato il punto di deposito. Riprova o verifica la bozza.")
+            # else:
+                # draft.deposit_point = point_id
+                # draft.save(update_fields=["deposit_point", "updated_at"])
+                # self.log_change(request, order, "Punto di deposito Ecoparcel aggiornato")
+                # self.message_user(request, "Punto di deposito salvato nella bozza Ecoparcel.")
+                # amount = draft_amount(result)
+                # if amount is None:
+                    # self.message_user(
+                        # request, "Verifica la disponibilità e gli avvisi della bozza sul portale.", level=messages.WARNING,
+                    # )
+                # elif amount != draft.amount:
+                    # self.message_user(
+                        # request, f"Ecoparcel ha ricalcolato il costo della bozza a {amount:.2f} €.",
+                        # level=messages.WARNING,
+                    # )
+                # return redirect(change_url)
 
-        return render(request, "admin/shop/order/ecoparcel_deposit.html", {
-            **self.admin_site.each_context(request), "title": f"Punto di deposito Ecoparcel · {order.code}",
-            "draft": draft, "form": form, "error": error, "has_points": bool(choices), "change_url": change_url,
-        })
+        # return render(request, "admin/shop/order/ecoparcel_deposit.html", {
+            # **self.admin_site.each_context(request), "title": f"Punto di deposito Ecoparcel · {order.code}",
+            # "draft": draft, "form": form, "error": error, "has_points": bool(choices), "change_url": change_url,
+        # })
 
     def advance(self, request, object_id):
         order = self.get_object(request, str(object_id))
