@@ -56,3 +56,14 @@ class SavedAddress(AddressDetails):
 
     def __str__(self):
         return self.label
+
+
+class ItalianLocality(models.Model):
+    postal_code = models.CharField(max_length=5)
+    city = models.CharField(max_length=100)
+    province = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("postal_code", "city", "province"), name="unique_italian_locality"),
+        ]

@@ -1485,3 +1485,21 @@ msgstr "Ordren behandles"
 #, python-format
 msgid "Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna."
 msgstr "Din ordre %(reference)s behandles. Du betaler ved levering."
+
+msgid "Città/Località"
+msgstr "By / lokalitet"
+
+msgid "Scegli una città o località"
+msgstr "Vælg en by eller lokalitet"
+
+msgid "CAP italiano non trovato."
+msgstr "Italiensk postnummer blev ikke fundet."
+
+msgid "Ricerca del CAP non riuscita. Riprova a inserire il CAP."
+msgstr "Søgningen efter postnummer mislykkedes. Indtast postnummeret igen."
+
+msgid "Inserisci un CAP italiano presente nell’elenco."
+msgstr "Indtast et italiensk postnummer fra listen."
+
+msgid "Seleziona una città o località associata al CAP."
+msgstr "Vælg en by eller lokalitet, der hører til postnummeret."

@@ -4,7 +4,10 @@
 <div class="wrap narrow page checkout-page">
   <h1>{% translate "Dati di spedizione e fatturazione" %}</h1>
   <a class="button blog-read blog-back" href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a>
-  <form method="post" id="checkout-details">
+  <form method="post" id="checkout-details" data-localities-url="{% url 'accounts:postal_code_localities' '00000' %}"
+      data-locality-placeholder="{% translate 'Scegli una città o località' %}"
+      data-locality-not-found="{% translate 'CAP italiano non trovato.' %}"
+      data-locality-error="{% translate 'Ricerca del CAP non riuscita. Riprova a inserire il CAP.' %}">
     {% csrf_token %}
     {{ form.non_field_errors }}
     <fieldset class="address-fields">
@@ -57,4 +60,5 @@
   {{ block.super }}
   {% if saved_addresses %}{{ saved_address_values|json_script:"checkout-saved-addresses" }}{% endif %}
   <script src="{% static 'site/checkout-details.js' %}" defer></script>
+  <script src="{% static 'site/conditional-address.js' %}" defer></script>
 {% endblock %}

@@ -7,6 +7,7 @@ from django.core import mail
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
+from accounts.models import ItalianLocality
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 from .models import Category, FasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
@@ -202,6 +203,7 @@ class PersistentCartTests(TestCase):
 
 class CheckoutFormTests(TestCase):
     def setUp(self):
+        ItalianLocality.objects.create(postal_code="85022", city="Barile", province="Potenza")
         self.item = Product.objects.create(
             name="Vino", slug="vino", price=10, active=True, available=True, stock_quantity=3,
             shipping_weight_kg=Decimal("0.800"),
@@ -225,6 +227,22 @@ class CheckoutFormTests(TestCase):
             "billing_address_line_1": "Via Roma 25", "billing_city": "Barile", "billing_country": "IT",
             "billing_region": "Potenza", "billing_postal_code": "85022", "billing_address_line_2": "Piano 1",
         }
+
+    def test_italian_postal_code_lookup_and_checkout_validation(self):
+        ItalianLocality.objects.create(postal_code="85022", city="Altra località", province="Potenza")
+        lookup = reverse("accounts:postal_code_localities", args=["85022"])
+        self.assertEqual(self.client.get(lookup).json(), {"localities": [
+            {"city": "Altra località", "province": "Potenza"}, {"city": "Barile", "province": "Potenza"},
+        ]})
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+        }
+        response = self.client.post(self.checkout, {**details, "shipping_city": "Località inesistente"})
+        self.assertIn("shipping_city", response.context["form"].errors)
+        self.assertRedirects(self.client.post(self.checkout, {**details, "shipping_region": "Errata"}), self.shipping)
+        review = self.client.get(self.shipping).context["shipping"]
+        self.assertEqual(review["shipping_region"], "Potenza")
+        self.assertEqual(review["billing_region"], "Potenza")
 
     def test_guest_order_snapshots_addresses_items_and_shipping(self):
         url = self.checkout + "?customer_type=private"
@@ -267,7 +285,10 @@ class CheckoutFormTests(TestCase):
         }
         no_contact = self.client.post(self.checkout, {**details, "phone": ""})
         self.assertContains(no_contact, "Inserisci almeno un recapito")
-        separate = self.client.post(self.checkout, {**details, "separate_billing": "on", "billing_region": ""})
+        separate = self.client.post(self.checkout, {
+            **details, "separate_billing": "on", "billing_country": "DK",
+            "billing_city": "Copenaghen", "billing_postal_code": "1050", "billing_region": "",
+        })
         self.assertIn("billing_region", separate.context["form"].errors)
         missing_recipient = self.client.post(self.checkout, {
             **details, "customer_type": "business", "billing_vat_number": "IT123",

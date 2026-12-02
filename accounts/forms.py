@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
+from .italian_addresses import clean_italian_address
 from .models import AddressDetails, SavedAddress, User
 
 
@@ -22,12 +23,12 @@ class CustomerTypeForm(forms.Form):
 
 
 SHIPPING_FIELDS = (
+    "shipping_country", "shipping_postal_code", "shipping_city", "shipping_region",
     "shipping_first_name", "shipping_last_name", "shipping_address_line_1", "shipping_address_line_2",
-    "shipping_city", "shipping_postal_code", "shipping_region", "shipping_country",
 )
 BILLING_ADDRESS_FIELDS = (
-    "billing_address_line_1", "billing_address_line_2", "billing_city",
-    "billing_postal_code", "billing_region", "billing_country",
+    "billing_country", "billing_postal_code", "billing_city", "billing_region",
+    "billing_address_line_1", "billing_address_line_2",
 )
 PRIVATE_FIELDS = ("billing_first_name", "billing_last_name", "billing_tax_id")
 BUSINESS_FIELDS = ("billing_company_name", "billing_vat_number", "billing_recipient_code")
@@ -35,7 +36,7 @@ ADDRESS_FIELDS = SHIPPING_FIELDS + BILLING_ADDRESS_FIELDS + PRIVATE_FIELDS + BUS
 ADDRESS_LABELS = {
     "first_name": _("Nome"), "last_name": _("Cognome"),
     "address_line_1": _("Indirizzo e numero civico"), "address_line_2": _("Complemento indirizzo"),
-    "city": _("Città"), "postal_code": _("Codice postale"),
+    "city": _("Città/Località"), "postal_code": _("Codice postale"),
     "region": _("Regione o provincia"), "country": _("Paese"),
 }
 
@@ -73,6 +74,8 @@ class AddressDetailsForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        clean_italian_address(self, data, "shipping")
+        clean_italian_address(self, data, "billing")
         if self.customer_type == AddressDetails.CustomerType.PRIVATE and str(data.get("billing_country", "")) == "IT":
             if not data.get("billing_tax_id"):
                 self.add_error("billing_tax_id", _("Inserisci il codice fiscale per la fatturazione in Italia."))

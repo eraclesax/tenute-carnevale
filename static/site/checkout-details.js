@@ -29,6 +29,7 @@ if (savedAddressSelect && addresses) {
       else field.value = value;
     }
     updateBillingFields();
+    checkoutDetails.dispatchEvent(new Event("address:loaded"));
   });
 }
 

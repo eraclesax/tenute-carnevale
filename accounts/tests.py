@@ -6,6 +6,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 
+from .models import ItalianLocality
+
+
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
 class AccountFlowTests(TestCase):
     def test_register_logout_and_reset_password(self):
@@ -60,15 +63,20 @@ class CustomerAreaTests(TestCase):
         self.assertEqual(self.customer.email, "new@example.com")
 
     def test_default_address_and_ownership(self):
+        ItalianLocality.objects.create(postal_code="85022", city="Barile", province="Potenza")
         url = reverse("accounts:address_add") + "?customer_type=private"
         fields = {
             "label": "Casa", "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
             "shipping_address_line_1": "Via Roma 1", "shipping_city": "Barile", "shipping_country": "IT",
             "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_address_line_1": "Via Roma 1",
             "billing_city": "Barile", "billing_country": "IT", "billing_tax_id": "TESTCF",
+            "shipping_postal_code": "85022", "billing_postal_code": "85022",
         }
         self.assertRedirects(self.client.post(url, fields), reverse("accounts:addresses"))
-        self.assertTrue(self.customer.saved_addresses.get(label="Casa").is_default)
+        address = self.customer.saved_addresses.get(label="Casa")
+        self.assertTrue(address.is_default)
+        self.assertEqual(address.shipping_region, "Potenza")
+        self.assertEqual(address.billing_region, "Potenza")
         self.client.post(url, {**fields, "label": "Ufficio"})
         office = self.customer.saved_addresses.get(label="Ufficio")
         action = reverse("accounts:address_action", args=[office.pk])

@@ -9,6 +9,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("profilo/", views.profile, name="profile"),
     path("indirizzi/", views.addresses, name="addresses"),
+    path("indirizzi/cap/<str:postal_code>/", views.postal_code_localities, name="postal_code_localities"),
     path("indirizzi/nuovo/", views.edit_address, name="address_add"),
     path("indirizzi/<int:pk>/", views.edit_address, name="address_edit"),
     path("indirizzi/<int:pk>/azione/", views.address_action, name="address_action"),

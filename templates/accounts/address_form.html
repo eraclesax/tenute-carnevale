@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Indirizzi" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page">
@@ -8,7 +8,10 @@
     <form method="get">{{ type_form.as_div }}<button>{% translate "Mostra i campi" %}</button></form>
   {% endif %}
   {% if form %}
-    <form method="post">
+    <form method="post" data-localities-url="{% url 'accounts:postal_code_localities' '00000' %}"
+      data-locality-placeholder="{% translate 'Scegli una città o località' %}"
+      data-locality-not-found="{% translate 'CAP italiano non trovato.' %}"
+      data-locality-error="{% translate 'Ricerca del CAP non riuscita. Riprova a inserire il CAP.' %}">
       {% csrf_token %}
       {{ form.non_field_errors }}
       <p>{{ form.label.label_tag }} {{ form.label }} {{ form.label.errors }}</p>
@@ -17,4 +20,9 @@
     </form>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  {% if form %}<script src="{% static 'site/conditional-address.js' %}" defer></script>{% endif %}
 {% endblock %}

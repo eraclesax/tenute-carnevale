@@ -1524,3 +1524,21 @@ msgstr "Bestellung in Bearbeitung"
 #, python-format
 msgid "Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna."
 msgstr "Ihre Bestellung %(reference)s wird bearbeitet. Sie zahlen bei Lieferung."
+
+msgid "Città/Località"
+msgstr "Stadt / Ort"
+
+msgid "Scegli una città o località"
+msgstr "Wähle eine Stadt oder einen Ort"
+
+msgid "CAP italiano non trovato."
+msgstr "Italienische Postleitzahl nicht gefunden."
+
+msgid "Ricerca del CAP non riuscita. Riprova a inserire il CAP."
+msgstr "Die Postleitzahlsuche ist fehlgeschlagen. Gib die Postleitzahl erneut ein."
+
+msgid "Inserisci un CAP italiano presente nell’elenco."
+msgstr "Gib eine italienische Postleitzahl aus der Liste ein."
+
+msgid "Seleziona una città o località associata al CAP."
+msgstr "Wähle eine Stadt oder einen Ort zur Postleitzahl."

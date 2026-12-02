@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
@@ -15,7 +16,13 @@ from shop.models import Order
 
 from .address_book import locked_address_book
 from .forms import AccountProfileForm, CustomerTypeForm, RegistrationForm, SavedAddressForm
+from .italian_addresses import italian_localities
 from .models import SavedAddress
+
+
+@require_http_methods(["GET", "HEAD"])
+def postal_code_localities(request, postal_code):
+    return JsonResponse({"localities": italian_localities(postal_code)})
 
 
 @login_required

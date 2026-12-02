@@ -1488,3 +1488,21 @@ msgstr "Order being processed"
 #, python-format
 msgid "Il tuo ordine %(reference)s è in elaborazione. Pagherai alla consegna."
 msgstr "Your order %(reference)s is being processed. You will pay on delivery."
+
+msgid "Città/Località"
+msgstr "City / Locality"
+
+msgid "Scegli una città o località"
+msgstr "Choose a city or locality"
+
+msgid "CAP italiano non trovato."
+msgstr "Italian postcode not found."
+
+msgid "Ricerca del CAP non riuscita. Riprova a inserire il CAP."
+msgstr "Postcode lookup failed. Enter the postcode again."
+
+msgid "Inserisci un CAP italiano presente nell’elenco."
+msgstr "Enter an Italian postcode from the list."
+
+msgid "Seleziona una città o località associata al CAP."
+msgstr "Select a city or locality associated with the postcode."

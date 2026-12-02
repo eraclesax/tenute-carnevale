@@ -357,3 +357,14 @@ Aggiorna il file periodicamente, ad esempio con
 [GeoIP Update](https://dev.maxmind.com/geoip/updating-databases/) per MaxMind,
 e riavvia i worker Gunicorn dopo la sostituzione. Ogni worker riutilizza il
 lettore locale e non invia gli indirizzi IP a un servizio esterno.
+
+### CAP italiani
+
+Dopo le migrazioni, importa il CSV incluso nel repository con:
+
+```bash
+python manage.py import_italian_localities
+```
+
+Per usare un CSV aggiornato con le stesse colonne, passa il percorso come argomento.
+Il comando aggiunge le combinazioni mancanti e può essere rieseguito senza duplicati.

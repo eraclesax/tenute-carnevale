@@ -5,6 +5,7 @@ from accounts.forms import (
     ADDRESS_FIELDS, BILLING_ADDRESS_FIELDS, BUSINESS_FIELDS, PRIVATE_FIELDS, SHIPPING_FIELDS,
     AddressDetailsForm, CustomerTypeForm,
 )
+from accounts.italian_addresses import clean_italian_address
 from config.forms import PublicPhotoField
 
 from .models import Order, Recensione
@@ -46,6 +47,7 @@ class CheckoutForm(forms.ModelForm):
         self.fields["email"].required = False
         for field in SHIPPING_FIELDS:
             self.fields[field].required = True
+        self.fields["shipping_region"].required = False
         for field in (*BILLING_ADDRESS_FIELDS, *BUSINESS_FIELDS, *PRIVATE_FIELDS):
             self.fields[field].required = False
         if user is None or not user.is_authenticated:
@@ -81,8 +83,10 @@ class CheckoutForm(forms.ModelForm):
         if not (data.get("email") or data.get("phone")) and not ({"email", "phone"} & self.errors.keys()):
             self.add_error(None, _("Inserisci almeno un recapito tra email e numero di telefono."))
 
-        required = []
+        clean_italian_address(self, data, "shipping")
+        required = ["shipping_region"]
         if data.get("separate_billing"):
+            clean_italian_address(self, data, "billing")
             required.extend(BILLING_ADDRESS_FIELDS)
         else:
             for field in BILLING_ADDRESS_FIELDS:
