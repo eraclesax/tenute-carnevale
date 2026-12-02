@@ -394,3 +394,39 @@ dall'Italia. Attiva il servizio solo per prodotti accettati da Ecoparcel.
 Il checkout ricontrolla l'importo prima di creare l'ordine. Se l'API non
 risponde o la spedizione non è quotabile, mostra le eventuali alternative
 manuali configurate come servizi separati. La prenotazione rimane manuale.
+
+#### Benchmark delle bozze
+
+Dalla shell con il virtualenv attivo e `ECOPARCEL_API_TOKEN` esportato,
+esegui:
+
+```bash
+python manage.py ecoparcel_benchmark /tmp/ecoparcel-scenario.json --samples 3 --parcels 1 2 4
+```
+
+Crea il file scenario fuori dal repository, usando indirizzi di test
+autorizzati e validi per la tratta. Il comando usa un solo tipo di collo
+campione, replicato una, due o quattro volte nella stessa spedizione.
+
+```json
+{
+  "shipper_details": {
+    "country": "IT", "contact_name": "Mittente test", "address": "Indirizzo mittente",
+    "city": "Barile", "postcode": "85022", "phone": "+390972123456", "email_address": "sender@example.com"
+  },
+  "consignee_details": {
+    "country": "DE", "contact_name": "Destinatario test", "address": "Indirizzo destinatario",
+    "city": "Berlin", "postcode": "10115", "phone": "+4930123456", "email_address": "receiver@example.com"
+  },
+  "parcel": {
+    "description": "Articoli di cartoleria", "width": 20, "height": 15, "length": 30, "weight": 2, "value": 10
+  }
+}
+```
+
+Il report mostra mediana, 95° percentile e massimo delle richieste
+riuscite. Le pause per il limite di frequenza sono escluse dai tempi.
+Il test crea bozze sull'account Ecoparcel con pagamento disabilitato e
+tenta di eliminarle al termine di ogni prova. In caso di timeout o
+pulizia fallita, segnala il riferimento `TC-BENCH-…` da cercare nel portale.
+Il checkout non usa questo comando.

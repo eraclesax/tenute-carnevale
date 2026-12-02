@@ -96,3 +96,29 @@ def shipping_options(country_from, country_to, *, weight, length, width, height,
     except (InvalidOperation, KeyError, TypeError, ValueError):
         raise EcoparcelError("Ecoparcel ha restituito un preventivo in un formato inatteso.") from None
     return EcoparcelQuote(currency, rates)
+
+
+def benchmark_request(method, path, authorization, *, expected, body=None):
+    """Esegue una chiamata di benchmark Ecoparcel e restituisce il JSON o None per una cancellazione."""
+    headers = {"Authorization": authorization, "Accept": "application/json"}
+    payload = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        payload = json.dumps(body)
+
+    connection = HTTPSConnection("www.ecoparcel.eu", timeout=10)
+    try:
+        connection.request(method, path, body=payload, headers=headers)
+        response = connection.getresponse()
+        if response.status not in expected:
+            raise EcoparcelError(f"Ecoparcel ha risposto HTTP {response.status} a {method}.")
+        if method == "DELETE":
+            return None
+        data = response.read(65537)
+        if len(data) > 65536:
+            raise EcoparcelError("Risposta Ecoparcel troppo grande.")
+        return json.loads(data)
+    except (OSError, HTTPException, ValueError):
+        raise EcoparcelError(f"Richiesta Ecoparcel {method} non riuscita o scaduta.") from None
+    finally:
+        connection.close()

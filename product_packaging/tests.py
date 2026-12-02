@@ -1,9 +1,13 @@
 import json
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, override_settings
+
+from product_packaging.ecoparcel import EcoparcelError
 
 
 @override_settings(ECOPARCEL_API_TOKEN="test-token")
@@ -37,6 +41,53 @@ class EcoparcelQuoteTests(SimpleTestCase):
     @patch("product_packaging.ecoparcel.HTTPSConnection")
     def test_command_reports_authentication_failure_without_showing_token(self, https):
         https.return_value.getresponse.return_value.status = 403
+        https.return_value.getresponse.return_value.read.return_value = b'{"error":"forbidden"}'
         with self.assertRaisesRegex(CommandError, "HTTP 403") as error:
             call_command("ecoparcel_quote", *self.args)
         self.assertNotIn("test-token", str(error.exception))
+
+
+@override_settings(ECOPARCEL_API_TOKEN="test-token")
+class EcoparcelBenchmarkTests(SimpleTestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.scenario = Path(directory.name) / "scenario.json"
+        address = {
+            "country": "IT", "contact_name": "Test", "address": "Via Roma 1", "city": "Barile",
+            "postcode": "85022", "phone": "+390972123456", "email_address": "test@example.com",
+        }
+        self.scenario.write_text(json.dumps({
+            "shipper_details": address, "consignee_details": address,
+            "parcel": {"description": "Cartone", "width": 20, "height": 15, "length": 30, "weight": 2, "value": 10},
+        }), encoding="utf-8")
+        self.draft = {"id": "TEST01", "status": "TEMP", "paid": False, "total_price": "12.20"}
+
+    @patch("product_packaging.management.commands.ecoparcel_benchmark.sleep")
+    @patch("product_packaging.management.commands.ecoparcel_benchmark.benchmark_request")
+    def test_benchmark_measures_one_multicollo_draft_and_deletes_it(self, request, sleep):
+        request.side_effect = [{"access": "mock-jwt"}, {"orders": [self.draft]}, self.draft, None]
+        output = StringIO()
+        call_command("ecoparcel_benchmark", str(self.scenario), "--samples", "1", "--parcels", "2", stdout=output)
+        auth, create, update, delete = request.call_args_list
+        self.assertEqual(auth.args, ("POST", "/api/access/", "Token test-token"))
+        self.assertEqual(create.args, ("POST", "/api/order/", "Bearer mock-jwt"))
+        self.assertIs(create.kwargs["body"]["confirm_and_pay"], False)
+        self.assertEqual(len(create.kwargs["body"]["orders"][0]["parcels"]), 2)
+        self.assertIs(update.kwargs["body"]["confirm_and_pay"], False)
+        self.assertEqual(delete.args[:2], ("DELETE", "/api/order/TEST01/"))
+        self.assertIn("Aggiornamento (2 colli)", output.getvalue())
+        self.assertIn("p95", output.getvalue())
+
+    @patch("product_packaging.management.commands.ecoparcel_benchmark.sleep")
+    @patch("product_packaging.management.commands.ecoparcel_benchmark.benchmark_request")
+    def test_benchmark_cleans_up_even_if_update_fails(self, request, sleep):
+        request.side_effect = [
+            {"access": "mock-jwt"}, {"orders": [self.draft]}, EcoparcelError("Timeout"), None,
+        ]
+        with self.assertRaisesRegex(CommandError, "1 errori"):
+            call_command(
+                "ecoparcel_benchmark", str(self.scenario), "--samples", "1", "--parcels", "1",
+                stdout=StringIO(), stderr=StringIO(),
+            )
+        self.assertEqual(request.call_args.args[:2], ("DELETE", "/api/order/TEST01/"))
