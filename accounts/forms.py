@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .italian_addresses import clean_italian_address
 from .models import SavedAddress, User
+from .tax_code import is_valid_italian_tax_code
 
 
 class RegistrationForm(UserCreationForm):
@@ -56,7 +57,7 @@ class AddressDetailsForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in SHIPPING_FIELDS:
-            self.fields[field].required = True
+            self.fields[field].required = field != "shipping_address_line_2"
         self.fields["shipping_region"].required = False
         for field in (*BILLING_ADDRESS_FIELDS, *BUSINESS_FIELDS, *PRIVATE_FIELDS):
             self.fields[field].required = False
@@ -92,7 +93,7 @@ class AddressDetailsForm(forms.ModelForm):
         required = ["shipping_region"]
         if data.get("separate_billing"):
             clean_italian_address(self, data, "billing")
-            required.extend(BILLING_ADDRESS_FIELDS)
+            required.extend(field for field in BILLING_ADDRESS_FIELDS if field != "billing_address_line_2")
         else:
             for field in BILLING_ADDRESS_FIELDS:
                 shipping_field = "shipping_" + field.removeprefix("billing_")
@@ -103,6 +104,13 @@ class AddressDetailsForm(forms.ModelForm):
             required.extend(BUSINESS_FIELDS)
         elif data.get("customer_type") == "private":
             required.extend(PRIVATE_FIELDS)
+            tax_code = data.get("billing_tax_id")
+            if tax_code and str(data.get("billing_country", "")) == "IT":
+                normalized = tax_code.upper()
+                if is_valid_italian_tax_code(normalized):
+                    data["billing_tax_id"] = normalized
+                else:
+                    self.add_error("billing_tax_id", _("Inserisci un codice fiscale italiano valido."))
         for field in required:
             if not data.get(field) and field not in self.errors:
                 self.add_error(field, _("Questo campo è obbligatorio."))

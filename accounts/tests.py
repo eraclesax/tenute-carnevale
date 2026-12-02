@@ -119,12 +119,18 @@ class CustomerAreaTests(TestCase):
             "label": "Casa", "customer_type": "private", "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
             "shipping_address_line_1": "Via Roma 1", "shipping_city": "Barile", "shipping_country": "IT",
             "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_address_line_1": "Via Roma 1",
-            "billing_city": "Barile", "billing_country": "IT", "billing_tax_id": "TESTCF",
-            "shipping_postal_code": "85022", "shipping_address_line_2": "Piano 1",
+            "billing_city": "Barile", "billing_country": "IT", "billing_tax_id": "RSSMRA85T10A562S",
+            "shipping_postal_code": "85022",
         }
+        invalid = self.client.post(url, {**fields, "billing_tax_id": "RSSMRA85T10A562A"})
+        self.assertIn("billing_tax_id", invalid.context["form"].errors)
+        fields["billing_tax_id"] = "rssmra85t10a56nh"
         self.assertRedirects(self.client.post(url, fields), reverse("accounts:addresses"))
         address = self.customer.saved_addresses.get(label="Casa")
         self.assertTrue(address.is_default)
+        self.assertEqual(address.billing_tax_id, "RSSMRA85T10A56NH")
+        self.assertEqual(address.shipping_address_line_2, "")
+        self.assertEqual(address.billing_address_line_2, "")
         self.assertEqual(address.shipping_region, "Potenza")
         self.assertEqual(address.billing_region, "Potenza")
         self.assertEqual(address.billing_postal_code, "85022")

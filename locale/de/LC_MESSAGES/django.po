@@ -1563,3 +1563,6 @@ msgstr "Standardadresse speichern"
 
 msgid "Annulla"
 msgstr "Abbrechen"
+
+msgid "Inserisci un codice fiscale italiano valido."
+msgstr "Gib eine gültige italienische Steuernummer ein."

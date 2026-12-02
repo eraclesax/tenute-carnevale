@@ -235,8 +235,16 @@ class CheckoutFormTests(TestCase):
             {"city": "Altra località", "province": "Potenza"}, {"city": "Barile", "province": "Potenza"},
         ]})
         details = {
-            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
         }
+        details.pop("shipping_address_line_2")
+        details.pop("billing_address_line_2")
+        invalid = self.client.post(self.checkout, {**details, "billing_tax_id": "RSSMRA85T10A562A"})
+        self.assertIn("billing_tax_id", invalid.context["form"].errors)
+        self.assertRedirects(self.client.post(self.checkout, {**details, "separate_billing": "on"}), self.shipping)
+        review = self.client.get(self.shipping).context["shipping"]
+        self.assertEqual(review["shipping_address_line_2"], "")
+        self.assertEqual(review["billing_address_line_2"], "")
         response = self.client.post(self.checkout, {**details, "shipping_city": "Località inesistente"})
         self.assertIn("shipping_city", response.context["form"].errors)
         self.assertRedirects(self.client.post(self.checkout, {**details, "shipping_region": "Errata"}), self.shipping)
@@ -249,7 +257,7 @@ class CheckoutFormTests(TestCase):
         self.assertIn("billing_tax_id", self.client.post(url, self.address).context["form"].errors)
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
-            "billing_tax_id": "TESTCF", "billing_company_name": "Ignorata",
+            "billing_tax_id": "RSSMRA85T10A562S", "billing_company_name": "Ignorata",
         }
         self.assertRedirects(self.client.post(url, details), self.shipping)
         self.assertContains(self.client.get(self.checkout), 'value="Via Roma 25"')
@@ -280,7 +288,7 @@ class CheckoutFormTests(TestCase):
     def test_phone_only_checkout_and_alternative_billing_validation(self):
         details = {
             **self.address, "email": "", "customer_type": "private",
-            "billing_first_name": "Anna", "billing_last_name": "Verdi", "billing_tax_id": "TESTCF",
+            "billing_first_name": "Anna", "billing_last_name": "Verdi", "billing_tax_id": "RSSMRA85T10A562S",
             "billing_company_name": "Da ignorare", "billing_address_line_1": "Da ignorare",
         }
         no_contact = self.client.post(self.checkout, {**details, "phone": ""})
@@ -366,7 +374,7 @@ class CheckoutFormTests(TestCase):
         service.save()
         self.rate.save()
         details = {
-            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
         }
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
 
@@ -424,7 +432,7 @@ class CheckoutFormTests(TestCase):
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
         details = {
             **self.address, "shipping_country": "DK", "billing_country": "DK", "separate_billing": "on",
-            "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+            "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
         }
         url = self.checkout + "?customer_type=private"
         self.assertRedirects(self.client.post(url, details), self.shipping)
@@ -463,7 +471,7 @@ class CheckoutFormTests(TestCase):
         )
         TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, importo=Decimal("7.50"))
         details = {
-            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "TESTCF",
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
         }
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
         page = self.client.get(self.shipping)

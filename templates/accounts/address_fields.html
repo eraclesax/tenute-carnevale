@@ -1,7 +1,7 @@
 {% load i18n %}
 <fieldset class="address-fields">
   <legend>{% translate "Spedizione" %}</legend>
-  {% for field in form.shipping_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
+  {% for field in form.shipping_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name != "shipping_address_line_2" %} *{% endif %}</label> {{ field }} {{ field.errors }}</p>{% endfor %}
 </fieldset>
 <fieldset>
   <legend>{% translate "Dati di fatturazione" %}</legend>
@@ -18,6 +18,6 @@
   <legend>{% translate "Indirizzo di fatturazione" %}</legend>
   <p>{{ form.separate_billing }} {{ form.separate_billing.label_tag }}</p>
   <div class="checkout-billing-address" data-billing-address>
-    {% for field in form.billing_address_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }} *</label> {{ field }} {{ field.errors }}</p>{% endfor %}
+    {% for field in form.billing_address_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name != "billing_address_line_2" %} *{% endif %}</label> {{ field }} {{ field.errors }}</p>{% endfor %}
   </div>
 </fieldset>

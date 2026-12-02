@@ -1527,3 +1527,6 @@ msgstr "Save default address"
 
 msgid "Annulla"
 msgstr "Cancel"
+
+msgid "Inserisci un codice fiscale italiano valido."
+msgstr "Enter a valid Italian tax code."

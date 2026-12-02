@@ -1524,3 +1524,6 @@ msgstr "Gem standardadresse"
 
 msgid "Annulla"
 msgstr "Annuller"
+
+msgid "Inserisci un codice fiscale italiano valido."
+msgstr "Indtast et gyldigt italiensk skattenummer."
