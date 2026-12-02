@@ -4,7 +4,7 @@
     <h3 class="product-card-title"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
     {% if item.product_type %}<p class="product-type">{{ item.product_type }}</p>{% endif %}
     {% if item.purchasable_quantity %}
-      <p class="product-price">{{ item.price }} €</p>
+      <p class="product-price">{{ item.unit_price|floatformat:2 }} €</p>
       {% if item.is_low_stock %}<p class="product-stock product-stock-low">{% translate "Quasi esaurito" %}</p>{% endif %}
     {% else %}
       <p class="product-stock">{% translate "Al momento non disponibile." %}</p>

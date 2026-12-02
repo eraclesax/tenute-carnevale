@@ -12,7 +12,7 @@ from accounts.models import ItalianLocality
 from product_packaging.ecoparcel import EcoparcelError, EcoparcelQuote, EcoparcelRate
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
-from .models import Category, FasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
+from .models import Category, FasciaPrezzo, PaeseFasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
 from .order_workflow import advance_order, next_step
 
 
@@ -275,6 +275,40 @@ class CheckoutFormTests(TestCase):
                 review = self.client.get(self.shipping).context["shipping"]
                 self.assertEqual(review["billing_country"], "DK")
                 self.assertEqual(review[code], "")
+
+    @override_settings(FORCED_LOCATION="IT")
+    def test_shipping_country_reprices_cart_and_requires_review(self):
+        domestic = FasciaPrezzo.objects.create(nome="Italia")
+        foreign = FasciaPrezzo.objects.create(nome="Danimarca")
+        PaeseFasciaPrezzo.objects.create(paese="IT", fascia=domestic)
+        PaeseFasciaPrezzo.objects.create(paese="DK", fascia=foreign)
+        PrezzoProdotto.objects.create(prodotto=self.item, fascia=domestic, importo=10)
+        PrezzoProdotto.objects.create(prodotto=self.item, fascia=foreign, importo=Decimal("12.50"))
+        PaeseZonaSpedizione.objects.create(paese="DK", zona=self.rate.zona)
+        details = {
+            **self.address, "shipping_country": "DK", "shipping_city": "Copenaghen",
+            "shipping_postal_code": "1050", "shipping_region": "Hovedstaden", "separate_billing": "on",
+            "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
+        }
+
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping, fetch_redirect_response=False)
+        cart = reverse("shop:cart")
+        self.assertRedirects(self.client.get(self.shipping), cart, fetch_redirect_response=False)
+        self.assertFalse(Order.objects.exists())
+        review = self.client.get(cart)
+        self.assertContains(review, "Il prezzo di questo prodotto è cambiato.")
+        self.assertEqual(review.context["subtotal"], Decimal("25.00"))
+        self.assertEqual(self.client.session["cart_prices"][str(self.item.pk)], "12.50")
+        self.assertContains(self.client.get(self.item.get_absolute_url()), "12,50")
+        shipping = self.client.get(self.shipping)
+        self.assertContains(shipping, "12,50")
+        method = next(iter(shipping.context["quotes"]))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.billing_country, "IT")
+        self.assertEqual(order.subtotal, Decimal("25.00"))
+        self.assertEqual(order.lines.get().unit_price, Decimal("12.50"))
+        self.assertEqual(order.total, Decimal("32.00"))
 
     def test_guest_order_snapshots_addresses_items_and_shipping(self):
         url = self.checkout + "?customer_type=private"

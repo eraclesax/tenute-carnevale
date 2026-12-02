@@ -7,7 +7,8 @@ import stripe
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import F, Q, Sum
+from django.db.models import F, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -27,7 +28,8 @@ from product_packaging.packing import cheapest_packing, packing_cost
 
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import (
-    CASH_ON_DELIVERY_METHODS, PAYMENT_LABELS, Category, Order, OrderLine, OrderSettings, Product, ProductLike, ProductShare,
+    CASH_ON_DELIVERY_METHODS, PAYMENT_LABELS, Category, FasciaPrezzo, Order, OrderLine, OrderSettings,
+    PrezzoProdotto, Product, ProductLike, ProductShare,
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
@@ -36,6 +38,17 @@ from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_c
 
 
 logger = logging.getLogger(__name__)
+
+
+def priced_products(request, products):
+    """Aggiunge il prezzo della fascia di destinazione, usando il prezzo base in assenza di una tariffa."""
+    draft = request.session.get("checkout_draft", {})
+    country = draft.get("details", {}).get("shipping_country") if draft.get("owner") == checkout_owner(request) else None
+    fascia = FasciaPrezzo.per_paese(country or getattr(request, "client_country_code", None))
+    if fascia is None:
+        return products.annotate(unit_price=F("price"))
+    tier_price = PrezzoProdotto.objects.filter(prodotto_id=OuterRef("pk"), fascia=fascia).values("importo")
+    return products.annotate(unit_price=Coalesce(Subquery(tier_price[:1]), F("price")))
 
 
 def catalog(request, slug=None):
@@ -58,13 +71,13 @@ def catalog(request, slug=None):
             matches |= Q(**{f"name_{code}__icontains": query}) | Q(**{f"description_{code}__icontains": query})
         products = products.filter(matches)
     return render(request, "shop/catalog.html", {
-        "products": products, "categories": Category.objects.all(), "category": category,
+        "products": priced_products(request, products), "categories": Category.objects.all(), "category": category,
         "query": query, "availability": availability,
     })
 
 
 def product(request, slug):
-    item = get_object_or_404(Product, slug=slug, active=True)
+    item = get_object_or_404(priced_products(request, Product.objects.all()), slug=slug, active=True)
     review_post = request.method == "POST" and request.POST.get("action") == "review"
     review_form = RecensioneForm(request.POST, request.FILES) if review_post else RecensioneForm()
     if review_post and review_form.is_valid():
@@ -94,7 +107,7 @@ def product(request, slug):
         "gallery_images": list(item.immagini.all()),
         "liked": product_likes(request, item).exists(),
         "reviews": item.recensioni.filter(approvata=True),
-        "related": item.related_products.filter(active=True).exclude(pk=item.pk),
+        "related": priced_products(request, item.related_products.filter(active=True).exclude(pk=item.pk)),
         "specs": item.caratteristiche.select_related("caratteristica"),
     })
 
@@ -146,14 +159,14 @@ def add_to_cart(session, item, amount):
     cart[key] = quantity
     session["product_cart"] = cart
     prices = session.get("cart_prices", {})
-    prices.setdefault(key, str(item.price))
+    prices.setdefault(key, str(item.unit_price.quantize(Decimal("0.01"))))
     session["cart_prices"] = prices
     return sum(cart.values())
 
 
 @require_POST
 def add_catalog_product(request, slug):
-    item = get_object_or_404(Product, slug=slug, active=True)
+    item = get_object_or_404(priced_products(request, Product.objects.all()), slug=slug, active=True)
     form = QuantityForm({"quantity": request.POST.get("quantity", 1)})
     if not form.is_valid():
         message = form.errors["quantity"][0]
@@ -179,16 +192,18 @@ def add_catalog_product(request, slug):
 def cart_context(request):
     """Ricostruisce dalla sessione righe, prezzi e confezioni del carrello e restituisce il contesto aggiornato."""
     stored = request.session.get("product_cart", {})
-    prices = request.session.get("cart_prices", {})
-    products = Product.objects.in_bulk(stored)
+    prices = request.session.get("cart_prices", {}).copy()
+    products = priced_products(request, Product.objects.all()).in_bulk(stored)
     lines = []
     for key, quantity in stored.items():
         item = products.get(int(key))
         limit = item.purchasable_quantity if item else 0
         valid = limit >= quantity
-        price_changed = bool(item and prices.get(key) not in (None, str(item.price)))
-        if item and price_changed:
-            prices[key] = str(item.price)
+        unit_price = item.unit_price.quantize(Decimal("0.01")) if item else None
+        previous_price = prices.get(key)
+        price_changed = bool(item and previous_price is not None and Decimal(previous_price) != unit_price)
+        if item:
+            prices[key] = str(unit_price)
         lines.append({
             "pk": key,
             "product": item if item and item.active else None,
@@ -196,7 +211,8 @@ def cart_context(request):
             "limit": limit,
             "valid": valid,
             "price_changed": price_changed,
-            "total": item.price * quantity if valid else Decimal("0.00"),
+            "unit_price": unit_price,
+            "total": unit_price * quantity if valid else Decimal("0.00"),
         })
     # Una riga non più acquistabile va corretta prima di calcolare le confezioni.
     blocked = any(not line["valid"] for line in lines)
@@ -218,7 +234,7 @@ def cart_context(request):
 @never_cache
 def cart(request):
     context = cart_context(request)
-    if any(line["price_changed"] for line in context["lines"]):
+    if request.session.get("cart_prices", {}) != context["prices"]:
         request.session["cart_prices"] = context["prices"]
     return render(request, "shop/cart.html", context)
 
@@ -352,7 +368,7 @@ def checkout_shipping(request):
     country = draft["details"]["shipping_country"]
     lines = context["lines"]
     cart_snapshot = "|".join(
-        f"{line['pk']}:{line['quantity']}:{line['product'].price}" for line in lines
+        f"{line['pk']}:{line['quantity']}:{line['unit_price']}" for line in lines
     )
     packing = context["packing"]
     packing_snapshot = "|".join(
@@ -447,7 +463,7 @@ def checkout_shipping(request):
                             OrderLine(
                                 order=order, product=line["product"], product_name=line["product"].name,
                                 product_sku=line["product"].sku or "", quantity=line["quantity"],
-                                unit_price=line["product"].price,
+                                unit_price=line["unit_price"],
                             )
                             for line in context["lines"]
                         ])

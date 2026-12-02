@@ -7,7 +7,7 @@
     <div class="cart-line-content">
       <div>{% if line.product %}<a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a>{% else %}{% translate "Prodotto non più disponibile" %}{% endif %}</div>
       {% if line.valid %}
-        <div>{{ line.quantity }} × {{ line.product.price }} € · <strong>{{ line.total }} €</strong></div>
+        <div>{{ line.quantity }} × {{ line.unit_price|floatformat:2 }} € · <strong>{{ line.total }} €</strong></div>
       {% elif line.limit %}
         <p>{% blocktranslate with limit=line.limit %}Restano {{ limit }} unità. Riduci la quantità o rimuovi il prodotto.{% endblocktranslate %}</p>
       {% else %}
