@@ -240,6 +240,7 @@ TRUSTED_PROXY_NETWORKS = tuple(
 )
 
 ECOPARCEL_API_TOKEN = os.environ.get("ECOPARCEL_API_TOKEN", "").strip()
+ECOPARCEL_SHIPPER_DETAILS = os.environ.get("ECOPARCEL_SHIPPER_DETAILS", "")
 
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "").strip()
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()

@@ -1,5 +1,16 @@
 {% extends "admin/change_form.html" %}
 {% block content %}
+  {% if ecoparcel_draft %}
+    <div class="module">
+      <h2>Bozza Ecoparcel {{ ecoparcel_draft.remote_id }} · TC-WEB-{{ ecoparcel_draft.pk }}</h2>
+      {% if ecoparcel_draft.transportation_type == "locker_to_door" %}
+        <p>Punto di deposito: {{ ecoparcel_draft.deposit_point|default:"Da selezionare" }}</p>
+        {% if can_select_deposit %}
+          <p><a class="button" href="{% url 'admin:shop_order_ecoparcel_deposit' original.pk %}">Seleziona punto di deposito</a></p>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
   {% if order_step %}
     <div class="module">
       <h2>

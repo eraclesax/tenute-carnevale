@@ -332,6 +332,24 @@ class Order(AddressDetails):
         return self.code
 
 
+class EcoparcelDraft(models.Model):
+    checkout_reference = models.UUIDField()
+    service = models.ForeignKey("packaging.ServizioSpedizione", on_delete=models.PROTECT)
+    order = models.OneToOneField(Order, null=True, blank=True, on_delete=models.SET_NULL)
+    retained = models.BooleanField(default=False)
+    remote_id = models.CharField(max_length=12, blank=True)
+    fingerprint = models.CharField(max_length=64, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2, null=True)
+    transportation_type = models.CharField(max_length=20, blank=True)
+    deposit_point = models.CharField(max_length=120, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("checkout_reference", "service"), name="unique_checkout_ecoparcel_service"),
+        ]
+
+
 class OrderLine(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")

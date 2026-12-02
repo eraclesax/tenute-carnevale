@@ -72,8 +72,18 @@ class ServizioSpedizione(models.Model):
     )
     ecoparcel_live_rates = models.BooleanField(
         "preventivo Ecoparcel", default=False,
-        help_text="Usa il prezzo Ecoparcel per la consegna a domicilio di un solo collo. Compila i prodotti ammessi.",
+        help_text="Usa il prezzo di una bozza Ecoparcel per tutti i colli. Compila i prodotti ammessi.",
     )
+    ecoparcel_transportation_type = models.CharField(
+        "modalità Ecoparcel", max_length=20, default="locker_to_door",
+        choices=(("locker_to_door", "Punto di deposito → domicilio"), ("door_to_door", "Domicilio → domicilio")),
+    )
+    ecoparcel_package_type = models.CharField(
+        "tipo di collo Ecoparcel", max_length=10, default="parcel",
+        choices=(("parcel", "Pacco"), ("pallet", "Pallet")),
+    )
+    ecoparcel_additional_protection = models.BooleanField("protezione aggiuntiva Ecoparcel", default=False)
+    ecoparcel_flexible_cancellation = models.BooleanField("annullamento flessibile Ecoparcel", default=False)
     attivo = models.BooleanField(default=False)
     permette_contrassegno = models.BooleanField("Contrassegno in contanti", default=False)
     contrassegno_carta = models.BooleanField("Contrassegno con carta", default=False)

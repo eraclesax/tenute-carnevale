@@ -384,18 +384,37 @@ Il comando mostra le tariffe del tuo account, con totale, imponibile, IVA e
 tempi stimati. Il preventivo usa i paesi e le dimensioni, mentre l'importo
 definitivo può dipendere dai CAP. La chiamata è di sola lettura.
 
-In Django Admin, attiva **Preventivo Ecoparcel** su un servizio di spedizione
-e configura **Prodotti ammessi**. Aggiungi una tariffa per ogni zona coperta
-e lascia vuoto **Tariffa in EUR**. L'importo proviene dal preventivo
-lordo Ecoparcel, con l'eventuale arrotondamento del negozio. Il costo delle confezioni si somma a parte.
-Il preventivo è per consegna a domicilio di un solo collo, con partenza
-dall'Italia. Attiva il servizio solo per prodotti accettati da Ecoparcel.
+#### Bozze dal checkout
 
-Per i servizi manuali, **Tariffa in EUR** resta obbligatoria.
+Imposta anche `ECOPARCEL_SHIPPER_DETAILS` con i recapiti del mittente in formato
+JSON. Esempio per il file `.env` caricato da Bash con le variabili esportate:
 
-Il checkout ricontrolla l'importo prima di creare l'ordine. Se l'API non
-risponde o la spedizione non è quotabile, mostra le eventuali alternative
-manuali configurate come servizi separati. La prenotazione rimane manuale.
+```bash
+ECOPARCEL_SHIPPER_DETAILS='{"country":"IT","company":"Esempio SRL","contact_name":"Mario Rossi","address":"Via Esempio 1","city":"Barile","postcode":"85022","phone":"+39000000000","email_address":"spedizioni@example.com"}'
+```
+
+In Django Admin, attiva **Preventivo Ecoparcel** sul servizio e configura
+**Prodotti ammessi** e le zone coperte. Lascia vuoto **Tariffa in EUR**.
+Scegli **Punto di deposito → domicilio** oppure **Domicilio → domicilio**,
+il tipo di collo e gli eventuali servizi aggiuntivi. Per i servizi manuali
+**Tariffa in EUR** resta obbligatoria.
+
+Il checkout invia i dati di spedizione e tutti i colli in una sola bozza.
+Ecoparcel richiede CAP, email e telefono del destinatario. L’importo viene
+ricontrollato prima di creare l’ordine. Le eventuali alternative manuali
+rimangono selezionabili se il preventivo Ecoparcel è indisponibile. Le tratte
+che richiedono una dichiarazione doganale non ancora compilata non sono quotate.
+
+Nella scheda dell’ordine trovi il riferimento `TC-WEB-…` e, per la modalità
+con deposito, **Seleziona punto di deposito**. La tendina mostra i punti
+restituiti da Ecoparcel per quella bozza e salva la scelta sul portale.
+Django invia sempre `confirm_and_pay: false`. Conferma, pagamento e richiesta
+di ritiro si gestiscono dal portale Ecoparcel.
+
+Pianifica sul server `python manage.py cleanup_ecoparcel_drafts` per eliminare
+le bozze del checkout inattive da almeno 24 ore e mai associate a un ordine.
+La scadenza è indipendente dalla sessione Django. Per una creazione con esito
+incerto per timeout, puoi cercare il riferimento `TC-WEB-…` nel portale.
 
 #### Benchmark delle bozze
 

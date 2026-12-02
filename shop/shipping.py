@@ -4,8 +4,11 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from django.db.models import Count, Exists, F, OuterRef, Q
 
-from product_packaging.ecoparcel import EcoparcelError, shipping_options
+from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import ServizioSpedizione, TariffaSpedizione
+
+
+from .ecoparcel_drafts import quote_draft
 
 
 logger = logging.getLogger(__name__)
@@ -16,6 +19,8 @@ class ShippingQuote:
     service: ServizioSpedizione
     amount: Decimal
     source_key: str
+    draft_id: int | None = None
+    draft_fingerprint: str = ""
 
 
 def shipping_quotes(country, lines, packing):
@@ -59,33 +64,13 @@ def shipping_quotes(country, lines, packing):
     return eligible.values()
 
 
-def ecoparcel_amount(country, lines, package):
-    """Restituisce il prezzo EUR a domicilio per un singolo collo, oppure None se indisponibile."""
-    weights = [(line["product"].shipping_weight_kg, line["quantity"]) for line in lines]
-    weights.append((package.peso, 1))
-    if any(kg is None or kg < 0 for kg, _ in weights):
-        return None
-    weight = sum((kg * quantity for kg, quantity in weights), Decimal("0"))
-    try:
-        quote = shipping_options(
-            "IT", country, weight=max(Decimal("1"), weight),
-            length=package.lunghezza, width=package.larghezza, height=package.altezza,
-        )
-    except EcoparcelError as exc:
-        logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
-        return None
-    if quote.currency != "EUR":
-        return None
-    return next((rate.total for rate in quote.rates if rate.transportation_type == "door_to_door"), None)
-
-
-def checkout_shipping_quotes(country, lines, packing):
-    """Restituisce preventivi manuali e Ecoparcel, ciascuno con le proprie regole di disponibilità."""
+def checkout_shipping_quotes(country, lines, packing, checkout, *, refresh=False):
+    """Restituisce preventivi manuali e bozze Ecoparcel valide per il checkout e tutti i suoi colli."""
     quotes = [
         ShippingQuote(rate.servizio, rate.importo_con_carburante, f"manual:{rate.pk}")
         for rate in shipping_quotes(country, lines, packing)
     ]
-    if len(packing) != 1 or packing[0].quantity != 1:
+    if not packing:
         return quotes
 
     product_ids = {line["product"].pk for line in lines}
@@ -97,10 +82,15 @@ def checkout_shipping_quotes(country, lines, packing):
     ).annotate(
         matching_count=Count("prodotti_ammessi", filter=Q(prodotti_ammessi__in=product_ids)),
     ).filter(matching_count=len(product_ids)).order_by("pk"))
-    if services:
-        amount = ecoparcel_amount(country, lines, packing[0].package)
-        if amount is not None:
-            quotes.extend(ShippingQuote(service, amount, f"ecoparcel:{service.pk}") for service in services)
+    for service in services:
+        try:
+            draft = quote_draft(service, checkout, lines, packing, refresh=refresh)
+        except EcoparcelError as exc:
+            logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
+            continue
+        quotes.append(ShippingQuote(
+            service, draft.amount, f"ecoparcel:{draft.pk}:{draft.fingerprint}", draft.pk, draft.fingerprint,
+        ))
     return quotes
 
 

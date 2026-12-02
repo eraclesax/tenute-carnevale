@@ -2,14 +2,18 @@ import json
 import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_CEILING
+from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.core.cache import cache
 
 
 class EcoparcelError(Exception):
-    pass
+    def __init__(self, message, *, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 @dataclass(frozen=True)
@@ -99,7 +103,7 @@ def shipping_options(country_from, country_to, *, weight, length, width, height,
 
 
 def benchmark_request(method, path, authorization, *, expected, body=None):
-    """Esegue una chiamata di benchmark Ecoparcel e restituisce il JSON o None per una cancellazione."""
+    """Esegue una chiamata Ecoparcel e restituisce il JSON o None per una cancellazione."""
     headers = {"Authorization": authorization, "Accept": "application/json"}
     payload = None
     if body is not None:
@@ -111,7 +115,7 @@ def benchmark_request(method, path, authorization, *, expected, body=None):
         connection.request(method, path, body=payload, headers=headers)
         response = connection.getresponse()
         if response.status not in expected:
-            raise EcoparcelError(f"Ecoparcel ha risposto HTTP {response.status} a {method}.")
+            raise EcoparcelError(f"Ecoparcel ha risposto HTTP {response.status} a {method}.", status=response.status)
         if method == "DELETE":
             return None
         data = response.read(65537)
@@ -122,3 +126,68 @@ def benchmark_request(method, path, authorization, *, expected, body=None):
         raise EcoparcelError(f"Richiesta Ecoparcel {method} non riuscita o scaduta.") from None
     finally:
         connection.close()
+
+
+def draft_authorization():
+    """Restituisce l’header Bearer usando il token di accesso disponibile per la chiave configurata."""
+    token = settings.ECOPARCEL_API_TOKEN
+    if not token:
+        raise EcoparcelError("Token Ecoparcel assente.")
+    key = "ecoparcel-access:" + sha256(token.encode()).hexdigest()
+    access = cache.get(key)
+    if access is None:
+        result = benchmark_request("POST", "/api/access/", f"Token {token}", expected=(200,))
+        access = result.get("access") if isinstance(result, dict) else None
+        if not isinstance(access, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", access):
+            raise EcoparcelError("Token di accesso Ecoparcel non valido.")
+        cache.set(key, access, 25 * 60)
+    return f"Bearer {access}"
+
+
+def save_draft(fields, remote_id=""):
+    """Crea o aggiorna una bozza con i campi forniti e restituisce il record Ecoparcel."""
+    authorization = draft_authorization()
+    if remote_id:
+        result = benchmark_request("PUT", draft_path(remote_id), authorization, expected=(200,), body={
+            **fields, "confirm_and_pay": False,
+        })
+    else:
+        response = benchmark_request("POST", "/api/order/", authorization, expected=(201,), body={
+            "orders": [fields], "confirm_and_pay": False,
+        })
+        try:
+            result = response["orders"][0]
+        except (KeyError, IndexError, TypeError):
+            raise EcoparcelError("Risposta di creazione Ecoparcel inattesa.") from None
+    if not isinstance(result, dict) or result.get("status") != "TEMP" or result.get("paid") is not False:
+        raise EcoparcelError("Ecoparcel non ha restituito una bozza TEMP non pagata.")
+    draft_path(result.get("id"))
+    if remote_id and result["id"] != remote_id:
+        raise EcoparcelError("Ecoparcel ha restituito una bozza diversa da quella richiesta.")
+    return result
+
+
+def draft_path(remote_id):
+    """Restituisce il percorso API per un identificativo Ecoparcel valido."""
+    if not isinstance(remote_id, str) or not re.fullmatch(r"[A-Za-z0-9]{6,12}", remote_id):
+        raise EcoparcelError("Identificativo bozza Ecoparcel non valido.")
+    return f"/api/order/{remote_id}/"
+
+
+def deposit_points(remote_id):
+    """Restituisce i punti di deposito disponibili per il mittente della bozza indicata."""
+    draft_path(remote_id)
+    query = urlencode({"order_id": remote_id, "for_shipper": "true", "limit": 30, "distance_km": 50})
+    data = benchmark_request("GET", f"/api/pudo/?{query}", draft_authorization(), expected=(200,))
+    if isinstance(data, list):
+        # La risposta documentata può contenere un contenitore oppure i punti direttamente.
+        data = data[0] if len(data) == 1 and isinstance(data[0], dict) and "pudo_points" in data[0] else data
+    points = data.get("pudo_points") if isinstance(data, dict) else data
+    if not isinstance(points, list):
+        raise EcoparcelError("Elenco punti di deposito Ecoparcel inatteso.")
+    return [point for point in points if isinstance(point, dict) and isinstance(point.get("id"), str) and 0 < len(point["id"]) <= 120]
+
+
+def delete_draft(remote_id):
+    """Chiede a Ecoparcel di eliminare una bozza; considera già chiuso un riferimento assente."""
+    benchmark_request("DELETE", draft_path(remote_id), draft_authorization(), expected=(204, 404))

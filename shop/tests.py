@@ -9,7 +9,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import ItalianLocality
-from product_packaging.ecoparcel import EcoparcelError, EcoparcelQuote, EcoparcelRate
+from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 from .models import Category, FasciaPrezzo, PaeseFasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
@@ -506,8 +506,15 @@ class CheckoutFormTests(TestCase):
         self.assertFalse(Order.objects.exists())
         self.assertRedirects(self.client.post(self.shipping, {"method": quotes[unrestricted.pk]}), self.payment)
 
-    @patch("shop.shipping.shipping_options")
-    def test_ecoparcel_checkout_uses_live_quote_and_revalidates_price(self, options):
+    @override_settings(ECOPARCEL_SHIPPER_DETAILS=(
+        '{"country":"IT","contact_name":"Mittente","address":"Via Roma 1","city":"Barile",'
+        '"postcode":"85022","phone":"+390123456789","email_address":"shop@example.com"}'
+    ))
+    @patch("product_packaging.ecoparcel.draft_authorization", return_value="Bearer test")
+    @patch("product_packaging.ecoparcel.benchmark_request")
+    def test_ecoparcel_checkout_uses_live_quote_and_revalidates_price(self, options, authorization):
+        self.package.capacita = 1
+        self.package.save()
         service = self.rate.servizio
         service.ecoparcel_live_rates = True
         service.fuel_surcharge = 20
@@ -523,9 +530,8 @@ class CheckoutFormTests(TestCase):
         }
 
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
-        home = EcoparcelRate("door_to_door", Decimal("10"), Decimal("2.20"), Decimal("12.20"), 72)
-        locker = EcoparcelRate("door_to_locker", Decimal("5"), Decimal("1.10"), Decimal("6.10"), 72)
-        options.return_value = EcoparcelQuote("EUR", (locker, home))
+        remote = {"id": "ABC123", "status": "TEMP", "paid": False, "total_price": "12.20"}
+        options.return_value = {"orders": [remote]}
         options.reset_mock()
         self.assertFalse(self.client.get(self.shipping).context["quotes"])
         options.assert_not_called()
@@ -543,9 +549,18 @@ class CheckoutFormTests(TestCase):
         page = self.client.get(self.shipping)
         method = next(key for key, rate in page.context["quotes"].items() if rate.service.pk == service.pk)
         self.assertEqual({rate.service.pk for rate in page.context["quotes"].values()}, {service.pk, fallback.pk})
-        options.assert_called_with("IT", "IT", weight=Decimal("1.600"), length=20, width=20, height=20)
+        self.assertEqual(options.call_args.args, ("POST", "/api/order/", "Bearer test"))
+        payload = options.call_args.kwargs["body"]
+        self.assertIs(payload["confirm_and_pay"], False)
+        data = payload["orders"][0]
+        self.assertEqual(data["transportation_type"], "locker_to_door")
+        self.assertEqual(data["consignee_details"]["postcode"], "85022")
+        self.assertEqual([box["weight"] for box in data["parcels"]], ["1.00", "1.00"])
+        self.assertEqual([box["value"] for box in data["parcels"]], ["10.00", "10.00"])
+        self.client.get(self.shipping)
+        options.assert_called_once()
         options.side_effect = EcoparcelError("Timeout")
-        fallback_page = self.client.get(self.shipping)
+        fallback_page = self.client.post(self.shipping, {"method": method})
         self.assertEqual([rate.service.pk for rate in fallback_page.context["quotes"].values()], [fallback.pk])
         service.prodotti_ammessi.clear()
         options.reset_mock()
@@ -556,15 +571,36 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(page.context["quote_details"][method]["carrier_cost"], Decimal("12.20"))
         self.assertEqual(page.context["quote_details"][method]["payments"], [])
 
-        options.return_value = EcoparcelQuote("EUR", (
-            EcoparcelRate("door_to_door", Decimal("11"), Decimal("2.42"), Decimal("13.42"), 72),
-        ))
+        options.return_value = {**remote, "total_price": "13.42"}
         changed = self.client.post(self.shipping, {"method": method})
+        self.assertEqual(options.call_args.args, ("PUT", "/api/order/ABC123/", "Bearer test"))
+        self.assertIs(options.call_args.kwargs["body"]["confirm_and_pay"], False)
         self.assertIn("method", changed.context["form"].errors)
         self.assertFalse(Order.objects.exists())
         method = next(key for key, rate in changed.context["quotes"].items() if rate.service.pk == service.pk)
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
-        self.assertEqual(Order.objects.get().shipping_cost, Decimal("13.42"))
+        order = Order.objects.get()
+        self.assertEqual(order.shipping_cost, Decimal("13.42"))
+        self.assertTrue(order.ecoparceldraft.retained)
+
+        staff = get_user_model().objects.create_superuser("super", "admin@example.com", "test-password")
+        self.client.force_login(staff)
+        url = reverse("admin:shop_order_ecoparcel_deposit", args=[order.pk])
+        points = [{"pudo_points": [{"id": "42", "name": "Locker", "address": "Via Roma 2", "distance_km": 0.5}]}]
+        options.return_value = points
+        self.assertContains(self.client.get(url), "Locker · Via Roma 2 · 0.5 km")
+        self.assertIn("for_shipper=true", options.call_args.args[1])
+        self.assertContains(self.client.post(url, {"point": "99"}), "99")
+        options.side_effect = [points, remote]
+        self.assertRedirects(
+            self.client.post(url, {"point": "42"}),
+            reverse("admin:shop_order_change", args=[order.pk]),
+        )
+        self.assertEqual(options.call_args.kwargs["body"], {
+            "confirm_and_pay": False, "shipper_details": {"pudo_point": "42"},
+        })
+        order.ecoparceldraft.refresh_from_db()
+        self.assertEqual(order.ecoparceldraft.deposit_point, "42")
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(

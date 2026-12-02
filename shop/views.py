@@ -28,6 +28,7 @@ from product_packaging.packing import cheapest_packing, packing_cost
 
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import (
+    EcoparcelDraft,
     CASH_ON_DELIVERY_METHODS, PAYMENT_LABELS, Category, FasciaPrezzo, Order, OrderLine, OrderSettings,
     PrezzoProdotto, Product, ProductLike, ProductShare,
 )
@@ -381,7 +382,9 @@ def checkout_shipping(request):
     quotes = {}
     quote_details = {}
     payments = {}
-    for rate in checkout_shipping_quotes(country, lines, packing):
+    for rate in checkout_shipping_quotes(
+        country, lines, packing, draft, refresh=request.method == "POST",
+    ):
         carrier_amount = rate.amount
         carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
         previous_total = base_total + carrier_cost
@@ -447,6 +450,10 @@ def checkout_shipping(request):
                         "subtotal": context["subtotal"],
                     })
                     if created:
+                        if rate.draft_id and not EcoparcelDraft.objects.filter(
+                            pk=rate.draft_id, retained=False, amount=rate.amount, fingerprint=rate.draft_fingerprint,
+                        ).update(order=order, retained=True):
+                            raise OrderStockChanged
                         deduct_order_stock(lines)
                         deduct_order_packages(order, packing, lines)
                         OrderLine.objects.bulk_create([

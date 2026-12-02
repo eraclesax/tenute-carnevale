@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+  <p>Bozza {{ draft.remote_id }} · TC-WEB-{{ draft.pk }}</p>
+  {% if error %}
+    <p class="errornote">{{ error }}</p>
+  {% elif has_points %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="submit" value="Salva punto di deposito">
+    </form>
+  {% else %}
+    <p>Ecoparcel non ha restituito punti di deposito compatibili con questa bozza.</p>
+  {% endif %}
+  <p><a href="{{ change_url }}">Torna all’ordine</a></p>
+{% endblock %}
