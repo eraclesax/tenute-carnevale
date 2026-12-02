@@ -782,9 +782,8 @@ main:has(.product-detail) { background: #fff; }
 .shipping-totals { border-block: 1px solid var(--line); }
 .shipping-totals > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  align-items: baseline;
-  gap: .75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .3rem;
   padding: .8rem 0;
   border-bottom: 1px solid var(--line);
 }
@@ -797,6 +796,11 @@ main:has(.product-detail) { background: #fff; }
 .shipping-options label { min-height: 2rem; }
 @media (min-width: 46rem) {
   .shipping-addresses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shipping-totals > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+    gap: .75rem;
+  }
 }
 
 .payment-check { color: #27623a; }
@@ -885,4 +889,4 @@ main:has(.product-detail) { background: #fff; }
 .shipping-locker:not([hidden]) { display: grid; gap: .5rem; margin-block-start: 1rem; }
 .shipping-locker select { width: 100%; }
 .shipping-locker p { margin: 0; }
-.shipping-locker iframe { width: 100%; min-height: 15rem; border: 1px solid var(--line); border-radius: .5rem; }
+.shipping-locker iframe { width: 100%; height: clamp(16rem, 70vw, 23rem); border: 1px solid var(--line); border-radius: .5rem; }
