@@ -90,11 +90,15 @@ class EcoparcelBenchmarkTests(SimpleTestCase):
     def test_benchmark_measures_one_multicollo_draft_and_deletes_it(self, request, sleep):
         request.side_effect = [{"access": "mock-jwt"}, {"orders": [self.draft]}, self.draft, None]
         output = StringIO()
-        call_command("ecoparcel_benchmark", str(self.scenario), "--samples", "1", "--parcels", "2", stdout=output)
+        call_command(
+            "ecoparcel_benchmark", str(self.scenario), "--samples", "1", "--parcels", "2",
+            "--transportation-type", "locker_to_door", stdout=output,
+        )
         auth, create, update, delete = request.call_args_list
         self.assertEqual(auth.args, ("POST", "/api/access/", "Token test-token"))
         self.assertEqual(create.args, ("POST", "/api/order/", "Bearer mock-jwt"))
         self.assertIs(create.kwargs["body"]["confirm_and_pay"], False)
+        self.assertEqual(create.kwargs["body"]["orders"][0]["transportation_type"], "locker_to_door")
         self.assertEqual(len(create.kwargs["body"]["orders"][0]["parcels"]), 2)
         self.assertIs(update.kwargs["body"]["confirm_and_pay"], False)
         self.assertEqual(delete.args[:2], ("DELETE", "/api/order/TEST01/"))

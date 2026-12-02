@@ -428,7 +428,9 @@ python manage.py ecoparcel_benchmark /tmp/ecoparcel-scenario.json --samples 3 --
 
 Crea il file scenario fuori dal repository, usando indirizzi di test
 autorizzati e validi per la tratta. Il comando usa un solo tipo di collo
-campione, replicato una, due o quattro volte nella stessa spedizione.
+campione, replicato una, due o quattro volte nella stessa spedizione. Per
+riprodurre un checkout con deposito, usa `--transportation-type locker_to_door`
+e imposta nello scenario lo stesso paese, CAP e telefono del destinatario.
 
 ```json
 {

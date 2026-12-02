@@ -64,6 +64,11 @@ class Command(BaseCommand):
         parser.add_argument("--samples", type=int, default=3, help="Ripetizioni per numero di colli")
         parser.add_argument("--parcels", type=int, nargs="+", default=[1, 2, 4], help="Numeri di colli da provare")
 
+        parser.add_argument(
+            "--transportation-type", choices=("door_to_door", "locker_to_door"), default="door_to_door",
+            help="Modalità Ecoparcel da usare per la bozza",
+        )
+
     def handle(self, *args, **options):
         shipper, consignee, parcel = read_scenario(options["scenario"])
         if options["validate_only"]:
@@ -111,7 +116,7 @@ class Command(BaseCommand):
                         "confirm_and_pay": False,
                         "orders": [{
                             "shipper_details": shipper, "consignee_details": consignee, "parcels": parcels,
-                            "transportation_type": "door_to_door", "package_type": "parcel",
+                            "transportation_type": options["transportation_type"], "package_type": "parcel",
                             "customer_reference": reference,
                         }],
                     })
