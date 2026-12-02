@@ -1,18 +1,23 @@
+from datetime import timedelta
 from decimal import Decimal
+from io import StringIO
 from unittest.mock import patch
+from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
+from django.utils import timezone
 
 from accounts.models import ItalianLocality
 from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
-from .models import Category, FasciaPrezzo, PaeseFasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
+from .models import Category, EcoparcelDraft, FasciaPrezzo, PaeseFasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
 from .order_workflow import advance_order, next_step
 
 
@@ -641,6 +646,9 @@ class CheckoutFormTests(TestCase):
             if method == "GET":
                 self.assertIn("order_id=LOCK42", path)
                 return {"pudo_points": [point]}
+            if method == "DELETE":
+                self.assertEqual(path, "/api/order/HOME01/")
+                return None
             self.assertEqual(path, "/api/order/LOCK42/")
             self.assertEqual(body, {"consignee_details": {"pudo_point": "42"}, "confirm_and_pay": False})
             update_count += 1
@@ -661,10 +669,46 @@ class CheckoutFormTests(TestCase):
         updated = next(key for key, quote in changed.context["quotes"].items() if quote.points)
         self.assertNotEqual(locker, updated)
         self.assertEqual(changed.context["quote_details"][updated]["delivery_point_id"], "42")
-        self.assertRedirects(self.client.post(self.shipping, {"method": updated, "locker_point": "42"}), self.payment)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(self.shipping, {"method": updated, "locker_point": "42"}), self.payment)
+        self.assertEqual([call.args[:2] for call in api.call_args_list if call.args[0] == "DELETE"], [
+            ("DELETE", "/api/order/HOME01/"),
+        ])
+        self.assertFalse(EcoparcelDraft.objects.filter(remote_id="HOME01").exists())
         order = Order.objects.get()
         self.assertEqual(order.ecoparceldraft.delivery_point, point)
         self.assertEqual(order.shipping_cost, Decimal("11.00"))
+
+    @patch("shop.ecoparcel_drafts.delete_draft")
+    def test_manual_shipping_discards_both_drafts_and_cleanup_retries_failures(self, delete):
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_tax_id": "RSSMRA85T10A562S",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        reference = self.client.session["checkout_draft"]["reference"]
+        for mode, remote_id in (("locker_to_door", "HOME01"), ("locker_to_locker", "LOCK42")):
+            EcoparcelDraft.objects.create(
+                checkout_reference=reference, service=self.rate.servizio, transportation_type=mode, remote_id=remote_id,
+            )
+        old = EcoparcelDraft.objects.create(
+            checkout_reference=uuid4(), service=self.rate.servizio, remote_id="OLD001",
+        )
+        EcoparcelDraft.objects.filter(pk=old.pk).update(updated_at=timezone.now() - timedelta(hours=25))
+        recent = EcoparcelDraft.objects.create(
+            checkout_reference=uuid4(), service=self.rate.servizio, remote_id="NEW001",
+        )
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        delete.side_effect = [None, EcoparcelError("Timeout")]
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        self.assertEqual([call.args[0] for call in delete.call_args_list], ["HOME01", "LOCK42"])
+        self.assertTrue(EcoparcelDraft.objects.filter(remote_id="LOCK42").exists())
+
+        delete.reset_mock(side_effect=True)
+        call_command("cleanup_ecoparcel_drafts", stdout=StringIO())
+        self.assertEqual({call.args[0] for call in delete.call_args_list}, {"LOCK42", "OLD001"})
+        self.assertEqual(list(EcoparcelDraft.objects.values_list("pk", flat=True)), [recent.pk])
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
         OrderSettings.objects.create(

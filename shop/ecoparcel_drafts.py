@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation, ROUND_CEILING
 from hashlib import sha256
@@ -9,9 +10,12 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from product_packaging.ecoparcel import EcoparcelError, deposit_points, save_draft
+from product_packaging.ecoparcel import EcoparcelError, delete_draft, deposit_points, save_draft
 
-from .models import EcoparcelDraft
+from .models import EcoparcelDraft, Order
+
+
+logger = logging.getLogger(__name__)
 
 
 class IncompleteEcoparcelDestination(EcoparcelError):
@@ -107,8 +111,8 @@ def quote_draft(service, checkout, lines, packing, *, mode, refresh=False):
         checkout_reference=checkout["reference"], service=service, transportation_type=mode,
     )
     with transaction.atomic():
-        draft = EcoparcelDraft.objects.select_for_update().get(pk=record.pk)
-        if draft.retained:
+        draft = EcoparcelDraft.objects.select_for_update().filter(pk=record.pk).first()
+        if draft is None or draft.retained or Order.objects.filter(reference=checkout["reference"]).exists():
             raise EcoparcelError("La bozza Ecoparcel è già associata a un ordine.")
         if (
             not refresh and draft.amount is not None and draft.fingerprint == fingerprint
@@ -174,3 +178,29 @@ def draft_amount(result):
     except (KeyError, InvalidOperation):
         pass
     return None
+
+
+def remove_unused_drafts(candidates):
+    """Elimina le bozze non associate candidate e restituisce il numero di successi e di errori."""
+    candidates = candidates.filter(retained=False, order__isnull=True)
+    removed = failed = 0
+    for pk in list(candidates.values_list("pk", flat=True)):
+        with transaction.atomic():
+            draft = candidates.select_for_update().filter(pk=pk).first()
+            if draft is None:
+                continue
+            try:
+                if draft.remote_id:
+                    delete_draft(draft.remote_id)
+            except EcoparcelError as exc:
+                failed += 1
+                logger.warning("Bozza TC-WEB-%s: eliminazione Ecoparcel non confermata (%s).", draft.pk, exc)
+                continue
+            draft.delete()
+            removed += 1
+    return removed, failed
+
+
+def discard_alternative_drafts(checkout_reference):
+    """Elimina le alternative del checkout dopo il salvataggio definitivo dell’ordine Django."""
+    remove_unused_drafts(EcoparcelDraft.objects.filter(checkout_reference=checkout_reference))

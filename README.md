@@ -418,10 +418,20 @@ la bozza. La mappa OpenStreetMap mostra la posizione del punto quando
 Ecoparcel fornisce le coordinate. Il checkout salva la scelta solo dopo aver
 ricontrollato punto e prezzo.
 
-Pianifica sul server `python manage.py cleanup_ecoparcel_drafts` per eliminare
-le bozze del checkout inattive da almeno 24 ore e mai associate a un ordine.
-La scadenza è indipendente dalla sessione Django. Per una creazione con esito
-incerto per timeout, puoi cercare il riferimento `TC-WEB-…` nel portale.
+Quando Django registra l'ordine, elimina le bozze delle opzioni scartate.
+Un ordine Ecoparcel conserva la bozza selezionata. Un ordine con un altro
+corriere elimina tutte le sue bozze Ecoparcel. Un errore dell'API lascia
+la bozza in coda per un nuovo tentativo.
+
+Pianifica sul server `python manage.py cleanup_ecoparcel_drafts` ogni ora
+con cron o un timer systemd, usando lo stesso ambiente di Django. Il comando
+riprova le eliminazioni rimaste in coda e rimuove le bozze non associate a
+un ordine dopo 24 ore di inattività. La scadenza è indipendente dai cookie e
+dalle sessioni. Django conserva il codice remoto nel modello
+`shop.EcoparcelDraft` e collega le bozze al checkout con un UUID in sessione.
+Per una creazione con esito incerto per timeout, puoi cercare il riferimento
+`TC-WEB-…` nel portale. La pulizia delle sessioni scadute è separata e si
+può pianificare con `python manage.py clearsessions`.
 
 Per confrontare il JSON del checkout con il benchmark, imposta temporaneamente
 `ECOPARCEL_LOG_ORDER_PAYLOAD=True` nel `.env` locale e riavvia Django.

@@ -26,6 +26,7 @@ from config.reactions import reaction_visitor
 from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
+from .ecoparcel_drafts import discard_alternative_drafts
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import (
     EcoparcelDraft,
@@ -492,6 +493,7 @@ def checkout_shipping(request):
                             save_order_address(request.user, order)
                         notify_customer(order)
                         notify_store(order, config)
+                        transaction.on_commit(lambda: discard_alternative_drafts(order.reference), robust=True)
             except OrderStockChanged:
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
                 return redirect("shop:cart")
