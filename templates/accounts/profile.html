@@ -5,6 +5,9 @@
   <h1>{% translate "Informazioni account" %}</h1>
   <p>{% translate "Nome utente" %} · {{ user.username }}</p>
   <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Salva" %}</button></form>
-  <p><a href="{% url 'accounts:password_change' %}">{% translate "Modifica password" %}</a></p>
+  <div class="account-profile-actions">
+    <a class="button blog-read" href="{% url 'accounts:password_change' %}">{% translate "Modifica password" %}</a>
+    <a class="button account-delete" href="{% url 'accounts:delete_account' %}">{% translate "Cancella account" %}</a>
+  </div>
 </div>
 {% endblock %}

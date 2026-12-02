@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 
-from shop.models import Product
+from shop.models import Order, Product
 
 from .models import ItalianLocality
 
@@ -97,6 +97,21 @@ class CustomerAreaTests(TestCase):
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.email, "new@example.com")
 
+    def test_delete_account_requires_post_and_preserves_orders(self):
+        order = Order.objects.create(
+            user=self.customer, email=self.customer.email, shipping_cost=5, subtotal=20,
+        )
+        customer_id = self.customer.pk
+        url = reverse("accounts:delete_account")
+        self.assertContains(self.client.get(url), "Conferma la cancellazione")
+        self.assertTrue(get_user_model().objects.filter(pk=customer_id).exists())
+        self.assertRedirects(self.client.post(url), reverse("pages:home"))
+        self.assertFalse(get_user_model().objects.filter(pk=customer_id).exists())
+        self.assertNotIn("_auth_user_id", self.client.session)
+        order.refresh_from_db()
+        self.assertIsNone(order.user_id)
+        self.assertEqual(order.email, self.customer.email)
+
     def test_default_address_and_ownership(self):
         ItalianLocality.objects.create(postal_code="85022", city="Barile", province="Potenza")
         url = reverse("accounts:address_add") + "?customer_type=private"
@@ -115,7 +130,10 @@ class CustomerAreaTests(TestCase):
         self.client.post(url, {**fields, "label": "Ufficio"})
         office = self.customer.saved_addresses.get(label="Ufficio")
         action = reverse("accounts:address_action", args=[office.pk])
-        self.client.post(action, {"action": "default"})
+        selection = reverse("accounts:address_default")
+        self.assertRedirects(self.client.post(selection, {
+            "action": "default", "default_address": office.pk,
+        }), reverse("accounts:addresses"))
         self.assertEqual(self.customer.saved_addresses.get(is_default=True).pk, office.pk)
         self.client.post(action, {"action": "remove"})
         self.assertEqual(self.customer.saved_addresses.get(is_default=True).label, "Casa")
@@ -123,4 +141,7 @@ class CustomerAreaTests(TestCase):
         self.client.force_login(self.other)
         pk = self.customer.saved_addresses.get().pk
         self.assertEqual(self.client.get(reverse("accounts:address_edit", args=[pk])).status_code, 404)
+        self.assertEqual(self.client.post(selection, {
+            "action": "default", "default_address": pk,
+        }).status_code, 404)
         self.assertEqual(self.client.post(reverse("accounts:address_action", args=[pk]), {"action": "remove"}).status_code, 404)

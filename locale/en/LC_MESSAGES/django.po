@@ -1506,3 +1506,24 @@ msgstr "Enter an Italian postcode from the list."
 
 msgid "Seleziona una città o località associata al CAP."
 msgstr "Select a city or locality associated with the postcode."
+
+msgid "Cancella account"
+msgstr "Delete account"
+
+msgid "Account cancellato."
+msgstr "Account deleted."
+
+msgid "Vuoi cancellare definitivamente il tuo account e gli indirizzi salvati? Gli ordini già effettuati saranno conservati e scollegati dall’account."
+msgstr "Do you want to permanently delete your account and saved addresses? Existing orders will be kept and unlinked from your account."
+
+msgid "Conferma la cancellazione"
+msgstr "Confirm deletion"
+
+msgid "Aggiungi nuovo indirizzo"
+msgstr "Add a new address"
+
+msgid "Salva indirizzo predefinito"
+msgstr "Save default address"
+
+msgid "Annulla"
+msgstr "Cancel"

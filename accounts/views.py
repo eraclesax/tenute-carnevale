@@ -1,12 +1,12 @@
 from decimal import Decimal
 
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
@@ -58,6 +58,18 @@ def profile(request):
 
 @login_required
 @never_cache
+@require_http_methods(["GET", "POST"])
+def delete_account(request):
+    if request.method == "POST":
+        request.user.delete()
+        logout(request)
+        messages.success(request, _("Account cancellato."))
+        return redirect("pages:home")
+    return render(request, "accounts/delete_account.html")
+
+
+@login_required
+@never_cache
 def addresses(request):
     return render(request, "accounts/addresses.html", {"addresses": request.user.saved_addresses.all()})
 
@@ -95,10 +107,17 @@ def edit_address(request, pk=None):
 @login_required
 @require_POST
 @transaction.atomic
-def address_action(request, pk):
+def address_action(request, pk=None):
+    action = request.POST.get("action")
+    if pk is None:
+        if action != "default":
+            raise Http404
+        try:
+            pk = int(request.POST.get("default_address", ""))
+        except ValueError:
+            raise Http404 from None
     book = locked_address_book(request.user)
     address = get_object_or_404(book, pk=pk)
-    action = request.POST.get("action")
     if action == "default":
         book.filter(is_default=True).exclude(pk=pk).update(is_default=False)
         book.filter(pk=pk).update(is_default=True)

@@ -756,3 +756,30 @@ main:has(.product-detail) { background: #fff; }
 }
 
 .payment-check { color: #27623a; }
+
+.account-profile-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.25rem; }
+.account-delete { color: #a02222; border-color: currentColor; background: transparent; }
+.account-delete:hover { color: #fff; background: #a02222; }
+.address-book { width: 100%; border-collapse: collapse; margin-block-end: 1rem; }
+.address-book :is(td, th) { padding: .65rem .35rem; border-bottom: 1px solid var(--line); }
+.address-book th { text-align: start; font-weight: normal; overflow-wrap: anywhere; }
+.address-book p { margin: .25rem 0 0; }
+.address-book-actions { display: flex; flex-direction: column; }
+.address-book .address-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+.address-book .address-icon:hover { background: #f2efeb; }
+.address-book .address-icon svg { width: 1.25rem; height: 1.25rem; }
+.address-book .address-remove { color: #a02222; }
+.address-book .address-add { background: #23643b; border-color: #23643b; }
+.address-book .address-add:hover { background: #19492a; }
+@media (min-width: 48rem) {
+  .address-book-actions { flex-direction: row; }
+}

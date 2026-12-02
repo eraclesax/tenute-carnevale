@@ -1542,3 +1542,24 @@ msgstr "Gib eine italienische Postleitzahl aus der Liste ein."
 
 msgid "Seleziona una città o località associata al CAP."
 msgstr "Wähle eine Stadt oder einen Ort zur Postleitzahl."
+
+msgid "Cancella account"
+msgstr "Konto löschen"
+
+msgid "Account cancellato."
+msgstr "Konto gelöscht."
+
+msgid "Vuoi cancellare definitivamente il tuo account e gli indirizzi salvati? Gli ordini già effettuati saranno conservati e scollegati dall’account."
+msgstr "Möchtest du dein Konto und deine gespeicherten Adressen endgültig löschen? Bestehende Bestellungen bleiben erhalten und werden vom Konto getrennt."
+
+msgid "Conferma la cancellazione"
+msgstr "Löschung bestätigen"
+
+msgid "Aggiungi nuovo indirizzo"
+msgstr "Neue Adresse hinzufügen"
+
+msgid "Salva indirizzo predefinito"
+msgstr "Standardadresse speichern"
+
+msgid "Annulla"
+msgstr "Abbrechen"

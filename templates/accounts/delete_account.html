@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Cancella account" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  <h1>{% translate "Cancella account" %}</h1>
+  <p>{% translate "Vuoi cancellare definitivamente il tuo account e gli indirizzi salvati? Gli ordini già effettuati saranno conservati e scollegati dall’account." %}</p>
+  <form method="post" class="account-profile-actions">
+    {% csrf_token %}
+    <a class="button blog-read" href="{% url 'accounts:profile' %}">{% translate "Annulla" %}</a>
+    <button class="account-delete" type="submit">{% translate "Conferma la cancellazione" %}</button>
+  </form>
+</div>
+{% endblock %}

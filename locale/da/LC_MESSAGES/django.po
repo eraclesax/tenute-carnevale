@@ -1503,3 +1503,24 @@ msgstr "Indtast et italiensk postnummer fra listen."
 
 msgid "Seleziona una città o località associata al CAP."
 msgstr "Vælg en by eller lokalitet, der hører til postnummeret."
+
+msgid "Cancella account"
+msgstr "Slet konto"
+
+msgid "Account cancellato."
+msgstr "Kontoen er slettet."
+
+msgid "Vuoi cancellare definitivamente il tuo account e gli indirizzi salvati? Gli ordini già effettuati saranno conservati e scollegati dall’account."
+msgstr "Vil du slette din konto og dine gemte adresser permanent? Tidligere ordrer bevares og fjernes fra din konto."
+
+msgid "Conferma la cancellazione"
+msgstr "Bekræft sletning"
+
+msgid "Aggiungi nuovo indirizzo"
+msgstr "Tilføj en ny adresse"
+
+msgid "Salva indirizzo predefinito"
+msgstr "Gem standardadresse"
+
+msgid "Annulla"
+msgstr "Annuller"
