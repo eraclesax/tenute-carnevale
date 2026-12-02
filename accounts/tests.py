@@ -39,6 +39,10 @@ class AccountFlowTests(TestCase):
         response = self.client.post(reverse("accounts:password_reset"), {"email": user.email})
         self.assertRedirects(response, reverse("accounts:password_reset_done"))
         link = re.search(r"http://testserver(\S+)", mail.outbox[0].body).group(1)
+        html, mimetype = mail.outbox[0].alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn(f'href="http://testserver{link}"', html)
+        self.assertIn("tenute-carnevale-email.png", html)
         confirmation_url = self.client.get(link).url
         new_password = "Nuova-password-459!"
         response = self.client.post(confirmation_url, {

@@ -281,6 +281,12 @@ vengono salvati nell'archivio Mail e inviati tramite il backend Django.
 Le email di recupero password usano direttamente Django, così i link di
 reimpostazione restano fuori dall'archivio.
 
+Le comunicazioni usano un layout aziendale condiviso e vengono inviate in
+HTML e testo semplice. In produzione, imposta `FULL_URL` sul dominio HTTPS
+pubblico e pubblica gli statici con `collectstatic`, così il logo PNG e i
+collegamenti sono raggiungibili dai destinatari. Puoi controllare i messaggi
+archiviati dall'anteprima Mail in Django Admin.
+
 L'admin permette l'anteprima, la duplicazione e l'invio dei messaggi ancora in
 coda. Il comando `python manage.py send_mails` ritenta gli invii falliti. Una
 mail con invio in corso viene esclusa dal reinvio concorrente. Se un processo

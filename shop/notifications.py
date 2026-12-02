@@ -1,3 +1,7 @@
+from urllib.parse import urljoin
+
+from django.conf import settings
+from django.urls import reverse
 from django.utils.translation import gettext as _, override
 
 from mail.utils import admin_recipients, deliver_mail
@@ -40,7 +44,14 @@ def notify_customer(order, *, payment_received=False):
                 body += "\n" + _("Numero di tracciamento: %(tracking)s") % {"tracking": order.tracking_number}
         else:
             return
-        deliver_mail(f"{subject} · Tenute Carnevale", body, [order.email], after_commit=True)
+        action_url = (
+            urljoin(settings.FULL_URL, reverse("accounts:order_detail", args=[order.reference]))
+            if order.user_id else None
+        )
+        deliver_mail(
+            f"{subject} · Tenute Carnevale", body, [order.email], heading=subject, reference=reference,
+            action_url=action_url, action_label=_("Dettagli ordine"), after_commit=True,
+        )
 
 
 def notify_store(order, config):
@@ -49,5 +60,7 @@ def notify_store(order, config):
     if recipients:
         deliver_mail(
             "Nuovo ordine · Tenute Carnevale", f"Ordine {order.code} ricevuto.",
-            recipients, after_commit=True,
+            recipients, reference=order.code, after_commit=True,
+            action_url=urljoin(settings.FULL_URL, reverse("admin:shop_order_change", args=[order.pk])),
+            action_label="Apri l’ordine in Django Admin",
         )

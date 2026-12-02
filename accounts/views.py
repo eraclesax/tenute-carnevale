@@ -158,7 +158,7 @@ def order_detail(request, reference):
         deliver_mail(
             f"Richiesta per l’ordine {order.code} · Tenute Carnevale",
             f"Ordine: {order.code}\n\n{form.cleaned_data['message']}",
-            [settings.CONTACT_EMAIL], reply_to=request.user.email or order.email, after_commit=True,
+            [settings.CONTACT_EMAIL], reply_to=request.user.email or order.email, reference=order.code, after_commit=True,
         )
         messages.success(request, _("Richiesta ricevuta."))
         return redirect("accounts:order_detail", reference=order.reference)

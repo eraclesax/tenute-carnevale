@@ -1,0 +1,13 @@
+{% extends "mail/base.html" %}{% load i18n %}
+{% block content %}
+  <h1 style="margin:0 0 16px;color:#5b2630;font:normal 28px/1.2 Georgia,serif;">{{ heading }}</h1>
+  {% if reference %}
+    <p style="margin:0 0 16px;padding:8px 12px;background:#f5f0e9;border-left:3px solid #b58142;">
+      {% translate "Riferimento ordine" %} <strong>{{ reference }}</strong>
+    </p>
+  {% endif %}
+  <div>{{ message|linebreaksbr }}</div>
+  {% if action_url %}
+    {% include "mail/button.html" %}
+  {% endif %}
+{% endblock %}

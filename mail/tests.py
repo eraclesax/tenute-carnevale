@@ -33,6 +33,23 @@ class MailTests(TestCase):
         self.assertFalse(message.send())
         self.assertEqual(len(mail.outbox), 1)
 
+    @override_settings(FULL_URL="https://shop.example.com/")
+    def test_branded_mail_archives_multipart_and_escapes_message(self):
+        message = deliver_mail(
+            "Contatto · Tenute Carnevale", "<script>Test</script>\nSeconda riga",
+            ["recipient@example.com"], action_url="https://shop.example.com/", action_label="Visita il sito",
+        )
+        self.assertTrue(message.sent)
+        outgoing = mail.outbox[0]
+        self.assertIn("<script>Test</script>", outgoing.body)
+        self.assertIn("https://shop.example.com/", outgoing.body)
+        html, mimetype = outgoing.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertEqual(html, message.html_text)
+        self.assertIn("https://shop.example.com/static/site/photos/tenute-carnevale-email.png", html)
+        self.assertIn("&lt;script&gt;Test&lt;/script&gt;<br>Seconda riga", html)
+        self.assertNotIn("<script>", html)
+
     def test_staff_preview_requires_permission_and_disables_html_scripts(self):
         message = Mail.objects.create(subject_text="Test", html_text="<p>Private preview</p>")
         url = reverse("mail:render", args=[message.uuid])

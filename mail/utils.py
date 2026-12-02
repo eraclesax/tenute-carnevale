@@ -18,10 +18,22 @@ def send_msgs():
     return sent, failed
 
 
-def deliver_mail(subject, body, recipients, *, reply_to=None, after_commit=False):
-    """Crea un record Mail da oggetto, corpo e destinatari, lo invia subito o al commit e lo restituisce."""
+def deliver_mail(
+    subject, body, recipients, *, reply_to=None, after_commit=False,
+    heading=None, reference=None, action_url=None, action_label=None,
+):
+    """Archivia e invia un messaggio con versione testuale e template HTML aziendale."""
+    plain_text = f"{body}\n\n{action_label}\n{action_url}" if action_url else body
     message = Mail.objects.create(
-        subject_text=subject, txt_text=body, to=list(recipients), reply_to=reply_to,
+        subject_text=subject, txt_text=plain_text, to=list(recipients), reply_to=reply_to,
+        template_html="mail/message.html",
+        context={
+            "heading": heading or subject.split(" · Tenute Carnevale", 1)[0],
+            "message": body,
+            "reference": reference,
+            "action_url": action_url,
+            "action_label": action_label,
+        },
     )
     if after_commit:
         transaction.on_commit(message.send, robust=True)
