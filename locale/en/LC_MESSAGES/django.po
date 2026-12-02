@@ -1184,10 +1184,8 @@ msgstr "Certificates"
 msgid "Certificati biologici"
 msgstr "Organic certificates"
 
-msgid ""
-"Consulta e scarica i documenti relativi alla certificazione biologica "
-"dell’azienda."
-msgstr "View and download the farm’s organic certification documents."
+msgid "Consulta e scarica i documenti messi a disposizione dall'azienda."
+msgstr "View and download the documents provided by the company."
 
 msgid "Scarica il certificato"
 msgstr "Download the certificate"

@@ -1183,10 +1183,8 @@ msgstr "Certifikater"
 msgid "Certificati biologici"
 msgstr "Økologicertifikater"
 
-msgid ""
-"Consulta e scarica i documenti relativi alla certificazione biologica "
-"dell’azienda."
-msgstr "Se og download dokumenterne for gårdens økologicertificering."
+msgid "Consulta e scarica i documenti messi a disposizione dall'azienda."
+msgstr "Se og download de dokumenter, virksomheden stiller til rådighed."
 
 msgid "Scarica il certificato"
 msgstr "Download certifikatet"
