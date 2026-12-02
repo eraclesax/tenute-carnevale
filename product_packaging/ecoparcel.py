@@ -116,6 +116,9 @@ def benchmark_request(method, path, authorization, *, expected, body=None):
         headers["Content-Type"] = "application/json"
         payload = json.dumps(body)
 
+        if method == "POST" and endpoint == "/api/order/" and settings.DEBUG and settings.ECOPARCEL_LOG_ORDER_PAYLOAD:
+            logger.info("JSON inviato a Ecoparcel per %s: %s", operation, payload)
+
     connection = HTTPSConnection("www.ecoparcel.eu", timeout=10)
     try:
         connection.request(method, path, body=payload, headers=headers)

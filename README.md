@@ -417,6 +417,12 @@ le bozze del checkout inattive da almeno 24 ore e mai associate a un ordine.
 La scadenza è indipendente dalla sessione Django. Per una creazione con esito
 incerto per timeout, puoi cercare il riferimento `TC-WEB-…` nel portale.
 
+Per confrontare il JSON del checkout con il benchmark, imposta temporaneamente
+`ECOPARCEL_LOG_ORDER_PAYLOAD=True` nel `.env` locale e riavvia Django.
+Con `DEBUG=True` e `LOG_LEVEL=INFO`, il log riporta il corpo esatto di
+`POST /api/order/`. Il JSON contiene i recapiti della spedizione. Usa dati
+di test e rimuovi l'impostazione dopo la verifica.
+
 #### Benchmark delle bozze
 
 Dalla shell con il virtualenv attivo e `ECOPARCEL_API_TOKEN` esportato,
