@@ -15,6 +15,33 @@ from shop.models import Product
 from .models import Certificate
 
 
+@override_settings(FULL_URL="https://shop.example.com/")
+class IndexingTests(TestCase):
+    def test_sitemap_lists_public_objects_in_each_language(self):
+        Product.objects.create(name="Vino", slug="vino", price=10, shipping_weight_kg=0, active=True)
+        Product.objects.create(name="Olio", slug="olio", price=10, shipping_weight_kg=0, active=False)
+        Post.objects.create(title="Visita", slug="visita", published_at=timezone.now())
+        Post.objects.create(title="Bozza", slug="bozza")
+        response = self.client.get("/sitemap.xml")
+        self.assertContains(response, "<loc>https://shop.example.com/chi-siamo/</loc>")
+        self.assertContains(response, "<loc>https://shop.example.com/de/prodotto/vino/</loc>")
+        self.assertContains(response, "<loc>https://shop.example.com/da/visita/</loc>")
+        for path in ("/prodotto/olio/", "/bozza/", "/pagamento/", "/mio-account/", "/cerca/"):
+            self.assertNotContains(response, path)
+        self.assertContains(self.client.get("/robots.txt"), "Sitemap: https://shop.example.com/sitemap.xml")
+
+    def test_canonical_and_alternates_and_private_pages(self):
+        Post.objects.create(title="Visita", slug="visita", published_at=timezone.now())
+        page = self.client.get("/en/blog/visita/?ref=newsletter")
+        self.assertContains(page, 'rel="canonical" href="https://shop.example.com/en/visita/"')
+        self.assertContains(page, 'hreflang="it" href="https://shop.example.com/visita/"')
+        self.assertContains(page, 'hreflang="x-default" href="https://shop.example.com/visita/"')
+        for path in ("/carrello/", "/en/cerca/", reverse("accounts:login")):
+            page = self.client.get(path)
+            self.assertContains(page, 'name="robots" content="noindex"')
+            self.assertNotContains(page, 'rel="canonical"')
+
+
 class SiteLanguageTests(TestCase):
     fixtures = ("prodotti_woocommerce", "articoli_wordpress")
 

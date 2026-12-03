@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n site_seo %}
 <!doctype html>
 {% get_current_language as current_language %}
 <html lang="{{ current_language }}">
@@ -6,6 +6,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Tenute Carnevale{% endblock %}</title>
+  {% page_metadata as seo %}
+  {% if seo.noindex %}
+    <meta name="robots" content="noindex">
+  {% else %}
+    <link rel="canonical" href="{{ seo.canonical }}">
+    {% for language, url in seo.alternates.items %}
+      <link rel="alternate" hreflang="{{ language }}" href="{{ url }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ seo.default_url }}">
+  {% endif %}
   <link rel="stylesheet" href="{% static 'site/site.css' %}">
   {% block scripts %}
   <script src="{% static 'site/navigation.js' %}" defer></script>
