@@ -1,11 +1,11 @@
 {
   "shipper_details": {
-    "country": "IT", "contact_name": "Mittente test", "address": "Indirizzo mittente",
-    "city": "Barile", "postcode": "85022", "phone": "+390972123456", "email_address": "sender@example.com"
+    "country":"IT","company":"Esempio SRL","contact_name":"Mario Rossi","address":"Via Esempio 1",
+    "city":"Barile","postcode":"85022","phone":"+390972123456","email_address":"spedizioni@example.com"
   },
   "consignee_details": {
-    "country": "DE", "contact_name": "Destinatario test", "address": "Indirizzo destinatario",
-    "city": "Berlin", "postcode": "10115", "phone": "+4930123456", "email_address": "receiver@example.com"
+    "country": "IT", "contact_name": "Cristian Ercole Carnevale", "address": "Via G. Murat , 26",
+    "city": "Rionero in Vulture", "postcode": "85028", "phone": "+393401585058", "email_address": "admin@admin.it"
   },
   "parcel": {
     "description": "Articoli di cartoleria", "width": 20, "height": 15, "length": 30, "weight": 2, "value": 10
