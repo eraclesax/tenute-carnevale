@@ -61,11 +61,19 @@ class Product(models.Model):
         validators=[MinValueValidator(0)],
     )
     sku = models.CharField("SKU", max_length=64, unique=True, blank=True, null=True)
+    vat_rate = models.DecimalField(
+        "aliquota IVA (%)", max_digits=5, decimal_places=2, default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Aliquota applicata al prezzo del prodotto, che si intende IVA inclusa.",
+    )
     price = models.DecimalField("prezzo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
 
     class Meta:
         ordering = ("name",)
-        constraints = [models.CheckConstraint(condition=models.Q(price__gte=0), name="product_nonnegative_price")]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(price__gte=0), name="product_nonnegative_price"),
+            models.CheckConstraint(condition=models.Q(vat_rate__range=(0, 100)), name="product_valid_vat_rate"),
+        ]
         verbose_name = "prodotto"
         verbose_name_plural = "prodotti"
 
@@ -296,6 +304,7 @@ class Order(AddressDetails):
     stripe_payment_intent_id = models.CharField(max_length=255, unique=True, null=True, blank=True, editable=False)
     stripe_started_at = models.DateTimeField(null=True, blank=True, editable=False)
     shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
+    shipping_vat_breakdown = models.JSONField("dettaglio IVA corriere", default=list, blank=True)
     packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
     payment_fee = models.DecimalField("supplemento di pagamento", max_digits=20, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
@@ -365,6 +374,7 @@ class OrderLine(models.Model):
     product_name = models.CharField(max_length=180)
     product_sku = models.CharField(max_length=64, blank=True)
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    vat_rate = models.DecimalField("aliquota IVA (%)", max_digits=5, decimal_places=2, null=True, blank=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
 
     @property

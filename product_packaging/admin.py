@@ -36,7 +36,7 @@ class ServizioSpedizioneAdmin(admin.ModelAdmin):
         )}),
         ("API Ecoparcel", {"fields": (
             "ecoparcel_live_rates", "ecoparcel_transportation_type", "ecoparcel_package_type",
-            "ecoparcel_additional_protection", "ecoparcel_flexible_cancellation",
+            "ecoparcel_additional_protection", "ecoparcel_flexible_cancellation", "ecoparcel_supplier_vat_rate",
         )}),
     )
     autocomplete_fields = ("prodotti_ammessi",)

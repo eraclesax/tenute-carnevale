@@ -749,6 +749,50 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.total, Decimal("29.00"))
 
 
+    def test_mixed_shipping_vat_is_rounded_and_archived(self):
+        Product.objects.filter(pk=self.item.pk).update(price="36.60", vat_rate=22)
+        oil = Product.objects.create(
+            name="Olio", slug="olio-iva", price="41.60", vat_rate=4, shipping_weight_kg="0.100",
+            active=True, available=True, stock_quantity=3,
+        )
+        self.package.prodotti.add(oil)
+        # Rebuild the cart so its price snapshot reflects the updated wine price.
+        self.client = Client()
+        self.client.post(self.item.get_absolute_url(), {"quantity": 2})
+        self.client.post(oil.get_absolute_url(), {"quantity": 1})
+        self.rate.importo = Decimal("8.00")
+        self.rate.save(update_fields=["importo"])
+        self.rate.servizio.fuel_surcharge = Decimal("25.00")
+        self.rate.servizio.save(update_fields=["fuel_surcharge"])
+        config = OrderSettings.objects.create(round_checkout_costs=False)
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_tax_id": "RSSMRA85T10A562S",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        page = self.client.get(self.shipping)
+        old_method, = page.context["quote_details"]
+        self.assertEqual(page.context["quote_details"][old_method]["carrier_cost"], Decimal("11.48"))
+
+        config.round_checkout_costs = True
+        config.save(update_fields=["round_checkout_costs"])
+        changed = self.client.post(self.shipping, {"method": old_method})
+        self.assertIn("method", changed.context["form"].errors)
+        method, = changed.context["quote_details"]
+        self.assertEqual(changed.context["quote_details"][method]["carrier_cost"], Decimal("11.00"))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.shipping_cost, Decimal("11.00"))
+        self.assertEqual(order.shipping_vat_breakdown, [
+            {"rate": "4.00", "net": "4.23", "vat": "0.17", "gross": "4.40"},
+            {"rate": "22.00", "net": "5.41", "vat": "1.19", "gross": "6.60"},
+        ])
+        self.assertEqual(set(order.lines.values_list("vat_rate", flat=True)), {Decimal("4"), Decimal("22")})
+        self.client.force_login(get_user_model().objects.create_superuser("vat-admin"))
+        admin_order = self.client.get(reverse("admin:shop_order_change", args=[order.pk]))
+        self.assertContains(admin_order, "4,23 EUR netto + 0,17 EUR IVA (4,00%)")
+        self.assertContains(admin_order, "5,41 EUR netto + 1,19 EUR IVA (22,00%)")
+
     def test_cash_on_delivery_uses_selected_service_and_rounded_costs(self):
         OrderSettings.objects.create(round_checkout_costs=True)
         self.package.costo = Decimal("1.50")

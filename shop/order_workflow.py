@@ -71,7 +71,7 @@ def deduct_order_stock(lines):
         quantity = line["quantity"]
         updated = Product.objects.filter(
             pk=item.pk, active=True, available=True, stock_quantity__gte=quantity,
-            price=item.price, shipping_weight_kg=item.shipping_weight_kg,
+            price=item.price, shipping_weight_kg=item.shipping_weight_kg, vat_rate=item.vat_rate,
         ).update(stock_quantity=F("stock_quantity") - quantity)
         if not updated:
             raise OrderStockChanged

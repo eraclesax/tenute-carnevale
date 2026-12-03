@@ -390,6 +390,23 @@ Il comando mostra le tariffe del tuo account, con totale, imponibile, IVA e
 tempi stimati. Il preventivo usa i paesi e le dimensioni, mentre l'importo
 definitivo può dipendere dai CAP. La chiamata è di sola lettura.
 
+#### IVA sulla spedizione
+
+Configura **Aliquota IVA (%)** per ciascun prodotto prima di accettare ordini.
+Le aliquote dei prodotti già presenti partono da 0 e vanno verificate.
+I prezzi del catalogo sono lordi. Le tariffe manuali del corriere sono
+nette e il supplemento carburante si applica al netto. Per Ecoparcel, il
+totale si usa come netto quando l'account riceve preventivi senza IVA.
+Se Ecoparcel include un'aliquota fornitore uniforme sul totale, configurala
+sul servizio per scorporarla prima di applicare le aliquote del carrello.
+
+Il checkout ripartisce il netto del corriere in base all'imponibile dei
+prodotti per aliquota, applica l'IVA e mostra il totale lordo. Se il carrello
+è interamente gratuito, il riparto si basa sulle quantità. Con l'opzione di
+arrotondamento all'euro, divide il lordo arrotondato usando le proporzioni
+della merce e scorpora l'IVA dalle singole quote. L'ordine conserva imponibile,
+IVA, lordo e aliquota per ciascuna quota. Il confezionamento resta separato.
+
 #### Bozze dal checkout
 
 Imposta anche `ECOPARCEL_SHIPPER_DETAILS` con i recapiti del mittente in formato
@@ -400,10 +417,10 @@ ECOPARCEL_SHIPPER_DETAILS='{"country":"IT","company":"Esempio SRL","contact_name
 ```
 
 In Django Admin, attiva **Preventivo Ecoparcel** sul servizio e configura
-**Prodotti ammessi** e le zone coperte. Lascia vuoto **Tariffa in EUR**.
+**Prodotti ammessi** e le zone coperte. Lascia vuoto **Tariffa netta in EUR**.
 Scegli **Punto di deposito → domicilio** oppure **Domicilio → domicilio**,
 il tipo di collo e gli eventuali servizi aggiuntivi. Per i servizi manuali
-**Tariffa in EUR** resta obbligatoria.
+**Tariffa netta in EUR** resta obbligatoria.
 
 Il checkout invia i dati di spedizione e tutti i colli in una sola bozza.
 Ecoparcel richiede CAP, email e telefono del destinatario. L’importo viene

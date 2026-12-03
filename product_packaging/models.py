@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Coalesce
 from django_countries.fields import CountryField
@@ -84,6 +84,11 @@ class ServizioSpedizione(models.Model):
     )
     ecoparcel_additional_protection = models.BooleanField("protezione aggiuntiva Ecoparcel", default=False)
     ecoparcel_flexible_cancellation = models.BooleanField("annullamento flessibile Ecoparcel", default=False)
+    ecoparcel_supplier_vat_rate = models.DecimalField(
+        "aliquota IVA già inclusa nel totale Ecoparcel (%)", max_digits=5, decimal_places=2, default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Lascia 0 se Ecoparcel fattura senza IVA. Valorizza solo se l’IVA del fornitore è uniforme sull’intero preventivo.",
+    )
     attivo = models.BooleanField(default=False)
     permette_contrassegno = models.BooleanField("Contrassegno in contanti", default=False)
     contrassegno_carta = models.BooleanField("Contrassegno con carta", default=False)
@@ -102,6 +107,7 @@ class ServizioSpedizione(models.Model):
         verbose_name = "servizio di spedizione"
         verbose_name_plural = "servizi di spedizione"
         constraints = [
+            models.CheckConstraint(condition=models.Q(ecoparcel_supplier_vat_rate__range=(0, 100)), name="ecoparcel_valid_supplier_vat"),
             models.UniqueConstraint(fields=("corriere", "nome"), name="servizio_unico_per_corriere"),
             models.CheckConstraint(
                 condition=(
@@ -135,8 +141,8 @@ class TariffaSpedizione(models.Model):
         validators=[MinValueValidator(Decimal("0.001"))],
     )
     importo = models.DecimalField(
-        "tariffa in EUR", max_digits=10, decimal_places=2, null=True, blank=True,
-        help_text="Obbligatoria per i servizi manuali. Per Ecoparcel l’importo proviene dal preventivo.",
+        "tariffa netta in EUR", max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text="Importo IVA esclusa. Obbligatorio per i servizi manuali. Per Ecoparcel l’importo proviene dal preventivo.",
         validators=[MinValueValidator(0)],
     )
 

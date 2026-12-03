@@ -36,6 +36,7 @@ from .models import (
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
 from .shipping import checkout_shipping_quotes, eligible_ecoparcel_services, rounded_checkout_cost
+from .shipping_vat import merchandise_weights, shipping_vat_quote, vat_multiplier
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
@@ -372,7 +373,7 @@ def checkout_shipping(request):
     country = draft["details"]["shipping_country"]
     lines = context["lines"]
     cart_snapshot = "|".join(
-        f"{line['pk']}:{line['quantity']}:{line['unit_price']}" for line in lines
+        f"{line['pk']}:{line['quantity']}:{line['unit_price']}:{line['product'].vat_rate}" for line in lines
     )
     packing = context["packing"]
     packing_snapshot = "|".join(
@@ -384,6 +385,7 @@ def checkout_shipping(request):
     base_total = context["subtotal"] + context["packing_cost"]
     quotes = {}
     quote_details = {}
+    vat_breakdowns = {}
     payments = {}
     services = list(eligible_ecoparcel_services(country, lines)) if packing else []
     defer_quotes = request.method == "GET" and request.GET.get("preventivi") != "1" and bool(services)
@@ -393,12 +395,14 @@ def checkout_shipping(request):
         submitted_point=request.POST.get("locker_point", ""),
     )
     shipping_labels = {}
+    weights = merchandise_weights(lines)
     for rate in rates:
-        carrier_amount = rate.amount
-        carrier_cost = rounded_checkout_cost(carrier_amount, config.round_checkout_costs)
+        service = rate.service
+        supplier_rate = service.ecoparcel_supplier_vat_rate if service.ecoparcel_live_rates else 0
+        carrier_net = rate.amount / vat_multiplier(supplier_rate)
+        carrier_cost, shipping_vat = shipping_vat_quote(carrier_net, weights, round_to_unit=config.round_checkout_costs)
         previous_total = base_total + carrier_cost
         available = online_payment_methods(config, previous_total)
-        service = rate.service
         if not service.ecoparcel_live_rates:
             for method, enabled in zip(CASH_ON_DELIVERY_METHODS, (
                 service.permette_contrassegno, service.contrassegno_carta, service.contrassegno_assegno,
@@ -407,7 +411,7 @@ def checkout_shipping(request):
                     available.append(method)
         signature = salted_hmac(
             "checkout-quote",
-            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.source_key}|{carrier_amount}|"
+            f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.source_key}|{rate.amount}|{supplier_rate}|"
             f"{carrier_cost}|{context['packing_cost']}|{available}",
         ).hexdigest()
         key = f"{rate.source_key}:{carrier_cost:.2f}:{signature}"
@@ -422,6 +426,7 @@ def checkout_shipping(request):
             "carrier_cost": carrier_cost, "base_total": previous_total, "payments": available,
             "points": rate.points, "delivery_point_id": rate.delivery_point_id,
         }
+        vat_breakdowns[key] = shipping_vat
 
     initial_method = next(iter(quotes)) if len(quotes) == 1 else ""
     if request.method == "POST":
@@ -468,6 +473,7 @@ def checkout_shipping(request):
                         "stock_reserved": True,
                         "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
                         "packing_cost": context["packing_cost"],
+                        "shipping_vat_breakdown": vat_breakdowns[form.cleaned_data["method"]],
                         "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
                         "quoted_payment_method": payment,
                         "subtotal": context["subtotal"],
@@ -485,7 +491,7 @@ def checkout_shipping(request):
                             OrderLine(
                                 order=order, product=line["product"], product_name=line["product"].name,
                                 product_sku=line["product"].sku or "", quantity=line["quantity"],
-                                unit_price=line["unit_price"],
+                                unit_price=line["unit_price"], vat_rate=line["product"].vat_rate,
                             )
                             for line in context["lines"]
                         ])
