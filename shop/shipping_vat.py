@@ -29,14 +29,14 @@ def merchandise_weights(lines):
 def shipping_vat_quote(net_cost, weights, *, round_to_unit):
     """Restituisce il costo lordo e le quote per aliquota, riconciliate al centesimo."""
     weight_total = sum(weights.values())
-    gross_weights = {rate: weight * vat_multiplier(rate) for rate, weight in weights.items()}
-    gross_weight_total = sum(gross_weights.values())
-    gross = rounded_checkout_cost(net_cost * gross_weight_total / weight_total, round_to_unit)
+    average_multiplier = sum(weight * vat_multiplier(rate) for rate, weight in weights.items()) / weight_total
+    gross = rounded_checkout_cost(net_cost * average_multiplier, round_to_unit)
 
-    # Dopo l’arrotondamento all’euro, ripartisce il lordo usando di nuovo i pesi netti della merce.
-    share_weights = weights if round_to_unit else gross_weights
-    share_total = weight_total if round_to_unit else gross_weight_total
-    exact_shares = {rate: gross * weight / share_total for rate, weight in share_weights.items()}
+    # Se pᵢ è la proporzione della merce, xᵢ = pᵢ × netto_totale.
+    # Il lordo fissato è netto_totale × Σ(pᵢ × (1 + IVAᵢ)).
+    net_total = gross / average_multiplier
+    exact_nets = {rate: net_total * weight / weight_total for rate, weight in weights.items()}
+    exact_shares = {rate: net * vat_multiplier(rate) for rate, net in exact_nets.items()}
     shares = {rate: share.quantize(CENT, rounding=ROUND_DOWN) for rate, share in exact_shares.items()}
     remaining_cents = int((gross - sum(shares.values())) / CENT)
     remainder_order = sorted(shares, key=lambda rate: (shares[rate] - exact_shares[rate], rate))
@@ -45,7 +45,8 @@ def shipping_vat_quote(net_cost, weights, *, round_to_unit):
 
     breakdown = []
     for rate, share in sorted(shares.items()):
-        net = rounded_checkout_cost(share / vat_multiplier(rate), False)
+        # I centesimi residui si riflettono nell’IVA, preservando il netto risolto dove possibile.
+        net = min(share, rounded_checkout_cost(exact_nets[rate], False)) if rate else share
         breakdown.append({
             "rate": format(rate, ".2f"), "net": format(net, ".2f"),
             "vat": format(share - net, ".2f"), "gross": format(share, ".2f"),

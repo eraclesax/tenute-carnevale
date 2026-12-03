@@ -784,14 +784,14 @@ class CheckoutFormTests(TestCase):
         order = Order.objects.get()
         self.assertEqual(order.shipping_cost, Decimal("11.00"))
         self.assertEqual(order.shipping_vat_breakdown, [
-            {"rate": "4.00", "net": "4.23", "vat": "0.17", "gross": "4.40"},
-            {"rate": "22.00", "net": "5.41", "vat": "1.19", "gross": "6.60"},
+            {"rate": "4.00", "net": "3.83", "vat": "0.16", "gross": "3.99"},
+            {"rate": "22.00", "net": "5.75", "vat": "1.26", "gross": "7.01"},
         ])
         self.assertEqual(set(order.lines.values_list("vat_rate", flat=True)), {Decimal("4"), Decimal("22")})
         self.client.force_login(get_user_model().objects.create_superuser("vat-admin"))
         admin_order = self.client.get(reverse("admin:shop_order_change", args=[order.pk]))
-        self.assertContains(admin_order, "4,23 EUR netto + 0,17 EUR IVA (4,00%)")
-        self.assertContains(admin_order, "5,41 EUR netto + 1,19 EUR IVA (22,00%)")
+        self.assertContains(admin_order, "3,83 EUR netto + 0,16 EUR IVA (4,00%)")
+        self.assertContains(admin_order, "5,75 EUR netto + 1,26 EUR IVA (22,00%)")
 
     def test_cash_on_delivery_uses_selected_service_and_rounded_costs(self):
         OrderSettings.objects.create(round_checkout_costs=True)

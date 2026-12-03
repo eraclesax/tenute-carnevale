@@ -403,8 +403,9 @@ sul servizio per scorporarla prima di applicare le aliquote del carrello.
 Il checkout ripartisce il netto del corriere in base all'imponibile dei
 prodotti per aliquota, applica l'IVA e mostra il totale lordo. Se il carrello
 è interamente gratuito, il riparto si basa sulle quantità. Con l'opzione di
-arrotondamento all'euro, divide il lordo arrotondato usando le proporzioni
-della merce e scorpora l'IVA dalle singole quote. L'ordine conserva imponibile,
+arrotondamento all'euro, ricava dal lordo arrotondato il nuovo imponibile
+totale e lo divide usando le proporzioni della merce. Le quote sono poi
+riconciliate al centesimo con il lordo addebitato. L'ordine conserva imponibile,
 IVA, lordo e aliquota per ciascuna quota. Il confezionamento resta separato.
 
 #### Bozze dal checkout
