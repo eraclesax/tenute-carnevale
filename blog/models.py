@@ -22,6 +22,14 @@ class Post(models.Model):
     likes = models.PositiveIntegerField("mi piace", default=0, editable=False)
     shares = models.PositiveIntegerField("condivisioni", default=0, editable=False)
     excerpt = models.TextField("estratto", blank=True)
+    seo_title = models.CharField(
+        "titolo SEO", max_length=120, blank=True,
+        help_text="Se vuoto, usa il titolo standard nella lingua della pagina.",
+    )
+    seo_description = models.CharField(
+        "descrizione SEO", max_length=160, blank=True,
+        help_text="Se vuota, ricava una breve descrizione dal contenuto della pagina.",
+    )
     body = models.TextField("testo")
     image = models.ImageField("immagine", upload_to="blog/", blank=True)
     published_at = models.DateTimeField("pubblicazione", null=True, blank=True, db_index=True)

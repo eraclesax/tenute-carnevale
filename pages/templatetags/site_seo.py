@@ -4,12 +4,13 @@ from django import template
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
-from pages.seo import detail_description, detail_schema, page_metadata
+from pages.seo import detail_description, detail_schema, localized_seo_value, page_metadata
 
 
 register = template.Library()
 register.simple_tag(takes_context=True)(page_metadata)
 register.simple_tag(takes_context=True)(detail_description)
+register.filter("localized_seo_value", localized_seo_value)
 
 
 @register.simple_tag(takes_context=True)

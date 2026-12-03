@@ -39,6 +39,14 @@ class Product(models.Model):
     shares = models.PositiveIntegerField("condivisioni", default=0, editable=False)
     product_type = models.CharField("tipologia", max_length=120, blank=True)
     description = models.TextField("descrizione", blank=True)
+    seo_title = models.CharField(
+        "titolo SEO", max_length=120, blank=True,
+        help_text="Se vuoto, usa il titolo standard nella lingua della pagina.",
+    )
+    seo_description = models.CharField(
+        "descrizione SEO", max_length=160, blank=True,
+        help_text="Se vuota, ricava una breve descrizione dal contenuto della pagina.",
+    )
     thumbnail = models.ImageField("miniatura", upload_to="products/thumbnails/", blank=True)
     related_products = models.ManyToManyField("self", verbose_name="prodotti correlati", blank=True)
     active = models.BooleanField("visibile", default=False)

@@ -9,6 +9,8 @@ from django.utils.text import Truncator
 from django.utils.translation import get_language, override
 from django.views.decorators.http import require_safe
 
+from modeltranslation.utils import build_localized_fieldname, get_language as get_content_language
+
 from blog.models import Post
 from shop.models import Category, Product
 
@@ -101,8 +103,16 @@ def breadcrumbs(context):
     return [("Home", reverse("pages:home")), parent, current]
 
 
+def localized_seo_value(item, field):
+    """Restituisce il valore SEO della lingua corrente, lasciando al chiamante il fallback."""
+    return (getattr(item, build_localized_fieldname(field, get_content_language()), "") or "").strip()
+
+
 def detail_description(context):
     """Ricava una descrizione breve dal contenuto localizzato della scheda o dell’articolo."""
+    item = context.get("product") or context.get("post")
+    if item and (description := localized_seo_value(item, "seo_description")):
+        return description
     if product := context.get("product"):
         text = plain_text(editorial_html(product.description))
     elif post := context.get("post"):

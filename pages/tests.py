@@ -76,6 +76,34 @@ class IndexingTests(TestCase):
         self.assertEqual(structured_product["offers"]["availability"], "https://schema.org/OutOfStock")
 
 
+    def test_seo_fields_override_defaults_in_their_own_language(self):
+        product = Product.objects.create(
+            name_it="Vino", name_en="Wine", slug="vino", price=10, shipping_weight_kg=0, active=True,
+            description_en="<p>From the Vulture region</p>",
+            seo_title_it="Vino del Vulture", seo_description_it="Descrizione del vino",
+        )
+        post = Post.objects.create(
+            title_it="Visita", title_en="Visit", slug="visita", published_at=timezone.now(),
+            excerpt_en="<p>Visit our winery</p>",
+            seo_title_it="Visita la cantina", seo_description_it="Descrizione della visita",
+        )
+
+        for item, name, title, description, en_name, en_description in (
+            (product, "Vino", "Vino del Vulture", "Descrizione del vino", "Wine", "From the Vulture region"),
+            (post, "Visita", "Visita la cantina", "Descrizione della visita", "Visit", "Visit our winery"),
+        ):
+            with self.subTest(item=item):
+                with translation.override("it"):
+                    path = item.get_absolute_url()
+                response = self.client.get(path)
+                self.assertContains(response, f"<title>{title} | Tenute Carnevale</title>")
+                self.assertContains(response, f'<meta name="description" content="{description}">')
+                self.assertContains(response, f"<h1>{name}</h1>")
+                response = self.client.get("/en" + path)
+                self.assertContains(response, f"<title>{en_name} | Tenute Carnevale</title>")
+                self.assertContains(response, f'<meta name="description" content="{en_description}">')
+
+
 class SiteLanguageTests(TestCase):
     fixtures = ("prodotti_woocommerce", "articoli_wordpress")
 

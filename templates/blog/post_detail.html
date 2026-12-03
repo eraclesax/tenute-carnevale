@@ -1,5 +1,5 @@
-{% extends "base.html" %}{% load i18n static editorial_text %}
-{% block title %}{{ post.title }} | Tenute Carnevale{% endblock %}
+{% extends "base.html" %}{% load i18n static editorial_text site_seo %}
+{% block title %}{{ post|localized_seo_value:"seo_title"|default:post.title }} | Tenute Carnevale{% endblock %}
 {% block content %}<article class="wrap narrow page">
   <a class="button blog-read blog-back" href="{% url 'blog:list' %}">{% translate "Torna alla lista" %}</a>
   <h1>{{ post.title }}</h1>
