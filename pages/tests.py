@@ -1,3 +1,5 @@
+import json
+import re
 from tempfile import TemporaryDirectory
 
 from django.conf import settings
@@ -10,7 +12,7 @@ from django.utils import timezone, translation
 from blog.models import Post
 
 from mail.models import Mail
-from shop.models import Product
+from shop.models import FasciaPrezzo, PrezzoProdotto, Product
 
 from .models import Certificate
 
@@ -40,6 +42,38 @@ class IndexingTests(TestCase):
             page = self.client.get(path)
             self.assertContains(page, 'name="robots" content="noindex"')
             self.assertNotContains(page, 'rel="canonical"')
+
+
+    def test_product_schema_follows_catalog_and_omits_variable_price(self):
+        product = Product.objects.create(
+            name="Vino </script>", slug="vino", description="<p>Vino del Vulture</p>",
+            thumbnail="products/thumbnails/test.png", price="15.00", shipping_weight_kg=0,
+            active=True, available=True, stock_quantity=3,
+        )
+
+        def render_schema():
+            response = self.client.get(product.get_absolute_url())
+            match = re.search(rb'<script type="application/ld\+json">(.*?)</script>', response.content)
+            self.assertIsNotNone(match)
+            return response, json.loads(match.group(1))["@graph"]
+
+        page, (trail, structured_product) = render_schema()
+        self.assertContains(page, 'aria-current="page">Vino &lt;/script&gt;')
+        self.assertContains(page, '<meta name="description" content="Vino del Vulture">')
+        self.assertEqual([item["name"] for item in trail["itemListElement"]], ["Home", "Shop", product.name])
+        self.assertEqual(structured_product["image"], ["https://shop.example.com/media/products/thumbnails/test.png"])
+        self.assertEqual(structured_product["offers"]["price"], "15.00")
+        self.assertEqual(structured_product["offers"]["priceCurrency"], "EUR")
+        self.assertEqual(structured_product["offers"]["availability"], "https://schema.org/InStock")
+
+        tier = FasciaPrezzo.objects.create(nome="Estero")
+        PrezzoProdotto.objects.create(prodotto=product, fascia=tier, importo="17.00")
+        _, (_, structured_product) = render_schema()
+        self.assertNotIn("price", structured_product["offers"])
+
+        Product.objects.filter(pk=product.pk).update(stock_quantity=0)
+        _, (_, structured_product) = render_schema()
+        self.assertEqual(structured_product["offers"]["availability"], "https://schema.org/OutOfStock")
 
 
 class SiteLanguageTests(TestCase):

@@ -1677,3 +1677,6 @@ msgstr "Auf der Website ist ein Problem aufgetreten. Bitte versuchen Sie es glei
 
 msgid "Torna alla home"
 msgstr "Zurück zur Startseite"
+
+msgid "Percorso di navigazione"
+msgstr "Brotkrumennavigation"

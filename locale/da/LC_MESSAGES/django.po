@@ -1640,3 +1640,6 @@ msgstr "Webstedet stødte på et problem. Prøv igen om lidt."
 
 msgid "Torna alla home"
 msgstr "Tilbage til forsiden"
+
+msgid "Percorso di navigazione"
+msgstr "Brødkrummesti"

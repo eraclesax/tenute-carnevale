@@ -16,6 +16,9 @@
     {% endfor %}
     <link rel="alternate" hreflang="x-default" href="{{ seo.default_url }}">
   {% endif %}
+  {% detail_description as description %}
+  {% if description %}<meta name="description" content="{{ description }}">{% endif %}
+  {% structured_data %}
   <link rel="stylesheet" href="{% static 'site/site.css' %}">
   {% block scripts %}
   <script src="{% static 'site/navigation.js' %}" defer></script>

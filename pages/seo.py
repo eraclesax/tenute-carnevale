@@ -5,13 +5,15 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import Truncator
 from django.utils.translation import get_language, override
 from django.views.decorators.http import require_safe
 
 from blog.models import Post
 from shop.models import Category, Product
 
-from .search import PUBLIC_PAGES
+from .search import PUBLIC_PAGES, plain_text
+from .templatetags.editorial_text import editorial_html
 
 
 STATIC_ROUTES = (*[f"pages:{name}" for name in PUBLIC_PAGES], "shop:catalog", "blog:list")
@@ -80,3 +82,76 @@ def robots(request):
         f"User-agent: *\nDisallow: /admin/\nDisallow: /mail/\n\nSitemap: {public_url(reverse('sitemap'))}\n",
         content_type="text/plain; charset=utf-8",
     )
+
+
+def breadcrumbs(context):
+    """Restituisce il percorso visibile e riutilizzabile nei dati strutturati."""
+    request = context.get("request")
+    match = request.resolver_match if request else None
+    if not match:
+        return []
+    if match.view_name == "shop:product" and (product := context.get("product")):
+        parent = ("Shop", reverse("shop:catalog"))
+        current = (product.name, product.get_absolute_url())
+    elif match.view_name in {"blog:detail", "pages:legacy_post"} and (post := context.get("post")):
+        parent = ("Blog", reverse("blog:list"))
+        current = (post.title, post.get_absolute_url())
+    else:
+        return []
+    return [("Home", reverse("pages:home")), parent, current]
+
+
+def detail_description(context):
+    """Ricava una descrizione breve dal contenuto localizzato della scheda o dell’articolo."""
+    if product := context.get("product"):
+        text = plain_text(editorial_html(product.description))
+    elif post := context.get("post"):
+        text = plain_text(editorial_html(post.excerpt)) or plain_text(editorial_html(post.body))
+    else:
+        return ""
+    return Truncator(text).chars(160)
+
+
+def detail_schema(context):
+    """Restituisce i dati Schema.org del percorso e dell’eventuale scheda prodotto."""
+    trail = breadcrumbs(context)
+    if not trail:
+        return {}
+    nodes: list[dict[str, object]] = [{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": position, "name": label, "item": public_url(path)}
+            for position, (label, path) in enumerate(trail, 1)
+        ],
+    }]
+    if product := context.get("product"):
+        nodes.append(product_schema(product, context.get("gallery_images", ())))
+    return {"@context": "https://schema.org", "@graph": nodes}
+
+
+def product_schema(product, gallery_images) -> dict[str, object]:
+    """Descrive il prodotto, la disponibilità e l’eventuale prezzo pubblico uniforme."""
+    location = public_url(product.get_absolute_url())
+    offer = {
+        "@type": "Offer",
+        "url": location,
+        "availability": "https://schema.org/InStock" if product.purchasable_quantity else "https://schema.org/OutOfStock",
+    }
+    # Dichiara il prezzo quando è visibile e tutte le fasce usano lo stesso importo.
+    if (
+        product.purchasable_quantity and product.unit_price == product.price
+        and not product.prezzi_per_fascia.exclude(importo=product.price).exists()
+    ):
+        offer.update(price=format(product.unit_price, ".2f"), priceCurrency="EUR")
+
+    data: dict[str, object] = {"@type": "Product", "name": product.name, "url": location, "offers": offer}
+    if description := plain_text(editorial_html(product.description)):
+        data["description"] = description
+    images = [public_url(image.immagine.url) for image in gallery_images if image.immagine]
+    if not images and product.thumbnail:
+        images = [public_url(product.thumbnail.url)]
+    if images:
+        data["image"] = list(dict.fromkeys(images))
+    if product.sku:
+        data["sku"] = product.sku
+    return data

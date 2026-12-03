@@ -905,3 +905,8 @@ main:has(.product-detail) { background: #fff; }
 .site-error-content p { max-width: 36ch; }
 .site-error-content .brand { margin-bottom: 1rem; }
 .site-error-code { color: var(--wine); font-weight: 700; }
+
+.page-breadcrumbs { margin-block-end: 1rem; font-size: .9rem; }
+.page-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .3rem .6rem; list-style: none; margin: 0; padding: 0; }
+.page-breadcrumbs li + li { border-inline-start: 1px solid var(--line); padding-inline-start: .6rem; }
+.page-breadcrumbs [aria-current="page"] { font-weight: 600; }

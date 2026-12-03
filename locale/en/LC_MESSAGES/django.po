@@ -1643,3 +1643,6 @@ msgstr "The site encountered a problem. Please try again shortly."
 
 msgid "Torna alla home"
 msgstr "Back to the homepage"
+
+msgid "Percorso di navigazione"
+msgstr "Breadcrumb"

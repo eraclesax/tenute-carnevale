@@ -1,7 +1,8 @@
-{% extends "base.html" %}{% load i18n static editorial_text %}
+{% extends "base.html" %}{% load i18n static editorial_text site_seo %}
 {% block title %}{{ product.name }} | Tenute Carnevale{% endblock %}
 {% block content %}
 <article class="wrap page product-detail">
+  {% page_breadcrumbs %}
   <a class="button blog-read blog-back" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
   <div class="product">
     <div class="product-photos">
