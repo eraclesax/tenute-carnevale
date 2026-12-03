@@ -1622,3 +1622,21 @@ msgstr "Tak, fordi du valgte Tenute Carnevale."
 
 msgid "Seguici anche sui nostri canali social."
 msgstr "Følg os også på sociale medier."
+
+msgid "Pagina non trovata"
+msgstr "Siden blev ikke fundet"
+
+msgid "La pagina che cercavi potrebbe essere stata spostata o rimossa."
+msgstr "Siden, du ledte efter, kan være flyttet eller fjernet."
+
+msgid "Errore temporaneo"
+msgstr "Midlertidig fejl"
+
+msgid "Qualcosa è andato storto"
+msgstr "Noget gik galt"
+
+msgid "Il sito ha riscontrato un problema. Riprova tra poco."
+msgstr "Webstedet stødte på et problem. Prøv igen om lidt."
+
+msgid "Torna alla home"
+msgstr "Tilbage til forsiden"
