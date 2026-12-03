@@ -128,7 +128,7 @@ summary { cursor: pointer; }
   font-weight: 600;
 }
 .language-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; }
-.language-switch button {
+.language-switch :is(button, a) {
   display: grid;
   place-items: center;
   min-height: 2rem;
@@ -138,8 +138,8 @@ summary { cursor: pointer; }
   border: 0;
   border-radius: .2rem;
 }
-.language-switch button:is(:hover, [aria-current]) { background: #393633; }
-.language-switch button[aria-current] { box-shadow: inset 0 -2px var(--gold); }
+.language-switch :is(button, a):is(:hover, [aria-current]) { background: #393633; }
+.language-switch :is(button, a)[aria-current] { box-shadow: inset 0 -2px var(--gold); }
 
 @media (width < 69rem) {
   .nav-items {
@@ -169,7 +169,7 @@ summary { cursor: pointer; }
   }
   .nav-group[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
   .language-switch { margin-block: .4rem; }
-  .language-switch button:is(:hover, [aria-current]) { background: #fff3cc; }
+  .language-switch :is(button, a):is(:hover, [aria-current]) { background: #fff3cc; }
 }
 
 @media (min-width: 69rem) {
@@ -898,19 +898,17 @@ main:has(.product-detail) { background: #fff; }
 .shipping-locker p { margin: 0; }
 .shipping-locker iframe { width: 100%; height: clamp(16rem, 70vw, 23rem); border: 1px solid var(--line); border-radius: .5rem; }
 
-.site-error { background: var(--paper); }
 .site-error-content {
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 1rem;
-  min-height: 100vh;
+  min-height: min(60vh, 30rem);
   padding-block: 2rem;
   text-align: center;
 }
 .site-error-content :is(h1, p) { margin: 0; }
 .site-error-content p { max-width: 36ch; }
-.site-error-content .brand { margin-bottom: 1rem; }
 .site-error-code { color: var(--wine); font-weight: 700; }
 
 .feedback-photo { width: min(100%, 24rem); aspect-ratio: 4 / 3; object-fit: contain; object-position: left center; }

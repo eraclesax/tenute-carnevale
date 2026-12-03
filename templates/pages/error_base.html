@@ -1,20 +1,9 @@
-{% load i18n static %}
-{% get_current_language as current_language %}
-<!doctype html>
-<html lang="{{ current_language }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %} | Tenute Carnevale</title>
-  <link rel="stylesheet" href="{% static 'site/site.css' %}">
-</head>
-<body class="site-error">
-  <main class="wrap site-error-content">
-    <a class="brand" href="{% url 'pages:home' %}">{% include "pages/logo.html" %}</a>
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+  <section class="wrap site-error-content" aria-labelledby="error-heading">
     <p class="site-error-code">{% block code %}{% endblock %}</p>
-    <h1>{% block heading %}{% endblock %}</h1>
+    <h1 id="error-heading">{% block heading %}{% endblock %}</h1>
     <p>{% block message %}{% endblock %}</p>
     <a class="button blog-read" href="{% url 'pages:home' %}">{% translate "Torna alla home" %}</a>
-  </main>
-</body>
-</html>
+  </section>
+{% endblock %}

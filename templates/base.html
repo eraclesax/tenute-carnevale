@@ -56,19 +56,31 @@
           </div></details>
         {% else %}
           {% url 'accounts:login' as login_url %}
-          <a href="{{ login_url }}{% if request.path != login_url %}?next={{ request.get_full_path|urlencode:'' }}{% endif %}">{% translate "Accedi" %}</a>
+          <a href="{{ login_url }}{% if request.path and request.path != login_url %}?next={{ request.get_full_path|urlencode:'' }}{% endif %}">{% translate "Accedi" %}</a>
         {% endif %}
-        <form class="language-switch" aria-label="{% translate 'Lingua' %}" method="post" action="{% url 'set_language' %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          {% get_available_languages as available_languages %}
-          {% for code, label in available_languages %}
-            <button type="submit" name="language" value="{{ code }}" lang="{{ code }}" aria-label="{{ label }}"
-                    title="{{ label }}"{% if code == current_language %} aria-current="true"{% endif %}>
-              <img src="{% static 'site/flags/'|add:code|add:'.png' %}" width="21" height="14" alt="">
-            </button>
-          {% endfor %}
-        </form>
+        {% get_available_languages as available_languages %}
+        {% if request %}
+          <form class="language-switch" aria-label="{% translate 'Lingua' %}" method="post" action="{% url 'set_language' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% for code, label in available_languages %}
+              <button type="submit" name="language" value="{{ code }}" lang="{{ code }}" aria-label="{{ label }}"
+                      title="{{ label }}"{% if code == current_language %} aria-current="true"{% endif %}>
+                <img src="{% static 'site/flags/'|add:code|add:'.png' %}" width="21" height="14" alt="">
+              </button>
+            {% endfor %}
+          </form>
+        {% else %}
+          {# Django rende la pagina 500 senza richiesta né token CSRF. #}
+          <div class="language-switch" role="group" aria-label="{% translate 'Lingua' %}">
+            {% for code, label in available_languages %}
+              {% language code %}{% url 'pages:home' as language_home %}{% endlanguage %}
+              <a href="{{ language_home }}" lang="{{ code }}" aria-label="{{ label }}" title="{{ label }}">
+                <img src="{% static 'site/flags/'|add:code|add:'.png' %}" width="21" height="14" alt="">
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
     </nav>
     <div class="header-actions">
@@ -94,7 +106,7 @@
     </div>
   </div>
 </header>
-{% include "pages/cookie_notice.html" %}
+{% if request %}{% include "pages/cookie_notice.html" %}{% endif %}
 <main id="contenuto">
   {% include "messages.html" %}
   {% block content %}{% endblock %}
