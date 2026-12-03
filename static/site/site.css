@@ -265,8 +265,7 @@ summary { cursor: pointer; }
   min-height: 100svh;
   padding-block: clamp(2rem, 8vw, 5rem);
 }
-.home-hero-copy { max-width: 52rem; text-align: left; }
-.home-hero-copy :is(p, .elementor-divider-separator) { margin-inline: 0; }
+.home-hero-copy { max-width: 52rem; }
 .home-bands {
   --band-wine-start: #581919;
   --band-wine-end: #470926;
