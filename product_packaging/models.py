@@ -12,12 +12,17 @@ class Confezione(models.Model):
     prodotti = models.ManyToManyField("shop.Product", related_name="confezioni", verbose_name="prodotti compatibili")
     capacita = models.PositiveIntegerField("posti per confezione", default=1, validators=[MinValueValidator(1)])
     costo_riempitivo = models.DecimalField(
-        "costo riempitivo per posto vuoto", max_digits=10, decimal_places=2, default=0,
+        "costo netto riempitivo per posto vuoto", max_digits=10, decimal_places=2, default=0,
         validators=[MinValueValidator(0)],
     )
     disponibile = models.BooleanField(default=False)
     stock_quantity = models.PositiveIntegerField("quantità in magazzino", default=0)
-    costo = models.DecimalField("costo in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    costo = models.DecimalField("costo netto in EUR", max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    vat_rate = models.DecimalField(
+        "aliquota IVA (%)", max_digits=5, decimal_places=2, default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Aliquota applicata al costo netto della confezione e del suo riempitivo.",
+    )
     altezza = models.PositiveIntegerField("altezza in cm", validators=[MinValueValidator(1)])
     larghezza = models.PositiveIntegerField("larghezza in cm", validators=[MinValueValidator(1)])
     lunghezza = models.PositiveIntegerField("lunghezza in cm", validators=[MinValueValidator(1)])
@@ -28,6 +33,7 @@ class Confezione(models.Model):
         verbose_name = "confezione"
         verbose_name_plural = "confezioni"
         constraints = [
+            models.CheckConstraint(condition=models.Q(vat_rate__range=(0, 100)), name="package_valid_vat_rate"),
             models.CheckConstraint(condition=models.Q(costo__gte=0), name="confezione_costo_nonnegativo"),
             models.CheckConstraint(
                 condition=models.Q(capacita__gte=1, costo_riempitivo__gte=0),

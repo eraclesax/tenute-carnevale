@@ -406,7 +406,10 @@ prodotti per aliquota, applica l'IVA e mostra il totale lordo. Se il carrello
 arrotondamento all'euro, ricava dal lordo arrotondato il nuovo imponibile
 totale e lo divide usando le proporzioni della merce. Le quote sono poi
 riconciliate al centesimo con il lordo addebitato. L'ordine conserva imponibile,
-IVA, lordo e aliquota per ciascuna quota. Il confezionamento resta separato.
+IVA, lordo e aliquota per ciascuna quota. Configura anche l’aliquota IVA di ogni confezione. Il costo netto della scatola
+e del riempitivo entra nel riparto della spedizione con quell’aliquota. Il
+checkout mostra il confezionamento lordo su una riga separata e l’ordine ne
+conserva il dettaglio IVA.
 
 #### Bozze dal checkout
 

@@ -101,7 +101,7 @@ class OrderPackageInline(admin.TabularInline):
     model = OrderPackage
     verbose_name = "confezione assegnata"
     verbose_name_plural = "Confezioni assegnate"
-    fields = ("name", "quantity", "content_summary", "empty_slots", "cost")
+    fields = ("name", "quantity", "content_summary", "empty_slots", "cost", "vat_rate")
     readonly_fields = fields
     extra = 0
     can_delete = False
@@ -210,7 +210,7 @@ class OrderAdmin(admin.ModelAdmin):
         ("Contatti", {"fields": (("email", "phone"), "user")}),
         ("Pagamento e importi", {"fields": (
             "checkout_payment_method", "registered_payment_method", "payment_confirmed_at",
-            ("subtotal", "carrier_cost", "packing_cost"), ("payment_fee", "currency"), "shipping_vat_summary", "stripe_refunded_total",
+            ("subtotal", "carrier_cost", "packing_cost"), ("payment_fee", "currency"), "shipping_vat_summary", "packing_vat_summary", "stripe_refunded_total",
         )}),
         ("Fatturazione", {"fields": (
             "customer_type", "billing_address", "billing_tax_id",
@@ -225,7 +225,7 @@ class OrderAdmin(admin.ModelAdmin):
         "code", "status", "order_total", "created_at", "accepted_at", "shipping_address", "shipping_method",
         "shipping_notes", "tracking_number", "shipped_at", "email", "phone", "user", "checkout_payment_method",
         "registered_payment_method", "payment_confirmed_at", "subtotal", "carrier_cost", "packing_cost",
-        "payment_fee", "currency", "shipping_vat_summary", "stripe_refunded_total", "customer_type", "billing_address", "billing_tax_id",
+        "payment_fee", "currency", "shipping_vat_summary", "packing_vat_summary", "stripe_refunded_total", "customer_type", "billing_address", "billing_tax_id",
         "billing_company_name", "billing_vat_number", "billing_recipient_code", "stock_reservation",
         "cancellation_reason", "reference", "language", "stripe_session_id", "stripe_payment_intent_id", "stripe_started_at",
     )
@@ -244,13 +244,23 @@ class OrderAdmin(admin.ModelAdmin):
     @admin.display(description="Dettaglio IVA del corriere")
     def shipping_vat_summary(self, order):
         """Mostra l’imponibile e l’IVA del corriere per ogni aliquota registrata."""
+        return self.vat_summary(order.shipping_vat_breakdown, order.currency)
+
+    @admin.display(description="Dettaglio IVA del confezionamento")
+    def packing_vat_summary(self, order):
+        """Mostra l’imponibile e l’IVA del confezionamento per aliquota."""
+        return self.vat_summary(order.packing_vat_breakdown, order.currency)
+
+    @staticmethod
+    def vat_summary(breakdown, currency):
+        """Formatta le quote IVA registrate nella valuta dell’ordine."""
         return format_html_join(
             "", "<div>{} {} netto + {} {} IVA ({}%)</div>",
             (
-                (number_format(Decimal(row["net"]), decimal_pos=2), order.currency,
-                 number_format(Decimal(row["vat"]), decimal_pos=2), order.currency,
+                (number_format(Decimal(row["net"]), decimal_pos=2), currency,
+                 number_format(Decimal(row["vat"]), decimal_pos=2), currency,
                  number_format(Decimal(row["rate"]), decimal_pos=2))
-                for row in order.shipping_vat_breakdown
+                for row in breakdown
             ),
         ) or "—"
 

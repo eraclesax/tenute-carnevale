@@ -7,6 +7,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
 
 from shop.models import Product
+from shop.shipping_vat import vat_multiplier
 
 from .models import Confezione
 
@@ -31,7 +32,7 @@ class PackedGroup:
 
 
 def cheapest_packing(lines):
-    """Calcola dalle righe del carrello i gruppi di confezioni meno costosi, oppure restituisce None se non fattibili."""
+    """Calcola i gruppi di confezioni meno costosi IVA inclusa, oppure None se non fattibili."""
     demand = {line["product"].pk: line["quantity"] for line in lines}
     packages = list(
         Confezione.objects.filter(
@@ -56,21 +57,22 @@ def cheapest_packing(lines):
     unit_total = sum(demand.values())
     cost_scale = unit_total + 1
     objective = []
+    multipliers = [vat_multiplier(package.vat_rate) for package in packages]
     upper_bounds = []
 
     for index, package in enumerate(packages):
         matrix[len(demand) + index, index] = -package.capacita
         matrix[len(demand) + box_types + index, index] = -1
         full_empty_cost = package.costo + package.capacita * package.costo_riempitivo
-        # Prefer fewer boxes when two assignments have exactly the same cost.
-        objective.append(int(full_empty_cost * 100) * cost_scale + 1)
+        # Conserva la precisione del costo lordo e, a parità di costo, preferisce meno scatole.
+        objective.append(int(full_empty_cost * multipliers[index] * 1_000_000) * cost_scale + 1)
         upper_bounds.append(min(package.stock_quantity, unit_total))
 
     for column, (index, product_id) in enumerate(allocations, box_types):
         matrix[product_rows[product_id], column] = 1
         matrix[len(demand) + index, column] = 1
         matrix[len(demand) + box_types + index, column] = 1
-        objective.append(-int(packages[index].costo_riempitivo * 100) * cost_scale)
+        objective.append(-int(packages[index].costo_riempitivo * multipliers[index] * 1_000_000) * cost_scale)
         upper_bounds.append(demand[product_id])
 
     result = milp(

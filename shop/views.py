@@ -35,8 +35,8 @@ from .models import (
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
-from .shipping import checkout_shipping_quotes, eligible_ecoparcel_services, rounded_checkout_cost
-from .shipping_vat import merchandise_weights, shipping_vat_quote, vat_multiplier
+from .shipping import checkout_shipping_quotes, eligible_ecoparcel_services
+from .shipping_vat import merchandise_weights, packing_weights, shipping_vat_quote, vat_multiplier
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
 
@@ -220,14 +220,18 @@ def cart_context(request):
     # Una riga non più acquistabile va corretta prima di calcolare le confezioni.
     blocked = any(not line["valid"] for line in lines)
     packing = cheapest_packing(lines) if lines and not blocked else None
+    packaging_weights = packing_weights(packing or ())
+    pack_total, pack_vat = shipping_vat_quote(
+        packing_cost(packing or ()), packaging_weights, round_to_unit=OrderSettings.current().round_checkout_costs,
+    )
     return {
         "lines": lines,
         "blocked": blocked,
         "packing": packing,
         "packing_unavailable": bool(lines and not blocked and packing is None),
-        "packing_cost": rounded_checkout_cost(
-            packing_cost(packing or ()), OrderSettings.current().round_checkout_costs,
-        ),
+        "packing_cost": pack_total,
+        "packing_vat_breakdown": pack_vat,
+        "packing_net_by_rate": packaging_weights,
         "contact_email": settings.CONTACT_EMAIL,
         "subtotal": sum((line["total"] for line in lines), Decimal("0.00")),
         "prices": prices,
@@ -377,7 +381,7 @@ def checkout_shipping(request):
     )
     packing = context["packing"]
     packing_snapshot = "|".join(
-        f"{group.package.pk}:{group.quantity}:{group.cost}:{group.package.peso}:"
+        f"{group.package.pk}:{group.quantity}:{group.cost}:{group.package.vat_rate}:{group.package.peso}:"
         f"{group.package.altezza}:{group.package.larghezza}:{group.package.lunghezza}:{sorted(group.contents.items())}"
         for group in packing
     )
@@ -395,7 +399,7 @@ def checkout_shipping(request):
         submitted_point=request.POST.get("locker_point", ""),
     )
     shipping_labels = {}
-    weights = merchandise_weights(lines)
+    weights = merchandise_weights(lines, context["packing_net_by_rate"])
     for rate in rates:
         service = rate.service
         supplier_rate = service.ecoparcel_supplier_vat_rate if service.ecoparcel_live_rates else 0
@@ -473,6 +477,7 @@ def checkout_shipping(request):
                         "stock_reserved": True,
                         "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
                         "packing_cost": context["packing_cost"],
+                        "packing_vat_breakdown": context["packing_vat_breakdown"],
                         "shipping_vat_breakdown": vat_breakdowns[form.cleaned_data["method"]],
                         "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
                         "quoted_payment_method": payment,

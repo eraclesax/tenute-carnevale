@@ -306,6 +306,7 @@ class Order(AddressDetails):
     shipping_cost = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
     shipping_vat_breakdown = models.JSONField("dettaglio IVA corriere", default=list, blank=True)
     packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
+    packing_vat_breakdown = models.JSONField("dettaglio IVA confezionamento", default=list, blank=True)
     payment_fee = models.DecimalField("supplemento di pagamento", max_digits=20, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
@@ -389,6 +390,7 @@ class OrderPackage(models.Model):
     quantity = models.PositiveIntegerField()
     empty_slots = models.PositiveIntegerField()
     cost = models.DecimalField(max_digits=16, decimal_places=2)
+    vat_rate = models.DecimalField("aliquota IVA (%)", max_digits=5, decimal_places=2, null=True, blank=True)
     contents = models.JSONField(default=list)
 
     class Meta:

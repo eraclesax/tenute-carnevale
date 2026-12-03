@@ -12,9 +12,9 @@ def vat_multiplier(rate):
     return 1 + Decimal(rate) / Decimal("100")
 
 
-def merchandise_weights(lines):
+def merchandise_weights(lines, packaging_weights=None):
     """Raggruppa gli imponibili della merce per aliquota, partendo dai prezzi lordi del carrello."""
-    net_amounts = defaultdict(Decimal)
+    net_amounts = defaultdict(Decimal, packaging_weights or {})
     quantities = defaultdict(int)
     for line in lines:
         rate = Decimal(line["product"].vat_rate)
@@ -26,8 +26,19 @@ def merchandise_weights(lines):
     return {rate: value for rate, value in weights.items() if value}
 
 
+def packing_weights(packing):
+    """Raggruppa i costi netti del confezionamento e del riempitivo per aliquota."""
+    weights = defaultdict(Decimal)
+    for group in packing:
+        if group.cost:
+            weights[Decimal(group.package.vat_rate)] += group.cost
+    return dict(weights)
+
+
 def shipping_vat_quote(net_cost, weights, *, round_to_unit):
     """Restituisce il costo lordo e le quote per aliquota, riconciliate al centesimo."""
+    if not weights:
+        return Decimal("0.00"), []
     weight_total = sum(weights.values())
     average_multiplier = sum(weight * vat_multiplier(rate) for rate, weight in weights.items()) / weight_total
     gross = rounded_checkout_cost(net_cost * average_multiplier, round_to_unit)

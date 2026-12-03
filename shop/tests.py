@@ -749,6 +749,37 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.total, Decimal("29.00"))
 
 
+    def test_packaging_vat_is_charged_and_counts_in_shipping_weights(self):
+        self.package.costo = Decimal("3.00")
+        self.package.costo_riempitivo = Decimal("0.50")
+        self.package.vat_rate = Decimal("22.00")
+        self.package.save(update_fields=["costo", "costo_riempitivo", "vat_rate"])
+        cart = self.client.get(reverse("shop:cart"))
+        self.assertEqual(cart.context["packing_cost"], Decimal("6.10"))
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_tax_id": "RSSMRA85T10A562S",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        page = self.client.get(self.shipping)
+        method, = page.context["quote_details"]
+        self.assertEqual(page.context["quote_details"][method]["carrier_cost"], Decimal("7.31"))
+        self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.packing_cost, Decimal("6.10"))
+        self.assertEqual(order.shipping_cost, Decimal("13.41"))
+        self.assertEqual(order.packing_vat_breakdown, [
+            {"rate": "22.00", "net": "5.00", "vat": "1.10", "gross": "6.10"},
+        ])
+        self.assertEqual(order.shipping_vat_breakdown, [
+            {"rate": "0.00", "net": "5.60", "vat": "0.00", "gross": "5.60"},
+            {"rate": "22.00", "net": "1.40", "vat": "0.31", "gross": "1.71"},
+        ])
+        self.assertEqual(order.packages.get().vat_rate, Decimal("22.00"))
+        self.client.force_login(get_user_model().objects.create_superuser("packing-admin"))
+        admin_order = self.client.get(reverse("admin:shop_order_change", args=[order.pk]))
+        self.assertContains(admin_order, "5,00 EUR netto + 1,10 EUR IVA (22,00%)")
+
     def test_mixed_shipping_vat_is_rounded_and_archived(self):
         Product.objects.filter(pk=self.item.pk).update(price="36.60", vat_rate=22)
         oil = Product.objects.create(

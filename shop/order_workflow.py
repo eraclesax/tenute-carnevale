@@ -85,14 +85,15 @@ def deduct_order_packages(order, packing, lines):
         package = group.package
         updated = Confezione.objects.filter(
             pk=package.pk, disponibile=True, stock_quantity__gte=group.quantity,
-            peso=package.peso, capacita=package.capacita, costo=package.costo, costo_riempitivo=package.costo_riempitivo,
+            peso=package.peso, capacita=package.capacita, costo=package.costo,
+            costo_riempitivo=package.costo_riempitivo, vat_rate=package.vat_rate,
             altezza=package.altezza, larghezza=package.larghezza, lunghezza=package.lunghezza,
         ).update(stock_quantity=F("stock_quantity") - group.quantity)
         if not updated or package.prodotti.filter(pk__in=group.contents).count() != len(group.contents):
             raise OrderStockChanged
         snapshots.append(OrderPackage(
             order=order, package=package, name=package.nome, quantity=group.quantity,
-            empty_slots=group.empty_slots, cost=group.cost,
+            empty_slots=group.empty_slots, cost=group.cost, vat_rate=package.vat_rate,
             contents=[
                 {"product": products[pk].name, "sku": products[pk].sku or "", "quantity": quantity}
                 for pk, quantity in sorted(group.contents.items())
