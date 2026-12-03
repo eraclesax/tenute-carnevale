@@ -59,7 +59,7 @@ def page_metadata(context):
 @require_safe
 def sitemap(request):
     """Serve l’elenco XML delle pagine pubbliche, dei prodotti attivi e degli articoli pubblicati."""
-    routes = [(name, None) for name in STATIC_ROUTES]
+    routes: list[tuple[str, dict[str, str] | None]] = [(name, None) for name in STATIC_ROUTES]
     routes.extend(("shop:category", {"slug": slug}) for slug in Category.objects.values_list("slug", flat=True))
     routes.extend(("shop:product", {"slug": slug}) for slug in Product.objects.filter(active=True).values_list("slug", flat=True))
     routes.extend(
