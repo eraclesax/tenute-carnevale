@@ -18,6 +18,7 @@ class WarehouseAdminSite(AdminSite):
         settings_models = {
             ("shop", "OrderSettings"): "Ordini e pagamenti",
             ("mail", "NotificationSettings"): "Notifiche",
+            ("pages", "RobotsSettings"): "robots.txt",
         }
         grouped = {}
         for app in apps:

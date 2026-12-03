@@ -14,6 +14,7 @@ from modeltranslation.utils import build_localized_fieldname, get_language as ge
 from blog.models import Post
 from shop.models import Category, Product
 
+from .models import DEFAULT_BLOCKED_BOTS, RobotsSettings
 from .search import PUBLIC_PAGES, plain_text
 from .templatetags.editorial_text import editorial_html
 
@@ -79,11 +80,20 @@ def sitemap(request):
 
 @require_safe
 def robots(request):
-    """Indica ai crawler dove trovare la sitemap e chiude le rotte amministrative."""
-    return HttpResponse(
-        f"User-agent: *\nDisallow: /admin/\nDisallow: /mail/\n\nSitemap: {public_url(reverse('sitemap'))}\n",
-        content_type="text/plain; charset=utf-8",
-    )
+    """Serve le direttive generali, i blocchi configurati e l’URL della sitemap."""
+    blocked_bots = RobotsSettings.objects.filter(pk=1).values_list("blocked_bots", flat=True).first()
+    if blocked_bots is None:
+        blocked_bots = DEFAULT_BLOCKED_BOTS
+    groups = ["User-agent: *\nDisallow: /admin/\nDisallow: /mail/"]
+    seen = set()
+    for line in blocked_bots.splitlines():
+        bot = line.strip()
+        if bot and bot.casefold() not in seen:
+            groups.append(f"User-agent: {bot}\nDisallow: /")
+            seen.add(bot.casefold())
+    groups.append(f"Sitemap: {public_url(reverse('sitemap'))}")
+    return HttpResponse("\n\n".join(groups) + "\n", content_type="text/plain; charset=utf-8")
+
 
 
 def breadcrumbs(context):

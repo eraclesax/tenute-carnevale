@@ -3,6 +3,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -14,7 +15,7 @@ from blog.models import Post
 from mail.models import Mail
 from shop.models import FasciaPrezzo, PrezzoProdotto, Product
 
-from .models import Certificate
+from .models import Certificate, RobotsSettings
 
 
 @override_settings(FULL_URL="https://shop.example.com/")
@@ -31,6 +32,26 @@ class IndexingTests(TestCase):
         for path in ("/prodotto/olio/", "/bozza/", "/pagamento/", "/mio-account/", "/cerca/"):
             self.assertNotContains(response, path)
         self.assertContains(self.client.get("/robots.txt"), "Sitemap: https://shop.example.com/sitemap.xml")
+
+    def test_robots_rules_follow_the_admin_list(self):
+        for bot in ("Baiduspider", "AhrefsBot", "MJ12bot", "BLEXBot", "DotBot", "SemrushBot", "YandexBot"):
+            self.assertContains(self.client.get("/robots.txt"), f"User-agent: {bot}\nDisallow: /\n")
+
+        config, _ = RobotsSettings.objects.get_or_create()
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        url = reverse("admin:pages_robotssettings_change", args=[config.pk])
+        invalid = self.client.post(url, {"blocked_bots": "*"})
+        self.assertIn("blocked_bots", invalid.context["adminform"].form.errors)
+
+        self.assertEqual(self.client.post(url, {"blocked_bots": "ExampleBot\nexamplebot"}).status_code, 302)
+        robots = self.client.get("/robots.txt")
+        self.assertContains(robots, "User-agent: ExampleBot\nDisallow: /\n", count=1)
+        self.assertNotContains(robots, "AhrefsBot")
+        self.assertContains(robots, "Disallow: /admin/")
+        self.assertContains(robots, "Sitemap: https://shop.example.com/sitemap.xml")
+
+        self.assertEqual(self.client.post(url, {"blocked_bots": ""}).status_code, 302)
+        self.assertNotContains(self.client.get("/robots.txt"), "ExampleBot")
 
     def test_canonical_and_alternates_and_private_pages(self):
         Post.objects.create(title="Visita", slug="visita", published_at=timezone.now())

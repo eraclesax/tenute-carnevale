@@ -92,7 +92,7 @@ class FeedbackNotificationTests(TestCase):
         groups = response.context["app_list"]
         self.assertEqual(len(groups), 1)
         self.assertEqual(groups[0]["name"], "Impostazioni")
-        self.assertEqual([model["name"] for model in groups[0]["models"]], ["Ordini e pagamenti", "Notifiche"])
+        self.assertEqual([model["name"] for model in groups[0]["models"]], ["Ordini e pagamenti", "Notifiche", "robots.txt"])
         self.assertEqual(groups[0]["models"][0]["admin_url"], reverse("admin:shop_ordersettings_changelist"))
         self.assertContains(self.client.get(reverse("admin:mail_notificationsettings_add")), "Ricevi email alla ricezione di commenti")
 
