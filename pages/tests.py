@@ -58,7 +58,7 @@ class IndexingTests(TestCase):
             return response, json.loads(match.group(1))["@graph"]
 
         page, (trail, structured_product) = render_schema()
-        self.assertContains(page, 'aria-current="page">Vino &lt;/script&gt;')
+        self.assertNotContains(page, 'class="page-breadcrumbs"')
         self.assertContains(page, '<meta name="description" content="Vino del Vulture">')
         self.assertEqual([item["name"] for item in trail["itemListElement"]], ["Home", "Shop", product.name])
         self.assertEqual(structured_product["image"], ["https://shop.example.com/media/products/thumbnails/test.png"])

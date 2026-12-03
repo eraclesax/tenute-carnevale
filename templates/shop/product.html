@@ -1,8 +1,7 @@
-{% extends "base.html" %}{% load i18n static editorial_text site_seo %}
+{% extends "base.html" %}{% load i18n static editorial_text %}
 {% block title %}{{ product.name }} | Tenute Carnevale{% endblock %}
 {% block content %}
 <article class="wrap page product-detail">
-  {% page_breadcrumbs %}
   <a class="button blog-read blog-back" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
   <div class="product">
     <div class="product-photos">
@@ -74,7 +73,7 @@
           {% for star in "12345" %}<span aria-hidden="true"{% if forloop.counter <= review.rating %} class="is-filled"{% endif %}>★</span>{% endfor %}
         </span>{% if review.acquisto_verificato %} · {% translate "Acquisto verificato" %}{% endif %}</p>
         {{ review.descrizione|linebreaks }}
-        {% if review.foto %}<img src="{{ review.foto.url }}" alt="{% translate 'Foto allegata alla recensione' %}" loading="lazy">{% endif %}
+        {% if review.foto %}<img class="feedback-photo" src="{{ review.foto.url }}" alt="{% translate 'Foto allegata alla recensione' %}" loading="lazy">{% endif %}
       </article>
     {% empty %}<p>{% translate "Non ci sono ancora recensioni." %}</p>{% endfor %}
     <h3>{% translate "Scrivi una recensione" %}</h3>

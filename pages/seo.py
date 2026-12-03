@@ -85,7 +85,7 @@ def robots(request):
 
 
 def breadcrumbs(context):
-    """Restituisce il percorso visibile e riutilizzabile nei dati strutturati."""
+    """Restituisce il percorso di navigazione per i dati strutturati."""
     request = context.get("request")
     match = request.resolver_match if request else None
     if not match:

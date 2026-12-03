@@ -520,7 +520,7 @@ input, textarea, select { padding: .45rem; border: 1px solid #766e62; max-width:
 .product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .product-cards > p { grid-column: 1 / -1; }
 .product-card-photo { display: block; background: #f0e9df; }
-.product-card-photo img { padding: .5rem; aspect-ratio: 1; object-fit: contain; }
+.product-card-photo img { width: 100%; padding: .5rem; aspect-ratio: 1; object-fit: contain; }
 .product-card div { padding: .75rem; }
 .product-card-title { font-size: clamp(1.05rem, 2.5vw, 1.5rem); }
 .product-card-title a { color: #000; text-decoration: none; }
@@ -906,7 +906,4 @@ main:has(.product-detail) { background: #fff; }
 .site-error-content .brand { margin-bottom: 1rem; }
 .site-error-code { color: var(--wine); font-weight: 700; }
 
-.page-breadcrumbs { margin-block-end: 1rem; font-size: .9rem; }
-.page-breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .3rem .6rem; list-style: none; margin: 0; padding: 0; }
-.page-breadcrumbs li + li { border-inline-start: 1px solid var(--line); padding-inline-start: .6rem; }
-.page-breadcrumbs [aria-current="page"] { font-weight: 600; }
+.feedback-photo { width: min(100%, 24rem); aspect-ratio: 4 / 3; object-fit: contain; object-position: left center; }
