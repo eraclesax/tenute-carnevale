@@ -17,6 +17,8 @@ python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+mkdir -p media/products
+cp -n shop/fixtures/media/products/*.webp media/products/
 python manage.py loaddata articoli_wordpress prodotti_woocommerce
 python manage.py createsuperuser
 python manage.py runserver
@@ -25,7 +27,8 @@ python manage.py runserver
 Apri `http://127.0.0.1:8000/`. Il pannello di amministrazione si trova su `/admin/`.
 Carica la fixture degli articoli una volta su un database appena creato, prima di
 modificarli dal pannello. Contiene il testo e le date dei sette articoli
-individuati nell’indice WordPress, con i relativi permalink.
+individuati nell’indice WordPress, con i relativi permalink. La fixture
+non include immagini degli articoli, che puoi aggiungere da Django Admin.
 
 ## Catalogo WooCommerce
 
@@ -33,9 +36,14 @@ Per caricare il catalogo iniziale su un database appena migrato:
 
 ```sh
 mkdir -p media/products
-cp shop/fixtures/media/products/*.webp media/products/
+cp -n shop/fixtures/media/products/*.webp media/products/
 python manage.py loaddata prodotti_woocommerce
 ```
+
+`loaddata` importa i record e i percorsi delle immagini. I file si copiano
+separatamente in `MEDIA_ROOT`, che per impostazione predefinita è `media/`.
+Se hai già importato il catalogo, basta copiare i file. Sul VPS, verifica che
+Nginx serva quella directory alla rotta `/media/`.
 
 La fixture contiene nove prodotti, le miniature, le foto disponibili nella galleria, le caratteristiche
 tecniche e sei categorie. I correlati iniziali sono raggruppati tra vini e oli. Gli SKU assenti nel catalogo pubblico
