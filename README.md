@@ -484,3 +484,12 @@ Il test crea bozze sull'account Ecoparcel con pagamento disabilitato e
 tenta di eliminarle al termine di ogni prova. In caso di timeout o
 pulizia fallita, segnala il riferimento `TC-BENCH-…` da cercare nel portale.
 Il checkout non usa questo comando.
+
+
+## Indicizzazione
+
+In produzione, imposta `FULL_URL` sul dominio HTTPS pubblico. Django usa
+questo indirizzo per i canonical, gli URL `hreflang` e la sitemap. Dopo la
+pubblicazione, invia `/sitemap.xml` in Google Search Console. `/robots.txt`
+indica dove si trova la sitemap. Carrello, checkout, account e ricerca
+interna espongono `noindex` e restano fuori dalla sitemap.
