@@ -61,7 +61,6 @@ class StripeCheckoutTests(TestCase):
         )
         self.client.post(self.payment, {"method": "stripe"})
         self.order.refresh_from_db()
-        self.assertEqual(self.order.payment_fee, Decimal("0.00"))
         sessions.create.assert_called_once()
         sessions.retrieve.assert_called_once_with(checkout.id)
 

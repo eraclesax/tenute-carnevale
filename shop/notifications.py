@@ -65,8 +65,6 @@ def notify_customer(order, *, payment_received=False):
                 (_("Subtotale prodotti"), order_amount(order.subtotal, order.currency)),
                 (_("Spedizione e confezionamento"), order_amount(order.shipping_cost, order.currency)),
             ))
-            if order.payment_fee:
-                details.append((_("Supplemento di pagamento"), order_amount(order.payment_fee, order.currency)))
             details.append((_("Totale"), order_amount(order.total, order.currency)))
 
         preferences = NotificationSettings.objects.filter(pk=1).first()

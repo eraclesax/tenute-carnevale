@@ -15,9 +15,6 @@
     {% if point %}<p>{% translate "Punto di ritiro" %} · {{ point.name|default:point.id }} · {{ point.address }} · {{ point.postcode }} {{ point.city }}</p>{% endif %}
   {% endwith %}
   <p>{% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
-  {% if order.payment_fee %}
-    <p>{% translate "Supplemento di pagamento" %} · {{ order.payment_fee|floatformat:2 }} €</p>
-  {% endif %}
   <p><strong>{% translate "Totale con spedizione" %} {{ order.total }} €</strong></p>
   <h2>{% translate "Metodi di pagamento" %}</h2>
   {% if order.payment_label %}<p>{% translate "Metodo di pagamento" %} · {{ order.payment_label }}</p>{% endif %}

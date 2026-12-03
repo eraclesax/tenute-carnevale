@@ -210,7 +210,7 @@ class OrderAdmin(admin.ModelAdmin):
         ("Contatti", {"fields": (("email", "phone"), "user")}),
         ("Pagamento e importi", {"fields": (
             "checkout_payment_method", "registered_payment_method", "payment_confirmed_at",
-            ("subtotal", "carrier_cost", "packing_cost"), ("payment_fee", "currency"), "shipping_vat_summary", "packing_vat_summary", "stripe_refunded_total",
+            ("subtotal", "carrier_cost", "packing_cost"), "currency", "shipping_vat_summary", "packing_vat_summary", "stripe_refunded_total",
         )}),
         ("Fatturazione", {"fields": (
             "customer_type", "billing_address", "billing_tax_id",
@@ -225,7 +225,7 @@ class OrderAdmin(admin.ModelAdmin):
         "code", "status", "order_total", "created_at", "accepted_at", "shipping_address", "shipping_method",
         "shipping_notes", "tracking_number", "shipped_at", "email", "phone", "user", "checkout_payment_method",
         "registered_payment_method", "payment_confirmed_at", "subtotal", "carrier_cost", "packing_cost",
-        "payment_fee", "currency", "shipping_vat_summary", "packing_vat_summary", "stripe_refunded_total", "customer_type", "billing_address", "billing_tax_id",
+        "currency", "shipping_vat_summary", "packing_vat_summary", "stripe_refunded_total", "customer_type", "billing_address", "billing_tax_id",
         "billing_company_name", "billing_vat_number", "billing_recipient_code", "stock_reservation",
         "cancellation_reason", "reference", "language", "stripe_session_id", "stripe_payment_intent_id", "stripe_started_at",
     )

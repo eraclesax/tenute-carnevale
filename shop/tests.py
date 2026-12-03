@@ -745,7 +745,6 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.payment_method, "bank_transfer")
         self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertEqual(order.shipping_cost, Decimal("9.00"))
-        self.assertEqual(order.payment_fee, Decimal("0.00"))
         self.assertEqual(order.total, Decimal("29.00"))
 
 
@@ -856,7 +855,6 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(order.payment_method, "cash_on_delivery_card")
         self.assertEqual(order.packing_cost, Decimal("2.00"))
         self.assertEqual(order.shipping_cost, Decimal("10.00"))
-        self.assertEqual(order.payment_fee, Decimal("0.00"))
         self.assertEqual(order.total, Decimal("30.00"))
         self.assertIsNone(order.payment_confirmed_at)
         self.assertContains(self.client.get(confirmation), "30,00 EUR")

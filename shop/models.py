@@ -307,7 +307,6 @@ class Order(AddressDetails):
     shipping_vat_breakdown = models.JSONField("dettaglio IVA corriere", default=list, blank=True)
     packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
     packing_vat_breakdown = models.JSONField("dettaglio IVA confezionamento", default=list, blank=True)
-    payment_fee = models.DecimalField("supplemento di pagamento", max_digits=20, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
 
@@ -344,7 +343,7 @@ class Order(AddressDetails):
 
     @property
     def total(self):
-        return self.subtotal + self.shipping_cost + self.payment_fee
+        return self.subtotal + self.shipping_cost
 
     def __str__(self):
         return self.code
