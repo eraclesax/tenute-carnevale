@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% load i18n %}{% load static %}
 {% block title %}Tenute Carnevale{% endblock %}
 {% block content %}
-<section class="hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')">
+<section class="hero home-hero" style="--hero-image: url('{% static 'site/photos/screenshot-2026-04-01-at-14-29-11-7e636c4.webp' %}')">
   <div class="hero-video" aria-hidden="true">
     <video data-src="{% static 'site/photos/hero.mp4' %}" preload="none" muted playsinline loop></video>
   </div>
-  <div class="wrap">
+  <div class="wrap home-hero-copy">
     <h1>{% translate "AZIENDA AGRICOLA ANDREA CARNEVALE" %}</h1>
     <span class="elementor-divider-separator" aria-hidden="true"></span>
     <p>{% translate "Dalle pendici del Monte Vulture, dove la nostra passione dà vita a prodotti genuini e di qualità." %}</p>

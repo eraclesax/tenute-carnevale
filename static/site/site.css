@@ -260,6 +260,13 @@ summary { cursor: pointer; }
   border-top: 4px solid #e3b407;
 }
 .hero p { margin-inline: auto; max-width: 33rem; font-size: clamp(1.1rem, 2.5vw, 1.45rem); }
+.home-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+.home-hero-copy { max-width: 52rem; text-align: left; }
+.home-hero-copy :is(p, .elementor-divider-separator) { margin-inline: 0; }
 .home-bands {
   --band-wine-start: #581919;
   --band-wine-end: #470926;
