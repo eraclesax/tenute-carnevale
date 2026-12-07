@@ -93,9 +93,9 @@ def packed_parcels(lines, packing):
     return parcels
 
 
-def quote_draft(service, checkout, lines, packing, *, mode, refresh=False):
-    """Restituisce la bozza non pagata e il totale EUR per servizio, recapito e colli del checkout."""
-    fields = {
+def draft_fields(service, checkout, lines, packing, mode):
+    """Costruisce i dati Ecoparcel della spedizione con tutti i colli."""
+    return {
         "consignee_details": destination_details(checkout["details"]),
         "shipper_details": sender_details(),
         "parcels": packed_parcels(lines, packing),
@@ -106,7 +106,17 @@ def quote_draft(service, checkout, lines, packing, *, mode, refresh=False):
             ("flexible_cancellation", service.ecoparcel_flexible_cancellation),
         ) if enabled],
     }
-    fingerprint = sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def shipment_fingerprint(fields):
+    """Identifica indirizzi, colli e configurazione del preventivo."""
+    return sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def quote_draft(service, checkout, lines, packing, *, mode, refresh=False):
+    """Crea o rivaluta la bozza selezionata e restituisce il totale EUR."""
+    fields = draft_fields(service, checkout, lines, packing, mode)
+    fingerprint = shipment_fingerprint(fields)
     record, _ = EcoparcelDraft.objects.get_or_create(
         checkout_reference=checkout["reference"], service=service, transportation_type=mode,
     )

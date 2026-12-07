@@ -1,14 +1,15 @@
 import logging
+from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db.models import Count, Exists, F, OuterRef, Q
 
-from product_packaging.ecoparcel import EcoparcelError
+from product_packaging.ecoparcel import EcoparcelError, shipping_options
 from product_packaging.models import ServizioSpedizione, TariffaSpedizione
 
 
-from .ecoparcel_drafts import IncompleteEcoparcelDestination, locker_points, quote_draft, select_delivery_point
+from .ecoparcel_drafts import IncompleteEcoparcelDestination, draft_fields, shipment_fingerprint
 
 
 logger = logging.getLogger(__name__)
@@ -19,8 +20,6 @@ class ShippingQuote:
     service: ServizioSpedizione
     amount: Decimal
     source_key: str
-    draft_id: int | None = None
-    draft_fingerprint: str = ""
     mode: str = ""
     points: tuple = ()
     delivery_point_id: str = ""
@@ -80,46 +79,66 @@ def eligible_ecoparcel_services(country, lines):
     ).filter(matching_count=len(product_ids)).order_by("pk")
 
 
-def checkout_shipping_quotes(country, lines, packing, checkout, *, services=(), submitted_method="", submitted_point=""):
-    """Quota corriere e locker e aggiorna la bozza selezionata prima della conferma."""
+def rapid_amount(fields, mode, responses):
+    """Somma le tariffe Ecoparcel per singolo collo, riusando i preventivi di colli identici."""
+    origin = fields["shipper_details"]["country"]
+    country = fields["consignee_details"]["country"]
+    package_type = fields["package_type"]
+    dimensions = Counter(
+        tuple(parcel[name] for name in ("weight", "length", "width", "height"))
+        for parcel in fields["parcels"]
+    )
+    total = Decimal("0.00")
+    for (weight, length, width, height), quantity in dimensions.items():
+        key = (origin, country, package_type, weight, length, width, height)
+        if key not in responses:
+            try:
+                responses[key] = shipping_options(
+                    origin, country, package_type=package_type, weight=weight, length=length, width=width, height=height,
+                )
+            except EcoparcelError:
+                responses[key] = None
+                raise
+        response = responses[key]
+        if response is None or response.currency != "EUR":
+            return None
+        rate = next((rate for rate in response.rates if rate.transportation_type == mode), None)
+        if rate is None:
+            return None
+        total += rate.total * quantity
+    return rounded_checkout_cost(total, False)
+
+
+def checkout_shipping_quotes(country, lines, packing, checkout, *, services=()):
+    """Mostra le tariffe manuali e i preventivi rapidi senza creare bozze."""
     quotes = [
         ShippingQuote(rate.servizio, rate.importo_con_carburante, f"manual:{rate.pk}")
         for rate in shipping_quotes(country, lines, packing)
     ]
-    selected_parts = submitted_method.split(":")
-    selected_id = selected_parts[1] if len(selected_parts) == 5 and selected_parts[0] == "ecoparcel" else ""
+    review = checkout.get("ecoparcel_review", {})
+    responses = {}
     for service in services:
         origin = service.ecoparcel_transportation_type.split("_to_")[0]
         for mode in (f"{origin}_to_door", f"{origin}_to_locker"):
             try:
-                draft = quote_draft(service, checkout, lines, packing, mode=mode)
-                selected = str(draft.pk) == selected_id
-                if selected and mode.endswith("_to_door"):
-                    draft = quote_draft(service, checkout, lines, packing, mode=mode, refresh=True)
-                points = tuple(locker_points(draft)) if mode.endswith("_to_locker") else ()
-                if mode.endswith("_to_locker") and not points:
-                    continue
-                amount = draft.amount
-                delivery_point_id = draft.delivery_point.get("id", "")
-                if selected and points:
-                    point = next((point for point in points if point["id"] == submitted_point), None)
-                    if point is not None:
-                        amount = select_delivery_point(draft, point)
-                        delivery_point_id = point["id"]
-                    else:
-                        delivery_point_id = ""
-                if amount is None:
-                    continue
+                fields = draft_fields(service, checkout, lines, packing, mode)
+                fingerprint = shipment_fingerprint(fields)
+                source = f"ecoparcel:{service.pk}:{mode}:{fingerprint}"
+                if review.get("source") == source:
+                    amount = Decimal(review["amount"])
+                    points = tuple(review.get("points", ()))
+                    point_id = review.get("point_id", "")
+                else:
+                    amount = rapid_amount(fields, mode, responses)
+                    points, point_id = (), ""
             except IncompleteEcoparcelDestination as exc:
                 logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)
                 return quotes, exc.labels
             except EcoparcelError as exc:
                 logger.info("Preventivo Ecoparcel %s non disponibile per %s: %s", mode, country, exc)
                 continue
-            quotes.append(ShippingQuote(
-                service, amount, f"ecoparcel:{draft.pk}:{draft.fingerprint}", draft.pk, draft.fingerprint,
-                mode, points, delivery_point_id,
-            ))
+            if amount is not None:
+                quotes.append(ShippingQuote(service, amount, source, mode, points, point_id))
     return quotes, ()
 
 
