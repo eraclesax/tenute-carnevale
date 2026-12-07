@@ -122,15 +122,34 @@ class EcoparcelBenchmarkTests(SimpleTestCase):
 class ShippingTariffTests(TestCase):
     def test_inline_requires_amount_only_for_manual_service(self):
         zone = ZonaSpedizione.objects.create(nome="Estero")
-        formset = inlineformset_factory(ServizioSpedizione, TariffaSpedizione, fields=("zona", "importo"))
+        formset = inlineformset_factory(ServizioSpedizione, TariffaSpedizione, fields=("zona", "formula_importo"))
         data = {"tariffe-TOTAL_FORMS": "1", "tariffe-INITIAL_FORMS": "0", "tariffe-0-zona": str(zone.pk)}
         service = ServizioSpedizione(corriere="Corriere", nome="Standard")
         manual = formset(data, instance=service)
         self.assertFalse(manual.is_valid())
-        self.assertIn("importo", manual.forms[0].errors)
+        self.assertIn("formula_importo", manual.forms[0].errors)
 
         service.ecoparcel_live_rates = True
         live = formset(data, instance=service)
         self.assertTrue(live.is_valid(), live.errors)
         service.save()
-        self.assertIsNone(live.save()[0].importo)
+        self.assertEqual(live.save()[0].formula_importo, "")
+
+
+    def test_inline_rejects_unsupported_formula_and_inverted_range(self):
+        zone = ZonaSpedizione.objects.create(nome="Italia")
+        formset = inlineformset_factory(
+            ServizioSpedizione, TariffaSpedizione,
+            fields=("zona", "formula_importo", "pesovolumetrico_min", "pesovolumetrico_max"),
+        )
+        service = ServizioSpedizione(corriere="Corriere", nome="Standard")
+        data = {
+            "tariffe-TOTAL_FORMS": "1", "tariffe-INITIAL_FORMS": "0", "tariffe-0-zona": str(zone.pk),
+            "tariffe-0-pesovolumetrico_min": "2", "tariffe-0-pesovolumetrico_max": "1",
+        }
+        for formula in ("p ** 2", "abs(p)", "peso + 1", "1 / 0", "-1"):
+            with self.subTest(formula=formula):
+                inline = formset({**data, "tariffe-0-formula_importo": formula}, instance=service)
+                self.assertFalse(inline.is_valid())
+                self.assertIn("formula_importo", inline.forms[0].errors)
+                self.assertIn("pesovolumetrico_max", inline.forms[0].errors)

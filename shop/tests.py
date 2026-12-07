@@ -229,8 +229,8 @@ class CheckoutFormTests(TestCase):
         zone = ZonaSpedizione.objects.create(nome="Italia")
         PaeseZonaSpedizione.objects.create(paese="IT", zona=zone)
         service = ServizioSpedizione.objects.create(corriere="Corriere", nome="Standard", attivo=True)
-        TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=1, importo=5)
-        self.rate = TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=2, importo=7)
+        TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=1, formula_importo="5")
+        self.rate = TariffaSpedizione.objects.create(servizio=service, zona=zone, fino_a_kg=2, formula_importo="7")
         self.address = {
             "email": "mario@example.com", "phone": "+39 0123 456789",
             "shipping_first_name": "Mario", "shipping_last_name": "Rossi",
@@ -329,7 +329,7 @@ class CheckoutFormTests(TestCase):
         self.assertContains(shipping, "7,00")
         self.assertNotContains(shipping, "5,00")
         method = next(iter(shipping.context["quotes"]))
-        TariffaSpedizione.objects.filter(pk=self.rate.pk).update(importo=8)
+        TariffaSpedizione.objects.filter(pk=self.rate.pk).update(formula_importo="8")
         self.assertContains(self.client.post(self.shipping, {"method": method}), "conferma il costo aggiornato")
         self.assertFalse(Order.objects.exists())
         method = next(iter(self.client.get(self.shipping).context["quotes"]))
@@ -436,7 +436,9 @@ class CheckoutFormTests(TestCase):
 
     def test_shipping_combines_strict_limits_and_includes_fuel_surcharge(self):
         self.rate.fino_a_cm3 = Decimal("8001")
-        self.rate.fino_a_pesovolumetrico = Decimal("2.001")
+        self.rate.pesovolumetrico_max = Decimal("2.000")
+        self.rate.pesovolumetrico_min = Decimal("2.000")
+        self.rate.formula_importo = "pv + (v / 2000) + p - 0.6"
         service = self.rate.servizio
         service.coefficiente_pesovolumetrico = Decimal("4000")
         service.fuel_surcharge = Decimal("12.50")
@@ -450,29 +452,37 @@ class CheckoutFormTests(TestCase):
         for field, equality_limit in (
             ("fino_a_kg", Decimal("1.600")),
             ("fino_a_cm3", Decimal("8000")),
-            ("fino_a_pesovolumetrico", Decimal("2.000")),
         ):
             with self.subTest(field=field):
                 TariffaSpedizione.objects.filter(pk=self.rate.pk).update(**{field: equality_limit})
                 self.assertFalse(self.client.get(self.shipping).context["quotes"])
                 TariffaSpedizione.objects.filter(pk=self.rate.pk).update(**{field: getattr(self.rate, field)})
 
-        # Con un coefficiente elevato è il peso effettivo a far raggiungere la soglia volumetrica.
         TariffaSpedizione.objects.filter(pk=self.rate.pk).update(
-            fino_a_pesovolumetrico=Decimal("1.600"),
+            pesovolumetrico_min=Decimal("2.001"), pesovolumetrico_max=None,
         )
-        ServizioSpedizione.objects.filter(pk=service.pk).update(coefficiente_pesovolumetrico=10000)
         self.assertFalse(self.client.get(self.shipping).context["quotes"])
+        self.rate.save()
+
+        shipping = self.client.get(self.shipping)
+        self.assertContains(shipping, "7,88")
+
+        # La fascia esclude anche i pesi volumetrici sopra il massimo.
+        ServizioSpedizione.objects.filter(pk=service.pk).update(coefficiente_pesovolumetrico=3000)
+        self.assertFalse(self.client.get(self.shipping).context["quotes"])
+
+        # Senza coefficiente, la formula usa il peso effettivo per pv.
+        TariffaSpedizione.objects.filter(pk=self.rate.pk).update(pesovolumetrico_min=None)
         for disabled_coefficient in (None, Decimal("0")):
             ServizioSpedizione.objects.filter(pk=service.pk).update(
                 coefficiente_pesovolumetrico=disabled_coefficient,
             )
             shipping = self.client.get(self.shipping)
-            self.assertContains(shipping, "7,88")
+            self.assertContains(shipping, "7,43")
 
         method = next(iter(shipping.context["quotes"]))
         self.assertRedirects(self.client.post(self.shipping, {"method": method}), self.payment)
-        self.assertEqual(Order.objects.get().shipping_cost, Decimal("7.88"))
+        self.assertEqual(Order.objects.get().shipping_cost, Decimal("7.43"))
 
     def test_product_and_package_weights_require_explicit_values(self):
         for item, field in ((self.item, "shipping_weight_kg"), (self.package, "peso")):
@@ -498,7 +508,7 @@ class CheckoutFormTests(TestCase):
         allowed = ServizioSpedizione.objects.create(corriere="Compatibile", nome="Standard", attivo=True)
         allowed.prodotti_ammessi.set([self.item, oil])
         for service in (unrestricted, allowed):
-            TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, importo=9)
+            TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, formula_importo="9")
 
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
@@ -532,7 +542,7 @@ class CheckoutFormTests(TestCase):
         TariffaSpedizione.objects.filter(servizio=service).delete()
         PaeseZonaSpedizione.objects.filter(paese="IT").delete()
         fallback = ServizioSpedizione.objects.create(corriere="Manuale", nome="Standard", attivo=True)
-        TariffaSpedizione.objects.create(servizio=fallback, zona=self.rate.zona, importo=9)
+        TariffaSpedizione.objects.create(servizio=fallback, zona=self.rate.zona, formula_importo="9")
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
         }
@@ -716,7 +726,7 @@ class CheckoutFormTests(TestCase):
             bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",
         )
         Product.objects.filter(pk=self.item.pk).update(shipping_weight_kg=Decimal("1.500"))
-        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, importo=9)
+        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=self.rate.zona, formula_importo="9")
         details = {
             **self.address, "shipping_country": "DK", "billing_country": "DK", "separate_billing": "on",
             "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
@@ -790,8 +800,8 @@ class CheckoutFormTests(TestCase):
         self.client = Client()
         self.client.post(self.item.get_absolute_url(), {"quantity": 2})
         self.client.post(oil.get_absolute_url(), {"quantity": 1})
-        self.rate.importo = Decimal("8.00")
-        self.rate.save(update_fields=["importo"])
+        self.rate.formula_importo = "8.00"
+        self.rate.save(update_fields=["formula_importo"])
         self.rate.servizio.fuel_surcharge = Decimal("25.00")
         self.rate.servizio.save(update_fields=["fuel_surcharge"])
         config = OrderSettings.objects.create(round_checkout_costs=False)
@@ -827,12 +837,12 @@ class CheckoutFormTests(TestCase):
         OrderSettings.objects.create(round_checkout_costs=True)
         self.package.costo = Decimal("1.50")
         self.package.save(update_fields=["costo"])
-        self.rate.importo = Decimal("7.50")
-        self.rate.save(update_fields=["importo"])
+        self.rate.formula_importo = "7.50"
+        self.rate.save(update_fields=["formula_importo"])
         service = ServizioSpedizione.objects.create(
             corriere="Corriere", nome="Contrassegno", attivo=True, contrassegno_carta=True, contrassegno_assegno=True,
         )
-        TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, importo=Decimal("7.50"))
+        TariffaSpedizione.objects.create(servizio=service, zona=self.rate.zona, formula_importo="7.50")
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
         }

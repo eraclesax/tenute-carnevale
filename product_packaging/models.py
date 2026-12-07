@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models.functions import Coalesce
 from django_countries.fields import CountryField
 
+from .tariff_formula import evaluate_formula, validate_formula
+
 
 class Confezione(models.Model):
     nome = models.CharField(max_length=150)
@@ -141,15 +143,25 @@ class TariffaSpedizione(models.Model):
         help_text="Lascia vuoto per non applicare un limite di volume. Il valore indicato è escluso.",
         validators=[MinValueValidator(Decimal("0.000001"))],
     )
-    fino_a_pesovolumetrico = models.DecimalField(
-        "limite di peso volumetrico (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
-        help_text="Lascia vuoto per non applicare un limite di peso volumetrico. Il valore indicato è escluso.",
-        validators=[MinValueValidator(Decimal("0.001"))],
-    )
-    importo = models.DecimalField(
-        "tariffa netta in EUR", max_digits=10, decimal_places=2, null=True, blank=True,
-        help_text="Importo IVA esclusa. Obbligatorio per i servizi manuali. Per Ecoparcel l’importo proviene dal preventivo.",
+    pesovolumetrico_min = models.DecimalField(
+        "peso volumetrico minimo (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
+        help_text="Estremo incluso. Lascia vuoto per partire da zero.",
         validators=[MinValueValidator(0)],
+    )
+    pesovolumetrico_max = models.DecimalField(
+        "peso volumetrico massimo (kg)", max_digits=8, decimal_places=3, null=True, blank=True,
+        help_text="Estremo incluso. Lascia vuoto per non applicare un massimo.",
+        validators=[MinValueValidator(0)],
+    )
+    formula_importo = models.CharField(
+        "formula della tariffa netta in EUR", max_length=255, blank=True,
+        help_text=(
+            "Importo IVA esclusa. Usa +, -, *, / e parentesi. "
+            "p = peso in kg, v = volume in cm³, pv = peso volumetrico in kg. "
+            "Senza coefficiente, pv coincide con p. Usa il punto per i decimali. "
+            "Esempi: 100 + pv * 25 oppure 9.50. Per Ecoparcel lascia vuoto."
+        ),
+        validators=[validate_formula],
     )
 
     class Meta:
@@ -161,17 +173,24 @@ class TariffaSpedizione(models.Model):
                 "servizio", "zona",
                 Coalesce("fino_a_kg", Decimal("0")),
                 Coalesce("fino_a_cm3", Decimal("0")),
-                Coalesce("fino_a_pesovolumetrico", Decimal("0")),
+                Coalesce("pesovolumetrico_min", Decimal("0")),
+                Coalesce("pesovolumetrico_max", Decimal("-1")),
                 name="tariffa_unica_per_limiti",
             ),
             models.CheckConstraint(
-                condition=(models.Q(fino_a_kg__gt=0) | models.Q(fino_a_kg__isnull=True)) & models.Q(importo__gte=0),
+                condition=models.Q(fino_a_kg__gt=0) | models.Q(fino_a_kg__isnull=True),
                 name="tariffa_spedizione_valida",
             ),
             models.CheckConstraint(
                 condition=(
                     (models.Q(fino_a_cm3__gt=0) | models.Q(fino_a_cm3__isnull=True))
-                    & (models.Q(fino_a_pesovolumetrico__gt=0) | models.Q(fino_a_pesovolumetrico__isnull=True))
+                    & (models.Q(pesovolumetrico_min__gte=0) | models.Q(pesovolumetrico_min__isnull=True))
+                    & (models.Q(pesovolumetrico_max__gte=0) | models.Q(pesovolumetrico_max__isnull=True))
+                    & (
+                        models.Q(pesovolumetrico_max__gte=models.F("pesovolumetrico_min"))
+                        | models.Q(pesovolumetrico_max__isnull=True)
+                        | models.Q(pesovolumetrico_min__isnull=True)
+                    )
                 ),
                 name="tariffa_limiti_volumetrici_validi",
             ),
@@ -180,10 +199,16 @@ class TariffaSpedizione(models.Model):
     def clean(self):
         super().clean()
         service = getattr(self, "servizio", None)
-        if service is not None and not service.ecoparcel_live_rates and self.importo is None:
-            raise ValidationError({"importo": "Inserisci la tariffa in EUR per il servizio manuale."})
+        errors = {}
+        if service is not None and not service.ecoparcel_live_rates and not self.formula_importo:
+            errors["formula_importo"] = "Inserisci la formula della tariffa per il servizio manuale."
+        if self.pesovolumetrico_min is not None and self.pesovolumetrico_max is not None:
+            if self.pesovolumetrico_min > self.pesovolumetrico_max:
+                errors["pesovolumetrico_max"] = "Il massimo deve essere maggiore o uguale al minimo."
+        if errors:
+            raise ValidationError(errors)
 
-    @property
-    def importo_con_carburante(self):
-        """Restituisce il costo base maggiorato del supplemento percentuale, prima dell’arrotondamento."""
-        return self.importo * (1 + self.servizio.fuel_surcharge / Decimal("100"))
+    def importo_con_carburante(self, *, peso, volume, peso_volumetrico):
+        """Calcola la tariffa netta della spedizione con il supplemento carburante."""
+        base = evaluate_formula(self.formula_importo, p=peso, v=volume, pv=peso_volumetrico)
+        return base * (1 + self.servizio.fuel_surcharge / Decimal("100"))

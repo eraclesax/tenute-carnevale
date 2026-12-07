@@ -429,10 +429,10 @@ ECOPARCEL_SHIPPER_DETAILS='{"country":"IT","company":"Esempio SRL","contact_name
 ```
 
 In Django Admin, attiva **Preventivo Ecoparcel** sul servizio e configura
-**Prodotti ammessi** e le zone coperte. Lascia vuoto **Tariffa netta in EUR**.
+**Prodotti ammessi** e le zone coperte. Lascia vuoto **Formula della tariffa netta in EUR**.
 Scegli **Punto di deposito → domicilio** oppure **Domicilio → domicilio**,
 il tipo di collo e gli eventuali servizi aggiuntivi. Per i servizi manuali
-**Tariffa netta in EUR** resta obbligatoria.
+**Formula della tariffa netta in EUR** resta obbligatoria.
 
 Il checkout invia i dati di spedizione e tutti i colli in una sola bozza.
 Ecoparcel richiede CAP, email e telefono del destinatario. L’importo viene
