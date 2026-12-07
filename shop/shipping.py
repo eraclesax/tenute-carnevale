@@ -2,6 +2,7 @@ import logging
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 
+from django.core.exceptions import ValidationError
 from django.db.models import Count, Exists, F, OuterRef, Q
 
 from product_packaging.ecoparcel import EcoparcelError
@@ -41,7 +42,9 @@ def shipping_quotes(country, lines, packing):
     )
     rates = TariffaSpedizione.objects.filter(
         zona__paesi__paese=country, servizio__attivo=True, servizio__ecoparcel_live_rates=False,
-        importo__isnull=False,
+    ).exclude(formula_importo="").filter(
+        Q(fino_a_kg__gt=weight) | Q(fino_a_kg__isnull=True),
+        Q(fino_a_cm3__gt=volume) | Q(fino_a_cm3__isnull=True),
     ).annotate(
         allowed_count=Count("servizio__prodotti_ammessi"),
         matching_count=Count("servizio__prodotti_ammessi", filter=Q(servizio__prodotti_ammessi__in=product_ids)),
@@ -49,21 +52,28 @@ def shipping_quotes(country, lines, packing):
         Q(allowed_count=0) | Q(matching_count=len(product_ids)),
     ).select_related("servizio").order_by(
         "servizio_id", F("fino_a_kg").asc(nulls_last=True), F("fino_a_cm3").asc(nulls_last=True),
-        F("fino_a_pesovolumetrico").asc(nulls_last=True), "pk",
+        F("pesovolumetrico_max").asc(nulls_last=True),
+        F("pesovolumetrico_min").desc(nulls_last=True), "pk",
     )
     eligible = {}
     for rate in rates:
-        if rate.fino_a_kg is not None and weight >= rate.fino_a_kg:
-            continue
-        if rate.fino_a_cm3 is not None and volume >= rate.fino_a_cm3:
+        if rate.servizio_id in eligible:
             continue
         coefficient = rate.servizio.coefficiente_pesovolumetrico
-        if coefficient and rate.fino_a_pesovolumetrico is not None:
-            # Confronta senza dividere per evitare di arrotondare il peso volumetrico alla soglia.
-            limit = rate.fino_a_pesovolumetrico
-            if weight >= limit or volume >= limit * coefficient:
-                continue
-        eligible.setdefault(rate.servizio_id, rate)
+        # Confronta la parte volumetrica senza divisione per conservare le soglie esatte.
+        maximum = rate.pesovolumetrico_max
+        minimum = rate.pesovolumetrico_min
+        if maximum is not None and (weight > maximum or (coefficient and volume > maximum * coefficient)):
+            continue
+        if minimum is not None and weight < minimum and (not coefficient or volume < minimum * coefficient):
+            continue
+        volumetric_weight = max(weight, volume / coefficient) if coefficient else weight
+        try:
+            amount = rate.importo_con_carburante(peso=weight, volume=volume, peso_volumetrico=volumetric_weight)
+        except ValidationError as exc:
+            logger.warning("Tariffa di spedizione %s non calcolabile: %s", rate.pk, exc.message)
+            continue
+        eligible[rate.servizio_id] = ShippingQuote(rate.servizio, amount, f"manual:{rate.pk}")
     return eligible.values()
 
 
@@ -82,10 +92,7 @@ def eligible_ecoparcel_services(country, lines):
 
 def checkout_shipping_quotes(country, lines, packing, checkout, *, services=(), submitted_method="", submitted_point=""):
     """Quota corriere e locker e aggiorna la bozza selezionata prima della conferma."""
-    quotes = [
-        ShippingQuote(rate.servizio, rate.importo_con_carburante, f"manual:{rate.pk}")
-        for rate in shipping_quotes(country, lines, packing)
-    ]
+    quotes = list(shipping_quotes(country, lines, packing))
     selected_parts = submitted_method.split(":")
     selected_id = selected_parts[1] if len(selected_parts) == 5 and selected_parts[0] == "ecoparcel" else ""
     for service in services:
