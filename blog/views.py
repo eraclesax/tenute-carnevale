@@ -1,3 +1,5 @@
+import traceback
+
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, F, Q
@@ -10,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from config.reactions import reaction_visitor
 from mail.notifications import notify_feedback
+from logger.utils import add_log
 
 from .forms import CommentoForm, PostFilterForm
 from .models import Post, PostLike, PostShare
@@ -24,16 +27,21 @@ class PostList(PublishedPosts, ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        self.filters = PostFilterForm(self.request.GET)
-        posts = super().get_queryset().annotate(
-            comment_count=Count("commenti", filter=Q(commenti__approvato=True)),
-        )
-        self.filters.is_valid()
-        if topic := self.filters.cleaned_data.get("topic"):
-            posts = posts.filter(topic=topic)
-        if date := self.filters.cleaned_data.get("date"):
-            posts = posts.filter(published_at__date=date)
-        return posts
+        try:
+            self.filters = PostFilterForm(self.request.GET)
+            posts = super().get_queryset().annotate(
+                comment_count=Count("commenti", filter=Q(commenti__approvato=True)),
+            )
+            self.filters.is_valid()
+            if topic := self.filters.cleaned_data.get("topic"):
+                posts = posts.filter(topic=topic)
+            if date := self.filters.cleaned_data.get("date"):
+                posts = posts.filter(published_at__date=date)
+            return posts
+        except Exception as e:
+            msg = "Exception in PostList.get_queryset"
+            add_log(level=4,user=self.request.user, custom_message=msg,request=self.request,exception=traceback.format_exc())
+            raise(e)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(filters=self.filters, **kwargs)
