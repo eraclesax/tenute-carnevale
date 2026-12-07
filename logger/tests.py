@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import RequestFactory, TestCase
 from django.urls import resolve, reverse
@@ -32,3 +34,21 @@ class RequestLogTests(TestCase):
                       log.web_request.get, log.web_request.post, log.web_request.cookies):
             self.assertNotIn("private-", value or "")
         self.assertIsNone(add_log(level=1))
+
+    def test_blog_exception_creates_one_log_with_class_and_method(self):
+        self.client.raise_request_exception = False
+        with patch("blog.views.PostFilterForm", side_effect=ValueError("private-error")):
+            response = self.client.get(reverse("blog:list"))
+        self.assertEqual(response.status_code, 500)
+        log = Logger.objects.get()
+        self.assertEqual(log.custom_message, "Exception in blog.views.PostList.get_queryset (ValueError)")
+        self.assertIn("blog.views.PostList.get_queryset", log.exception)
+        self.assertNotIn("private-error", log.exception)
+
+    def test_error_response_without_exception_is_logged(self):
+        response = self.client.get(reverse("blog:like", args=["example"]))
+        self.assertEqual(response.status_code, 405)
+        log = Logger.objects.get()
+        self.assertEqual(log.custom_message, "HTTP 405 in blog.views.like_post")
+        self.assertEqual(log.level, 3)
+        self.assertIsNone(log.exception)

@@ -1,6 +1,8 @@
 import logging
+from pathlib import Path
 
 from django.conf import settings
+from django.core.exceptions import DisallowedHost
 from django.db import transaction
 
 from config.geoip import parse_ip
@@ -33,6 +35,33 @@ def add_log(level, message=None, user=None, custom_message=None, request=None, e
         return None
 
 
+def log_view_exception(request, exception, *, level=4):
+    """Registra il punto d’origine e lo stack senza il testo dell’eccezione né i dati dei frame."""
+    stack = []
+    application_name = None
+    name = type(exception).__name__
+    tb = exception.__traceback__
+    while tb is not None:
+        frame = tb.tb_frame
+        code = frame.f_code
+        module = frame.f_globals.get("__name__", "")
+        name = f"{module}.{code.co_qualname}" if module else code.co_qualname
+        path = Path(code.co_filename)
+        if path.is_relative_to(settings.BASE_DIR):
+            relative = path.relative_to(settings.BASE_DIR)
+            if relative.parts[0] == module.partition(".")[0]:
+                application_name = name
+        stack.append(f"{path.name}:{tb.tb_lineno} in {name}")
+        tb = tb.tb_next
+
+    return add_log(
+        level=level,
+        request=request,
+        custom_message=f"Exception in {application_name or name} ({type(exception).__name__})",
+        exception="\n".join(stack),
+    )
+
+
 def save_request_metadata(request):
     """Estrae i metadati della richiesta HTTP e restituisce il record WebRequest salvato."""
     address = parse_ip(getattr(request, "client_ip", request.META.get("REMOTE_ADDR")))
@@ -40,8 +69,12 @@ def save_request_metadata(request):
     match = getattr(request, "resolver_match", None)
     route = (match.route if match else "") or ""
     user = getattr(request, "user", None)
+    try:
+        host = request.get_host()[:1000]
+    except DisallowedHost:
+        host = ""
     return WebRequest.objects.create(
-        host=request.get_host()[:1000],
+        host=host,
         path=route[:1000],
         method=request.method[:50],
         uri=route[:2000],

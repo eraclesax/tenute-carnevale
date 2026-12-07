@@ -1,4 +1,3 @@
-import logging
 from decimal import Decimal
 from uuid import uuid4
 
@@ -23,6 +22,7 @@ from django_countries.fields import Country
 from accounts.address_book import address_values, save_order_address
 from accounts.forms import BILLING_ADDRESS_FIELDS
 from config.reactions import reaction_visitor
+from logger.utils import log_view_exception
 from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
@@ -38,9 +38,6 @@ from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_ord
 from .shipping import checkout_shipping_quotes, eligible_ecoparcel_services
 from .shipping_vat import merchandise_weights, packing_weights, shipping_vat_quote, vat_multiplier
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
-
-
-logger = logging.getLogger(__name__)
 
 
 def priced_products(request, products):
@@ -563,7 +560,7 @@ def process_payment(request, order, method):
         try:
             stripe_url = start_checkout(order)
         except stripe.StripeError as exc:
-            logger.warning("Errore Stripe Checkout per l’ordine %s (%s).", order.reference, type(exc).__name__)
+            log_view_exception(request, exc)
             messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
         else:
             if stripe_url:

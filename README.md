@@ -199,7 +199,11 @@ FULL_URL=http://127.0.0.1:8000/
 - **Log.** `LOG_TYPE` accetta `CONSOLE` o `FILE`. Con `FILE`, indica il
   percorso scrivibile in `LOG_FILE` (predefinito `debug.log` nella radice).
   `LOG_LEVEL` regola il logging Python/Django e `CLOG_LEVEL` quello salvato
-  dall'app Logger.
+  dall'app Logger. Le eccezioni delle viste riportano modulo, classe e metodo
+  ricavati dallo stack. Le risposte HTTP 4xx sono registrate come avvisi e le
+  5xx come errori. Il registro applicativo conserva la struttura della route
+  ed esclude il corpo della richiesta, la query string e il testo originale
+  delle eccezioni.
 - **Database.** `DB_IS_SQLITE=True` usa il file locale `db.sqlite3`.
   Con `False` Django usa PostgreSQL e legge `DB_NAME`, `DB_USER`,
   `DB_PASSWORD`, `DB_HOST` e `DB_PORT`.

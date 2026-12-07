@@ -62,6 +62,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'logger.middlewares.CurrentUserMiddleware',
+    'logger.middlewares.ErrorMiddleware',
     'django.middleware.security.SecurityMiddleware',
     "config.geoip.ClientGeoIPMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -69,8 +71,6 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'logger.middlewares.CurrentUserMiddleware',
-    'logger.middlewares.ErrorMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]

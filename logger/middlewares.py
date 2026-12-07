@@ -1,6 +1,8 @@
 from contextvars import ContextVar
-from traceback import extract_tb
-from pathlib import Path
+from inspect import unwrap
+
+from django.core.exceptions import BadRequest, PermissionDenied, SuspiciousOperation
+from django.http import Http404
 
 from django.utils.deprecation import MiddlewareMixin
 
@@ -30,15 +32,27 @@ class CurrentUserMiddleware:
 
 class ErrorMiddleware(MiddlewareMixin):
     def process_exception(self, request, exception):
-        """Registra l’eccezione e i metadati della richiesta, lasciando a Django la gestione della risposta."""
+        """Registra l’eccezione della vista prima che Django produca la risposta."""
+        from .utils import log_view_exception
+
+        expected = isinstance(exception, (Http404, PermissionDenied, BadRequest, SuspiciousOperation))
+        log_view_exception(request, exception, level=3 if expected else 4)
+        request._view_exception_logged = True
+
+    def process_response(self, request, response):
+        """Registra anche le risposte HTTP di errore restituite senza un’eccezione."""
         from .utils import add_log
 
-        stack = "\n".join(
-            f"{Path(frame.filename).name}:{frame.lineno} in {frame.name}"
-            for frame in extract_tb(exception.__traceback__)
-        )
+        if response.status_code < 400 or getattr(request, "_view_exception_logged", False):
+            return response
+
+        match = getattr(request, "resolver_match", None)
+        callback = match.func if match else None
+        view = getattr(callback, "view_class", None) or unwrap(callback)
+        name = f"{view.__module__}.{view.__qualname__}" if hasattr(view, "__qualname__") else "richiesta senza vista"
         add_log(
-            level=4, request=request,
-            custom_message=f"{type(exception).__name__}: errore durante la richiesta",
-            exception=stack,
+            level=4 if response.status_code >= 500 else 3,
+            request=request,
+            custom_message=f"HTTP {response.status_code} in {name}",
         )
+        return response
