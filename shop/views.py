@@ -24,12 +24,9 @@ from accounts.address_book import address_values, save_order_address
 from accounts.forms import BILLING_ADDRESS_FIELDS
 from config.reactions import reaction_visitor
 from mail.notifications import notify_feedback
-from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.packing import cheapest_packing, packing_cost
 
-from .ecoparcel_drafts import (
-    discard_alternative_drafts, locker_points, quote_draft, remove_unused_drafts, select_delivery_point,
-)
+from .ecoparcel_drafts import discard_alternative_drafts
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import (
     EcoparcelDraft,
@@ -363,68 +360,6 @@ def checkout(request):
         messages.error(request, _("Controlla i dati di spedizione evidenziati prima di continuare."))
     return render(request, "shop/checkout.html", {**page_context, "form": form})
 
-def confirm_ecoparcel_quote(request, checkout, rate, lines, packing):
-    """Conferma la tariffa selezionata o salva il nuovo prezzo e richiede un altro passaggio."""
-    review = checkout.get("ecoparcel_review", {})
-    if review.get("source") != rate.source_key:
-        review = {}
-    pending_delete = review.get("discard_id")
-    if pending_delete:
-        removed, failed = remove_unused_drafts(EcoparcelDraft.objects.filter(
-            pk=pending_delete, checkout_reference=checkout["reference"],
-        ))
-        if failed:
-            raise EcoparcelError("Eliminazione della bozza precedente non confermata.")
-
-    draft = quote_draft(rate.service, checkout, lines, packing, mode=rate.mode, refresh=True)
-    points, point_id = [], ""
-    if rate.mode.endswith("_to_locker"):
-        requested_point = request.POST.get("locker_point") or review.get("point_id")
-        if requested_point or draft.amount == rate.amount:
-            points = locker_points(draft)
-            if not points:
-                remove_unused_drafts(EcoparcelDraft.objects.filter(pk=draft.pk))
-                raise EcoparcelError("Nessun punto di ritiro compatibile con la bozza.")
-            point = next((point for point in points if point["id"] == requested_point), None)
-            if point:
-                point_id = point["id"]
-                select_delivery_point(draft, point)
-                draft.refresh_from_db()
-
-    if draft.amount is None:
-        remove_unused_drafts(EcoparcelDraft.objects.filter(pk=draft.pk))
-        raise EcoparcelError("Il nuovo prezzo Ecoparcel non è disponibile.")
-    price_changed = draft.amount != rate.amount
-    needs_point = rate.mode.endswith("_to_locker") and not point_id
-    if not price_changed and not needs_point:
-        return draft
-
-    review = {
-        "source": rate.source_key,
-        "amount": str(draft.amount),
-        "point_id": point_id,
-        "points": points if not price_changed or point_id else [],
-        "payment": request.POST.get("payment", ""),
-        "shipping_notes": request.POST.get("shipping_notes", ""),
-    }
-    if price_changed:
-        removed, failed = remove_unused_drafts(EcoparcelDraft.objects.filter(pk=draft.pk))
-        if failed:
-            review["discard_id"] = draft.pk
-        messages.warning(
-            request,
-            _("Il prezzo della spedizione per il CAP %(postcode)s è diverso dal preventivo. "
-              "Controlla il nuovo totale e conferma di nuovo l’ordine.") % {
-                "postcode": checkout["details"]["shipping_postal_code"],
-            },
-        )
-    else:
-        messages.info(request, _("Scegli un punto di ritiro per confermare l’ordine."))
-    checkout["ecoparcel_review"] = review
-    request.session["checkout_draft"] = checkout
-    return None
-
-
 @never_cache
 @require_http_methods(["GET", "POST"])
 def checkout_shipping(request):
@@ -457,9 +392,11 @@ def checkout_shipping(request):
     vat_breakdowns = {}
     payments = {}
     services = list(eligible_ecoparcel_services(country, lines)) if packing else []
-    defer_quotes = request.method == "GET" and request.GET.get("preventivi") != "1" and bool(services) and not draft.get("ecoparcel_review")
+    defer_quotes = request.method == "GET" and request.GET.get("preventivi") != "1" and bool(services)
     rates, ecoparcel_missing_fields = checkout_shipping_quotes(
         country, lines, packing, draft, services=() if defer_quotes else services,
+        submitted_method=request.POST.get("method", ""),
+        submitted_point=request.POST.get("locker_point", ""),
     )
     shipping_labels = {}
     weights = merchandise_weights(lines, context["packing_net_by_rate"])
@@ -486,7 +423,7 @@ def checkout_shipping(request):
         payments.update((method, PAYMENT_LABELS[method]) for method in available)
         label = str(service)
         if rate.mode:
-            destination = _("Consegna a un locker") if rate.mode.endswith("_to_locker") else _("Consegna a domicilio")
+            destination = _("Consegna a un locker") if rate.points else _("Consegna a domicilio")
             label = f"{label} · {destination}"
         shipping_labels[key] = label
         quote_details[key] = {
@@ -495,11 +432,10 @@ def checkout_shipping(request):
         }
         vat_breakdowns[key] = shipping_vat
 
-    review = draft.get("ecoparcel_review", {})
-    source = request.POST.get("method", "").rsplit(":", 2)[0] if request.method == "POST" else review.get("source")
-    initial_method = next((key for key, rate in quotes.items() if rate.source_key == source), "")
-    if not initial_method and len(quotes) == 1:
-        initial_method = next(iter(quotes))
+    initial_method = next(iter(quotes)) if len(quotes) == 1 else ""
+    if request.method == "POST":
+        source = request.POST.get("method", "").rsplit(":", 2)[0]
+        initial_method = next((key for key, rate in quotes.items() if rate.source_key == source), initial_method)
     initial_payments = quote_details[initial_method]["payments"] if initial_method else []
     form = ShippingMethodForm(
         request.POST if request.method == "POST" else None,
@@ -510,10 +446,7 @@ def checkout_shipping(request):
         payment_choices=list(payments.items()),
         initial={
             "method": initial_method,
-            "payment": review.get("payment") if review.get("payment") in initial_payments else (
-                initial_payments[0] if len(initial_payments) == 1 else ""
-            ),
-            "shipping_notes": review.get("shipping_notes", ""),
+            "payment": initial_payments[0] if len(initial_payments) == 1 else "",
         },
     )
     if request.method == "POST":
@@ -522,23 +455,15 @@ def checkout_shipping(request):
             rate = quotes[form.cleaned_data["method"]]
             payment = form.cleaned_data["payment"]
             quote = quote_details[form.cleaned_data["method"]]
+            if rate.points and not rate.delivery_point_id:
+                form.add_error("method", _("Seleziona un locker disponibile."))
+                valid = False
             if payment and payment not in quote["payments"]:
                 form.add_error("payment", _("Seleziona un metodo di pagamento disponibile."))
                 valid = False
             elif not payment and quote["payments"]:
                 form.add_error("payment", form.fields["payment"].error_messages["required"])
                 valid = False
-        ecoparcel_draft = None
-        if valid and rate.mode:
-            try:
-                ecoparcel_draft = confirm_ecoparcel_quote(request, draft, rate, lines, packing)
-            except EcoparcelError as exc:
-                logger.info("Conferma Ecoparcel non riuscita: %s", exc)
-                form.add_error(None, _("Impossibile confermare questa spedizione. Riprova o scegli un altro metodo."))
-                valid = False
-            else:
-                if ecoparcel_draft is None:
-                    return redirect("shop:checkout_shipping")
         if valid:
             try:
                 with transaction.atomic():
@@ -559,10 +484,10 @@ def checkout_shipping(request):
                         "subtotal": context["subtotal"],
                     })
                     if created:
-                        if ecoparcel_draft and not EcoparcelDraft.objects.filter(
-                            pk=ecoparcel_draft.pk, retained=False, amount=rate.amount,
-                            fingerprint=ecoparcel_draft.fingerprint,
-                            delivery_point=ecoparcel_draft.delivery_point,
+                        if rate.draft_id and not EcoparcelDraft.objects.filter(
+                            pk=rate.draft_id, retained=False, amount=rate.amount, fingerprint=rate.draft_fingerprint,
+                        ).filter(
+                            Q(delivery_point__id=rate.delivery_point_id) if rate.points else Q(),
                         ).update(order=order, retained=True):
                             raise OrderStockChanged
                         deduct_order_stock(lines)
@@ -581,8 +506,6 @@ def checkout_shipping(request):
                         notify_store(order, config)
                         transaction.on_commit(lambda: discard_alternative_drafts(order.reference), robust=True)
             except OrderStockChanged:
-                if ecoparcel_draft:
-                    remove_unused_drafts(EcoparcelDraft.objects.filter(pk=ecoparcel_draft.pk))
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
                 return redirect("shop:cart")
             request.session["checkout_order"] = str(order.reference)

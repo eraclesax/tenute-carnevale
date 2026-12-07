@@ -1646,20 +1646,3 @@ msgstr "Back to the homepage"
 
 msgid "Percorso di navigazione"
 msgstr "Breadcrumb"
-
-#, python-format
-msgid ""
-"Il prezzo della spedizione per il CAP %(postcode)s è diverso dal preventivo."
-" Controlla il nuovo totale e conferma di nuovo l’ordine."
-msgstr ""
-"The shipping cost for postal code %(postcode)s differs from the quote. "
-"Review the new total and confirm your order again."
-
-msgid "Scegli un punto di ritiro per confermare l’ordine."
-msgstr "Choose a pickup point to confirm your order."
-
-msgid ""
-"Impossibile confermare questa spedizione. Riprova o scegli un altro metodo."
-msgstr ""
-"We couldn’t confirm this shipment. Try again or choose another shipping "
-"method."

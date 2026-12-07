@@ -434,24 +434,24 @@ Scegli **Punto di deposito → domicilio** oppure **Domicilio → domicilio**,
 il tipo di collo e gli eventuali servizi aggiuntivi. Per i servizi manuali
 **Tariffa netta in EUR** resta obbligatoria.
 
-La pagina di spedizione carica in secondo piano i prezzi del preventivo
-rapido. Per più colli somma le quotazioni dei singoli colli, riutilizzando
-la risposta per colli di peso e dimensioni uguali. Le eventuali alternative
-manuali restano selezionabili. Configurale su servizi di altri corrieri per
-evitare due prezzi per Ecoparcel.
-
-Alla conferma, il checkout invia i dati del destinatario e tutti i colli
-in un'unica bozza. Ecoparcel richiede CAP, email e telefono. Se cambia il
-prezzo, Django elimina la bozza, mostra il nuovo totale per il CAP indicato
-e richiede una nuova conferma. Per la consegna a un locker, Ecoparcel
-richiede una bozza per elencare i punti compatibili. Il cliente vede la
-mappa dopo il primo invio della selezione e può completare l'ordine dopo
-aver scelto un punto di ritiro. L'origine configurata sul servizio vale
-sia per la consegna a domicilio sia per la consegna a un locker.
+Il checkout invia i dati di spedizione e tutti i colli in una sola bozza.
+Ecoparcel richiede CAP, email e telefono del destinatario. L’importo viene
+ricontrollato prima di creare l’ordine. Le eventuali alternative manuali
+rimangono selezionabili se il preventivo Ecoparcel è indisponibile. Configura
+queste tariffe su servizi di altri corrieri per evitare due prezzi per Ecoparcel. Le tratte
+che richiedono una dichiarazione doganale non ancora compilata non sono quotate.
 
 Nella scheda dell’ordine trovi il riferimento `TC-WEB-…`. La scelta del punto
 di deposito, la conferma, il pagamento e la richiesta di ritiro si gestiscono
 dal portale Ecoparcel. Django invia sempre `confirm_and_pay: false`.
+
+Dopo l'apertura della pagina di spedizione, il checkout carica in secondo
+piano le bozze per consegna a domicilio e ritiro a un locker. L'origine
+configurata sul servizio (domicilio o punto di deposito) vale per entrambe.
+L'opzione locker compare quando Ecoparcel restituisce punti compatibili con
+la bozza. La mappa OpenStreetMap mostra la posizione del punto quando
+Ecoparcel fornisce le coordinate. Il checkout salva la scelta solo dopo aver
+ricontrollato punto e prezzo.
 
 Quando Django registra l'ordine, elimina le bozze delle opzioni scartate.
 Un ordine Ecoparcel conserva la bozza selezionata. Un ordine con un altro

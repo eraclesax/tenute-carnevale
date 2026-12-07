@@ -1643,20 +1643,3 @@ msgstr "Tilbage til forsiden"
 
 msgid "Percorso di navigazione"
 msgstr "Brødkrummesti"
-
-#, python-format
-msgid ""
-"Il prezzo della spedizione per il CAP %(postcode)s è diverso dal preventivo."
-" Controlla il nuovo totale e conferma di nuovo l’ordine."
-msgstr ""
-"Fragtprisen for postnummer %(postcode)s afviger fra tilbuddet. Kontrollér "
-"det nye beløb, og bekræft din ordre igen."
-
-msgid "Scegli un punto di ritiro per confermare l’ordine."
-msgstr "Vælg et afhentningssted for at bekræfte din ordre."
-
-msgid ""
-"Impossibile confermare questa spedizione. Riprova o scegli un altro metodo."
-msgstr ""
-"Forsendelsen kunne ikke bekræftes. Prøv igen, eller vælg en anden "
-"leveringsmetode."

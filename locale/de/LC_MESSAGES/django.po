@@ -1680,20 +1680,3 @@ msgstr "Zurück zur Startseite"
 
 msgid "Percorso di navigazione"
 msgstr "Brotkrumennavigation"
-
-#, python-format
-msgid ""
-"Il prezzo della spedizione per il CAP %(postcode)s è diverso dal preventivo."
-" Controlla il nuovo totale e conferma di nuovo l’ordine."
-msgstr ""
-"Die Versandkosten für die Postleitzahl %(postcode)s weichen vom Angebot ab. "
-"Prüfen Sie den neuen Gesamtbetrag und bestätigen Sie Ihre Bestellung erneut."
-
-msgid "Scegli un punto di ritiro per confermare l’ordine."
-msgstr "Wählen Sie eine Abholstelle, um Ihre Bestellung zu bestätigen."
-
-msgid ""
-"Impossibile confermare questa spedizione. Riprova o scegli un altro metodo."
-msgstr ""
-"Diese Sendung konnte nicht bestätigt werden. Versuchen Sie es erneut oder "
-"wählen Sie eine andere Versandart."
