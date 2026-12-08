@@ -531,3 +531,30 @@ questo indirizzo per i canonical, gli URL `hreflang` e la sitemap. Dopo la
 pubblicazione, invia `/sitemap.xml` in Google Search Console. `/robots.txt`
 indica dove si trova la sitemap. Carrello, checkout, account e ricerca
 interna espongono `noindex` e restano fuori dalla sitemap.
+
+### Immagini nel testo del blog
+
+Apri un articolo in Django Admin e aggiungi i file nella sezione
+**Immagini nel testo**. Usa **Salva e continua le modifiche** per ottenere
+l'URL e il codice HTML da copiare nel punto desiderato del testo, anche nelle
+traduzioni. Sostituisci la didascalia e scrivi un testo alternativo nell'attributo
+`alt` se la foto trasmette informazioni utili.
+
+```html
+<figure class="image-wrap image-right">
+  <img src="/media/blog/articles/vigneto.jpg" alt="Filari di Aglianico a Barile">
+  <figcaption>I vigneti in autunno.</figcaption>
+</figure>
+```
+
+- `image-block` interrompe il flusso del testo. Abbinala a `image-left`,
+  `image-center` o `image-right` per scegliere l'allineamento.
+- `image-wrap image-left` e `image-wrap image-right` fanno scorrere il testo
+  accanto alla figura su desktop. Su smartphone la figura resta nel flusso
+  della pagina. Per una figura centrata usa `image-block image-center`.
+
+Nel corpo degli articoli, il filtro `blog_article_html` usa il profilo HTML
+standard della libreria nh3, che comprende anche tabelle, citazioni,
+`details` e `summary`. Le immagini con didascalia usano `figure` e
+`figcaption`. Le estensioni al profilo sono in
+`pages/templatetags/editorial_text.py`.

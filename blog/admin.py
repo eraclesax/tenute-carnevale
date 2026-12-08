@@ -1,13 +1,35 @@
 from django.contrib import admin
+from django.utils.html import escape, format_html
 
 from config.translation_admin import LocalizedContentAdmin
 
-from .models import Commento, Post, Topic
+from .models import Commento, Post, PostImage, Topic
 
 
 @admin.register(Topic)
 class TopicAdmin(LocalizedContentAdmin):
     prepopulated_fields = {"slug": ("name",)}
+
+
+class PostImageInline(admin.StackedInline):
+    model = PostImage
+    extra = 0
+    fields = ("image", "html_snippet")
+    readonly_fields = ("html_snippet",)
+
+    @admin.display(description="HTML da copiare nel testo")
+    def html_snippet(self, image):
+        """Genera un esempio di figura con l’URL del file caricato."""
+        if image is None or not image.pk:
+            return "Salva l’articolo per ottenere l’indirizzo dell’immagine e il codice HTML."
+        snippet = format_html(
+            '<figure class="image-block image-center">\n'
+            '  <img src="{}" alt="">\n'
+            '  <figcaption>Didascalia</figcaption>\n'
+            '</figure>',
+            image.image.url,
+        )
+        return format_html('<textarea readonly rows="4" cols="72">{}</textarea>', escape(snippet))
 
 
 @admin.register(Post)
@@ -19,6 +41,7 @@ class PostAdmin(LocalizedContentAdmin):
     search_fields = ("title", "body")
     readonly_fields = ("likes", "shares")
     filter_horizontal = ("related_posts",)
+    inlines = (PostImageInline,)
 
 
 @admin.register(Commento)

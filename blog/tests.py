@@ -1,8 +1,14 @@
+from io import BytesIO
+from tempfile import TemporaryDirectory
+
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
+
+from PIL import Image
 
 from .models import Commento, Post, Topic
 
@@ -35,6 +41,44 @@ class PublicBlogTests(TestCase):
         self.assertNotContains(response, draft.title)
         self.assertEqual(list(response.context["related_posts"]), [related])
         self.assertContains(self.client.get(related.get_absolute_url()), post.get_absolute_url())
+
+    def test_article_body_keeps_figures_and_standard_html_but_filters_unsafe_markup(self):
+        post = Post.objects.get(slug="cantinando-barile")
+        Post.objects.filter(pk=post.pk).update(body_it=(
+            '<figure class="image-wrap image-right unknown"><img src="/media/blog/articles/vigna.png" '
+            'alt="Vigna" onerror="unsafeEvent()"><figcaption>Filari di Aglianico</figcaption></figure>'
+            '<details><summary>Approfondimento</summary><p>Testo</p></details>'
+            '<table><tr><td>Barile</td></tr></table>'
+            '<img src="javascript:unsafeURL()"><script>unsafeScript()</script>'
+        ))
+        response = self.client.get(post.get_absolute_url())
+        self.assertContains(response, 'class="image-wrap image-right"')
+        self.assertContains(response, 'src="/media/blog/articles/vigna.png"')
+        self.assertContains(response, '<figcaption>Filari di Aglianico</figcaption>')
+        self.assertContains(response, '<summary>Approfondimento</summary>')
+        self.assertContains(response, '<td>Barile</td>')
+        for unwanted in ("unknown", "unsafeEvent", "unsafeURL", "unsafeScript"):
+            self.assertNotContains(response, unwanted)
+
+    def test_editor_can_upload_an_image_and_copy_its_url_from_the_article_admin(self):
+        self.client.force_login(get_user_model().objects.create_superuser("editor"))
+        post = Post.objects.get(slug="cantinando-barile")
+        url = reverse("admin:blog_post_change", args=[post.pk])
+        png = BytesIO()
+        Image.new("RGB", (4, 3)).save(png, format="PNG")
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            response = self.client.post(url, {
+                "slug": post.slug, "title_it": post.title, "body_it": post.body,
+                "body_images-TOTAL_FORMS": 1, "body_images-INITIAL_FORMS": 0,
+                "body_images-0-image": SimpleUploadedFile("vigna.png", png.getvalue(), "image/png"),
+                "_continue": "1",
+            })
+            self.assertRedirects(response, url)
+            image = post.body_images.get()
+            self.assertTrue(image.image.storage.exists(image.image.name))
+            page = self.client.get(url)
+            self.assertContains(page, image.image.url)
+            self.assertContains(page, "image-block image-center")
 
     def test_comment_moderation(self):
         post = Post.objects.get(slug="cantinando-barile")

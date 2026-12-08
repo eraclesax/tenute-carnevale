@@ -952,3 +952,31 @@ main:has(.product-detail) { background: #fff; }
 .related-post h3 { margin: .7rem 0 .35rem; }
 .related-post img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .related-post .blog-read { margin-top: .5rem; }
+
+.blog-article-body { display: flow-root; }
+.blog-article-body figure { margin: 1.5rem auto; }
+.blog-article-body figcaption { margin-top: .5rem; color: #675e54; font-size: .9rem; }
+.blog-article-body :is(.image-block, .image-wrap) {
+  display: block;
+  clear: both;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.5rem auto;
+}
+.blog-article-body .image-left { margin-inline: 0 auto; }
+.blog-article-body .image-center { margin-inline: auto; }
+.blog-article-body .image-right { margin-inline: auto 0; }
+@media (min-width: 46rem) {
+  .blog-article-body .image-wrap.image-left {
+    float: left;
+    clear: left;
+    max-width: 45%;
+    margin: .35rem 1.5rem 1rem 0;
+  }
+  .blog-article-body .image-wrap.image-right {
+    float: right;
+    clear: right;
+    max-width: 45%;
+    margin: .35rem 0 1rem 1.5rem;
+  }
+}

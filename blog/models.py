@@ -47,6 +47,19 @@ class Post(models.Model):
         return reverse("pages:legacy_post", args=[self.slug])
 
 
+class PostImage(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="body_images")
+    image = models.ImageField("file immagine", upload_to="blog/articles/")
+
+    class Meta:
+        ordering = ("pk",)
+        verbose_name = "immagine nel testo"
+        verbose_name_plural = "immagini nel testo"
+
+    def __str__(self):
+        return self.image.name
+
+
 class PostLike(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True)

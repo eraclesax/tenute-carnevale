@@ -5,7 +5,7 @@
   <h1>{{ post.title }}</h1>
   <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}{% if post.topic %} · <a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% endif %}</p>
   {% if post.image %}<img src="{{ post.image.url }}" alt="">{% endif %}
-  <div class="editorial-text">{{ post.body|editorial_html }}</div>
+  <div class="editorial-text blog-article-body">{{ post.body|blog_article_html }}</div>
   {% url 'blog:like' post.slug as like_url %}
   {% url 'blog:share' post.slug as share_url %}
   {% include "reactions.html" with likes=post.likes shares=post.shares detail_url=post.get_absolute_url %}
