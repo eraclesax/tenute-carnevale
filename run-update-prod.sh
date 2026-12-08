@@ -25,3 +25,6 @@ fi
 "$venv_dir/bin/python" -m pip install --upgrade -r requirements.txt
 "$venv_dir/bin/python" manage.py migrate --noinput
 "$venv_dir/bin/python" manage.py collectstatic --noinput
+
+sudo systemctl restart tenute-carnevale.service
+sudo systemctl restart nginx.service
