@@ -21,6 +21,21 @@ class PublicBlogTests(TestCase):
         self.assertEqual(self.client.get(post.get_absolute_url()).status_code, 404)
         self.assertEqual(self.client.get(reverse("blog:detail", args=[post.slug])).status_code, 404)
 
+    def test_related_posts_show_only_published_articles_and_exclude_the_current_post(self):
+        post = Post.objects.get(slug="cantinando-barile")
+        draft = Post.objects.create(title="Correlato in bozza", slug="correlato-in-bozza")
+        related = Post.objects.create(title="Correlato pubblico", slug="correlato-pubblico", published_at=timezone.now())
+        post.related_posts.add(post, draft)
+        self.assertNotContains(self.client.get(post.get_absolute_url()), "Potrebbe anche interessarti")
+
+        post.related_posts.add(related)
+        response = self.client.get(post.get_absolute_url())
+        self.assertContains(response, "Potrebbe anche interessarti")
+        self.assertContains(response, related.get_absolute_url())
+        self.assertNotContains(response, draft.title)
+        self.assertEqual(list(response.context["related_posts"]), [related])
+        self.assertContains(self.client.get(related.get_absolute_url()), post.get_absolute_url())
+
     def test_comment_moderation(self):
         post = Post.objects.get(slug="cantinando-barile")
         url = post.get_absolute_url()

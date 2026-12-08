@@ -18,6 +18,7 @@ class PostAdmin(LocalizedContentAdmin):
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "body")
     readonly_fields = ("likes", "shares")
+    filter_horizontal = ("related_posts",)
 
 
 @admin.register(Commento)

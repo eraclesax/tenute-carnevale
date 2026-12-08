@@ -19,6 +19,7 @@ class Post(models.Model):
     slug = models.SlugField(unique=True, max_length=220)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     topic = models.ForeignKey(Topic, null=True, blank=True, on_delete=models.SET_NULL, related_name="posts")
+    related_posts = models.ManyToManyField("self", verbose_name="articoli correlati", blank=True)
     likes = models.PositiveIntegerField("mi piace", default=0, editable=False)
     shares = models.PositiveIntegerField("condivisioni", default=0, editable=False)
     excerpt = models.TextField("estratto", blank=True)

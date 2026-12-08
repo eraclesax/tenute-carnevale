@@ -31,33 +31,35 @@
     <a class="brand" href="{% url 'pages:home' %}" aria-label="Tenute Carnevale">{% include 'pages/logo.html' %}</a>
     <nav id="primary-nav" aria-label="{% translate 'Menu principale' %}">
       <div class="nav-items">
-        <a href="{% url 'pages:home' %}">Home</a>
-        <details class="nav-group"><summary>{% translate "Prodotti" %}</summary><div class="nav-submenu">
-          <a href="{% url 'pages:wine' %}">Aglianico del Vulture Carnevale</a>
-          <a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine “don Felice”" %}</a>
-        </div></details>
-        <a href="{% url 'shop:catalog' %}">Shop</a>
-        <details class="nav-group"><summary>{% translate "Chi siamo" %}</summary><div class="nav-submenu">
-          <a href="{% url 'pages:territory' %}">{% translate "Il Territorio" %}</a>
-          <a href="{% url 'pages:about' %}">{% translate "L’Azienda" %}</a>
-          <a href="{% url 'pages:certificates' %}">{% translate "Certificati" %}</a>
-          <a href="{% url 'pages:contact' %}">{% translate "Contatti" %}</a>
-        </div></details>
-        <a href="{% url 'blog:list' %}">Blog</a>
-        {% if user.is_authenticated %}
-          <details class="nav-group nav-account"><summary>{% translate "Il mio account" %}</summary><div class="nav-submenu">
-            <a href="{% url 'accounts:profile' %}">{% translate "Informazioni account" %}</a>
-            <a href="{% url 'accounts:addresses' %}">{% translate "Indirizzi" %}</a>
-            <a href="{% url 'accounts:orders' %}">{% translate "Ordini" %}</a>
-            <form method="post" action="{% url 'accounts:logout' %}">
-              {% csrf_token %}
-              <button type="submit" class="nav-logout">{% translate "Esci" %}</button>
-            </form>
+        <div class="nav-links">
+          <a href="{% url 'pages:home' %}">Home</a>
+          <details class="nav-group"><summary>{% translate "Prodotti" %}</summary><div class="nav-submenu">
+            <a href="{% url 'pages:wine' %}">Aglianico del Vulture Carnevale</a>
+            <a href="{% url 'pages:oil' %}">{% translate "Olio Extra Vergine “don Felice”" %}</a>
           </div></details>
-        {% else %}
-          {% url 'accounts:login' as login_url %}
-          <a href="{{ login_url }}{% if request.path and request.path != login_url %}?next={{ request.get_full_path|urlencode:'' }}{% endif %}">{% translate "Accedi" %}</a>
-        {% endif %}
+          <a href="{% url 'shop:catalog' %}">Shop</a>
+          <details class="nav-group"><summary>{% translate "Chi siamo" %}</summary><div class="nav-submenu">
+            <a href="{% url 'pages:territory' %}">{% translate "Il Territorio" %}</a>
+            <a href="{% url 'pages:about' %}">{% translate "L’Azienda" %}</a>
+            <a href="{% url 'pages:certificates' %}">{% translate "Certificati" %}</a>
+            <a href="{% url 'pages:contact' %}">{% translate "Contatti" %}</a>
+          </div></details>
+          <a href="{% url 'blog:list' %}">Blog</a>
+          {% if user.is_authenticated %}
+            <details class="nav-group nav-account"><summary>{% translate "Il mio account" %}</summary><div class="nav-submenu">
+              <a href="{% url 'accounts:profile' %}">{% translate "Informazioni account" %}</a>
+              <a href="{% url 'accounts:addresses' %}">{% translate "Indirizzi" %}</a>
+              <a href="{% url 'accounts:orders' %}">{% translate "Ordini" %}</a>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-logout">{% translate "Esci" %}</button>
+              </form>
+            </div></details>
+          {% else %}
+            {% url 'accounts:login' as login_url %}
+            <a href="{{ login_url }}{% if request.path and request.path != login_url %}?next={{ request.get_full_path|urlencode:'' }}{% endif %}">{% translate "Accedi" %}</a>
+          {% endif %}
+        </div>
         {% get_available_languages as available_languages %}
         {% if request %}
           <form class="language-switch" aria-label="{% translate 'Lingua' %}" method="post" action="{% url 'set_language' %}">

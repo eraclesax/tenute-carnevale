@@ -1650,3 +1650,6 @@ msgstr "Breadcrumb"
 msgid ""
 "Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."
 msgstr "The contact form is temporarily unavailable. Please try again later."
+
+msgid "Potrebbe anche interessarti"
+msgstr "You might also like"

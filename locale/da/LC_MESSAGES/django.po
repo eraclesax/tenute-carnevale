@@ -1647,3 +1647,6 @@ msgstr "Brødkrummesti"
 msgid ""
 "Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."
 msgstr "Kontaktformularen er midlertidigt utilgængelig. Prøv igen senere."
+
+msgid "Potrebbe anche interessarti"
+msgstr "Det kunne også interessere dig"

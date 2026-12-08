@@ -1686,3 +1686,6 @@ msgid ""
 msgstr ""
 "Das Kontaktformular ist vorübergehend nicht verfügbar. Bitte versuchen Sie "
 "es später erneut."
+
+msgid "Potrebbe anche interessarti"
+msgstr "Das könnte Sie auch interessieren"

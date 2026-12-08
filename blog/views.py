@@ -44,6 +44,9 @@ class PostDetail(PublishedPosts, DetailView):
         context = super().get_context_data(**kwargs)
         if "comment_form" not in context:
             context["comment_form"] = CommentoForm()
+        context["related_posts"] = self.object.related_posts.filter(
+            published_at__lte=timezone.now(),
+        ).exclude(pk=self.object.pk)
         context["comments"] = self.object.commenti.filter(approvato=True)
         context["liked"] = has_liked(self.request, self.object, reaction_visitor(self.request))
         return context

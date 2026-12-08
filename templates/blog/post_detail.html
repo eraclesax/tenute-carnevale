@@ -26,6 +26,21 @@
       <button>{% translate "Invia commento" %}</button>
     </form>
   </section>
+  {% if related_posts %}
+    <section class="detail-section blog-related" aria-labelledby="related-posts-title">
+      <h2 id="related-posts-title">{% translate "Potrebbe anche interessarti" %}</h2>
+      <div class="related-posts">
+        {% for related_post in related_posts %}
+          <article class="related-post">
+            {% if related_post.image %}<img src="{{ related_post.image.url }}" alt="" loading="lazy">{% endif %}
+            <h3>{{ related_post.title }}</h3>
+            <time datetime="{{ related_post.published_at|date:'c' }}">{{ related_post.published_at|date:"j F Y" }}</time>
+            <div><a class="button blog-read" href="{{ related_post.get_absolute_url }}">{% translate "Vai all’articolo" %}</a></div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 </article>{% endblock %}
 
 {% block scripts %}
