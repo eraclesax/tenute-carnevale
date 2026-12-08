@@ -21,7 +21,9 @@
           <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
           <div class="blog-meta">
             <span>{% if post.author %}{{ post.author.get_full_name|default:post.author.get_username }}{% else %}{% translate "Autore non indicato" %}{% endif %}</span>
+             · 
             <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>
+             · 
             {% if post.topic %}<a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% else %}<span>{% translate "Senza argomento" %}</span>{% endif %}
           </div>
           <div class="blog-metrics">

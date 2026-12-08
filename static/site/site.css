@@ -600,7 +600,7 @@ legend { padding-inline: .35rem; font-weight: 600; }
   gap: .3rem .85rem;
   font-size: .92rem;
 }
-.blog-meta > * + *::before { content: "·"; margin-inline-end: .85rem; }
+/*.blog-meta > * + *::before { content: "·"; margin-inline-end: .85rem; }*/
 .blog-metrics { margin-top: .65rem; color: #684715; }
 .blog-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; }
 .blog-read.button { color: #745011; border-color: var(--gold); background: transparent; }
