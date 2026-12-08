@@ -1,5 +1,6 @@
 import logging
 from pathlib import Path
+from traceback import TracebackException
 
 from django.conf import settings
 from django.core.exceptions import DisallowedHost
@@ -29,15 +30,19 @@ def add_log(level, message=None, user=None, custom_message=None, request=None, e
                 fields["message"] = LoggerMessage.objects.filter(pk=message).first()
             if request is not None:
                 fields["web_request"] = save_request_metadata(request)
-            return Logger.objects.create(**fields)
+            log = Logger.objects.create(**fields)
+            if request is not None and level >= REV_LOGGER_LEVEL["WARNING"]:
+                from mail.notifications import notify_request_error
+
+                transaction.on_commit(lambda: notify_request_error(log), robust=True)
+            return log
     except Exception:
         fallback_logger.error("Impossibile scrivere nel registro applicativo.")
         return None
 
 
 def log_view_exception(request, exception, *, level=4):
-    """Registra il punto d’origine e lo stack senza il testo dell’eccezione né i dati dei frame."""
-    stack = []
+    """Registra il punto d’origine e il traceback completo, senza acquisire le variabili locali."""
     application_name = None
     name = type(exception).__name__
     tb = exception.__traceback__
@@ -51,14 +56,13 @@ def log_view_exception(request, exception, *, level=4):
             relative = path.relative_to(settings.BASE_DIR)
             if relative.parts[0] == module.partition(".")[0]:
                 application_name = name
-        stack.append(f"{path.name}:{tb.tb_lineno} in {name}")
         tb = tb.tb_next
 
     return add_log(
         level=level,
         request=request,
         custom_message=f"Exception in {application_name or name} ({type(exception).__name__})",
-        exception="\n".join(stack),
+        exception="".join(TracebackException.from_exception(exception, capture_locals=False).format()),
     )
 
 
