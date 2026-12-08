@@ -83,7 +83,7 @@ class MailTests(TestCase):
 
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-    ADMINS=[("Admin", "moderazione@example.com")],
+    ADMINS=[("Admin", "unused@example.com")],
 )
 class FeedbackNotificationTests(TestCase):
     def test_admin_groups_settings(self):
@@ -102,7 +102,7 @@ class FeedbackNotificationTests(TestCase):
         feedback = {"nome_utente": "Maria", "email": "maria@example.com", "descrizione": "Grazie!"}
         review = {**feedback, "action": "review", "rating": 5}
 
-        prefs = NotificationSettings.objects.create(email_on_comment=True)
+        prefs = NotificationSettings.objects.create(email_on_comment=True, feedback_email="moderazione@example.com")
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(post.get_absolute_url(), feedback)
             self.client.post(product.get_absolute_url(), review)

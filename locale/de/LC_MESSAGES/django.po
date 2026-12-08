@@ -1680,3 +1680,9 @@ msgstr "Zurück zur Startseite"
 
 msgid "Percorso di navigazione"
 msgstr "Brotkrumennavigation"
+
+msgid ""
+"Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."
+msgstr ""
+"Das Kontaktformular ist vorübergehend nicht verfügbar. Bitte versuchen Sie "
+"es später erneut."

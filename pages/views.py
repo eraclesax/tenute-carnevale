@@ -13,6 +13,7 @@ from django.utils.translation import get_language_from_path, override
 from django.views.i18n import set_language
 from django.utils.translation import gettext as _
 
+from mail.notifications import store_notification_email
 from mail.utils import deliver_mail
 
 from .forms import ContactForm
@@ -41,14 +42,19 @@ def certificate_download(request, pk):
 def contact(request):
     form = ContactForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        data = form.cleaned_data
-        deliver_mail(
-            "Contatto dal sito Tenute Carnevale",
-            f"{data['name']}\n{data['email']}\n\n{data['message']}",
-            [settings.CONTACT_EMAIL], reply_to=data["email"], after_commit=True,
-        )
-        messages.success(request, _("Grazie per averci scritto."))
-        return redirect("pages:contact")
+        recipient = store_notification_email()
+        if not recipient:
+            form.add_error(None, _("Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."))
+        else:
+            data = form.cleaned_data
+            deliver_mail(
+                "Contatto dal sito Tenute Carnevale",
+                f"{data['name']}\n{data['email']}\n\n{data['message']}",
+                [recipient], reply_to=data["email"], after_commit=True,
+            )
+            messages.success(request, _("Grazie per averci scritto."))
+            return redirect("pages:contact")
+
     return render(request, "pages/contatti.html", {"form": form})
 
 

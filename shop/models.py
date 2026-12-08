@@ -420,7 +420,6 @@ class OrderSettings(models.Model):
     stripe_enabled = models.BooleanField("Stripe Checkout attivo", default=False)
     bank_transfer_iban = models.CharField("IBAN", max_length=34, blank=True)
     bank_transfer_beneficiary = models.CharField("intestatario del conto", max_length=200, blank=True)
-    notification_email = models.EmailField("email per gli avvisi", blank=True)
     auto_accept_orders = models.BooleanField("accetta gli ordini automaticamente", default=True)
 
     class Meta:

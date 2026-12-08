@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 
+from mail.models import NotificationSettings
 from shop.models import Order, Product
 
 from .models import ItalianLocality
@@ -102,8 +103,9 @@ class CustomerAreaTests(TestCase):
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.email, "new@example.com")
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", CONTACT_EMAIL="shop@example.com")
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", CONTACT_EMAIL="public@example.com")
     def test_order_request_is_delivered_for_order_owner(self):
+        NotificationSettings.objects.create(store_email="shop@example.com")
         order = Order.objects.create(user=self.customer, shipping_cost=5, subtotal=20, shipping_notes="Suonare")
         url = reverse("accounts:order_detail", args=[order.reference])
         page = self.client.get(url)

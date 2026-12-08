@@ -4,17 +4,22 @@ from django.conf import settings
 from django.urls import reverse
 
 from .models import NotificationSettings
-from .utils import admin_recipients, deliver_mail
+from .utils import deliver_mail
 
 
 def notify_feedback(preference, subject, body):
-    """Accoda l’avviso agli amministratori se la preferenza richiesta è attiva."""
-    if not NotificationSettings.objects.filter(pk=1, **{preference: True}).exists():
-        return
+    """Accoda l’avviso quando il tipo di notifica ha un destinatario configurato."""
+    email = NotificationSettings.objects.filter(pk=1, **{preference: True}).values_list(
+        "feedback_email", flat=True,
+    ).first()
+    if email:
+        deliver_mail(subject, body, [email], after_commit=True)
 
-    recipients = admin_recipients()
-    if recipients:
-        deliver_mail(subject, body, recipients, after_commit=True)
+
+def store_notification_email():
+    """Restituisce il destinatario configurato per ordini e comunicazioni al negozio."""
+    return NotificationSettings.objects.filter(pk=1).values_list("store_email", flat=True).first() or ""
+
 
 def notify_request_error(log):
     """Invia al destinatario configurato un collegamento al log della richiesta."""

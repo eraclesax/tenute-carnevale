@@ -44,7 +44,8 @@ class MailAdmin(admin.ModelAdmin):
 @admin.register(NotificationSettings)
 class NotificationSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
-        (None, {"fields": ("email_on_comment", "email_on_review")}),
+        ("Commenti e recensioni", {"fields": ("feedback_email", "email_on_comment", "email_on_review")}),
+        ("Nuovi ordini e avvisi al negozio", {"fields": ("store_email",)}),
         ("Avvisi sugli errori", {"fields": (("error_email", "error_level"),)}),
         ("Social nelle email", {"fields": ("instagram_url", "facebook_url")}),
     )

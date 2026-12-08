@@ -6,7 +6,8 @@ from django.utils.formats import number_format
 from django.utils.translation import gettext as _, override
 
 from mail.models import NotificationSettings
-from mail.utils import admin_recipients, deliver_mail
+from mail.notifications import store_notification_email
+from mail.utils import deliver_mail
 
 from .models import Order
 
@@ -80,10 +81,10 @@ def notify_customer(order, *, payment_received=False):
         )
 
 
-def notify_store(order, config):
+def notify_store(order):
     """Programma l’avviso di nuovo ordine all’indirizzo configurato per il negozio."""
-    recipients = [config.notification_email] if config.notification_email else admin_recipients()
-    if recipients:
+    recipient = store_notification_email()
+    if recipient:
         locality = " ".join(filter(None, (order.shipping_postal_code, order.shipping_city, order.shipping_region)))
         address = "\n".join(filter(None, (
             f"{order.shipping_first_name} {order.shipping_last_name}".strip(),
@@ -104,7 +105,7 @@ def notify_store(order, config):
             details.append(("Note di spedizione", order.shipping_notes))
         deliver_mail(
             "Nuovo ordine · Tenute Carnevale", f"Ordine {order.code} ricevuto.",
-            recipients, reference=order.code, after_commit=True, details=details,
+            [recipient], reference=order.code, after_commit=True, details=details,
             action_url=urljoin(settings.FULL_URL, reverse("admin:shop_order_change", args=[order.pk])),
             action_label="Apri l’ordine in Django Admin",
         )

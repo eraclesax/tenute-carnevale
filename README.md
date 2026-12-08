@@ -144,11 +144,14 @@ La conferma della tariffa salva un ordine **Ricevuto**, con indirizzi,
 righe, prezzi e spedizione copiati come valori. Il listino per paese
 non è ancora applicato al subtotale.
 
-In **Shop → Impostazioni ordini e pagamenti** puoi attivare il bonifico con
-IBAN e intestatario, scegliere se accettare automaticamente i nuovi ordini e
-indicare un destinatario per gli avvisi. Senza un indirizzo dedicato, gli
-avvisi vanno a `ADMINS` oppure ai superutenti attivi con email. Il bonifico
-parte disattivato e l'accettazione automatica è la modalità iniziale.
+In **Impostazioni → Ordini e pagamenti** puoi attivare il bonifico con IBAN
+e intestatario e scegliere se accettare automaticamente i nuovi ordini.
+In **Impostazioni → Notifiche** configura i destinatari per commenti e
+recensioni e per gli avvisi al negozio. Quest’ultimo riceve anche i messaggi
+dal modulo Contatti e le richieste dei clienti sui loro ordini. Se manca
+il destinatario del negozio, i due moduli mostrano un messaggio di
+indisponibilità. Il bonifico parte disattivato e l'accettazione automatica
+è la modalità iniziale.
 
 L'email iniziale conferma l'accettazione automatica o la ricezione in attesa
 di revisione. Se la revisione è manuale, accetta l'ordine dall'admin prima di

@@ -1646,3 +1646,7 @@ msgstr "Back to the homepage"
 
 msgid "Percorso di navigazione"
 msgstr "Breadcrumb"
+
+msgid ""
+"Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."
+msgstr "The contact form is temporarily unavailable. Please try again later."

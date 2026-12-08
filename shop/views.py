@@ -500,7 +500,7 @@ def checkout_shipping(request):
                         if draft.get("save_address") and request.user.is_authenticated:
                             save_order_address(request.user, order)
                         notify_customer(order)
-                        notify_store(order, config)
+                        notify_store(order)
                         transaction.on_commit(lambda: discard_alternative_drafts(order.reference), robust=True)
             except OrderStockChanged:
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))

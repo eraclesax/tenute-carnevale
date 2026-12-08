@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -13,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.translation import gettext as _
 
+from mail.notifications import store_notification_email
 from mail.utils import deliver_mail
 from shop.models import Order
 
@@ -155,13 +155,17 @@ def order_detail(request, reference):
     order = get_object_or_404(request.user.orders.prefetch_related("lines", "stripe_refunds"), reference=reference)
     form = OrderRequestForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        deliver_mail(
-            f"Richiesta per l’ordine {order.code} · Tenute Carnevale",
-            f"Ordine: {order.code}\n\n{form.cleaned_data['message']}",
-            [settings.CONTACT_EMAIL], reply_to=request.user.email or order.email, reference=order.code, after_commit=True,
-        )
-        messages.success(request, _("Richiesta ricevuta."))
-        return redirect("accounts:order_detail", reference=order.reference)
+        recipient = store_notification_email()
+        if not recipient:
+            form.add_error(None, _("Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."))
+        else:
+            deliver_mail(
+                f"Richiesta per l’ordine {order.code} · Tenute Carnevale",
+                f"Ordine: {order.code}\n\n{form.cleaned_data['message']}",
+                [recipient], reply_to=request.user.email or order.email, reference=order.code, after_commit=True,
+            )
+            messages.success(request, _("Richiesta ricevuta."))
+            return redirect("accounts:order_detail", reference=order.reference)
 
     refunded_cents = sum(refund.amount_cents for refund in order.stripe_refunds.all() if refund.status == "succeeded")
     return render(request, "accounts/order_detail.html", {

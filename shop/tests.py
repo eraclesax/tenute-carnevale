@@ -882,8 +882,9 @@ class CheckoutFormTests(TestCase):
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_receipt_review_and_admin_transition_notifications(self):
-        OrderSettings.objects.create(auto_accept_orders=False, notification_email="orders@example.com")
+        OrderSettings.objects.create(auto_accept_orders=False)
         NotificationSettings.objects.create(
+            store_email="orders@example.com",
             instagram_url="https://www.instagram.com/test-tenute/",
             facebook_url="https://www.facebook.com/test-tenute/",
         )

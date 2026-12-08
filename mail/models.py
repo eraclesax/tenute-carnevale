@@ -128,6 +128,12 @@ class NotificationSettings(models.Model):
     email_on_comment = models.BooleanField("ricevi email alla ricezione di commenti", default=False)
     email_on_review = models.BooleanField("ricevi email alla ricezione di recensioni", default=False)
 
+    feedback_email = models.EmailField("email per commenti e recensioni", blank=True)
+    store_email = models.EmailField(
+        "email per nuovi ordini e avvisi al negozio", blank=True,
+        help_text="Riceve anche i messaggi dalla pagina Contatti e le richieste dei clienti sui loro ordini.",
+    )
+
     class ErrorLevel(models.IntegerChoices):
         DISABLED = 0, "Disattivate"
         WARNING = 3, "Avvisi, errori e critici"

@@ -464,7 +464,7 @@ class OrderSettingsAdmin(admin.ModelAdmin):
             "bank_transfer_enabled", "bank_transfer_iban", "bank_transfer_beneficiary", "stripe_enabled",
         )}),
         ("Costi", {"fields": ("round_checkout_costs",)}),
-        ("Ordini e avvisi", {"fields": ("auto_accept_orders", "notification_email")}),
+        ("Ordini", {"fields": ("auto_accept_orders",)}),
     )
 
     def has_add_permission(self, request):

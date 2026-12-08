@@ -12,7 +12,7 @@ from django.utils import timezone, translation
 
 from blog.models import Post
 
-from mail.models import Mail
+from mail.models import Mail, NotificationSettings
 from shop.models import FasciaPrezzo, PrezzoProdotto, Product
 
 from .models import Certificate, RobotsSettings
@@ -224,11 +224,12 @@ class CookieNoticeTests(TestCase):
 
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-    CONTACT_EMAIL="contact@example.com",
+    CONTACT_EMAIL="public@example.com",
 )
 class ContactTests(TestCase):
     def test_valid_contact_submission_sends_email_with_visitor_as_reply_to(self):
         url = reverse("pages:contact")
+        NotificationSettings.objects.create(store_email="contact@example.com")
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(url, {
                 "name": "Mario Rossi",
