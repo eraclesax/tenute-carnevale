@@ -964,7 +964,8 @@ main:has(.product-detail) { background: #fff; }
   margin: 1.5rem auto;
 }
 .blog-article-body .image-left { margin-inline: 0 auto; }
-.blog-article-body .image-center { margin-inline: auto; }
+.blog-article-body .image-center,
+.blog-article-body figure.image-center img { margin-inline: auto; }
 .blog-article-body .image-right { margin-inline: auto 0; }
 @media (min-width: 46rem) {
   .blog-article-body .image-wrap.image-left {
