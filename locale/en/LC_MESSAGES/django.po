@@ -1712,3 +1712,43 @@ msgstr "Buy %(quantity)s units to get %(discount)s%% off."
 msgid ""
 "Raggiungi %(quantity)s unità per ottenere uno sconto di %(discount)s €."
 msgstr "Buy %(quantity)s units to get €%(discount)s off."
+
+msgid "Benvenuto su Tenute Carnevale"
+msgstr "Welcome to Tenute Carnevale"
+
+msgid ""
+"Il tuo account è stato creato. Da qui puoi consultare i tuoi ordini e "
+"gestire i tuoi dati."
+msgstr ""
+"Your account has been created. You can now view your orders and manage your "
+"details."
+
+msgid "Indirizzo email aggiornato"
+msgstr "Email address updated"
+
+msgid ""
+"L’indirizzo email del tuo account è stato modificato. Se non hai effettuato "
+"tu la modifica, contattaci."
+msgstr ""
+"The email address on your account has changed. If you did not make this "
+"change, please contact us."
+
+msgid "Dati account aggiornati"
+msgstr "Account details updated"
+
+msgid ""
+"I dati del tuo account sono stati aggiornati. Se non hai effettuato tu la "
+"modifica, contattaci."
+msgstr ""
+"Your account details have been updated. If you did not make this change, "
+"please contact us."
+
+msgid "La cancellazione del tuo account è stata completata."
+msgstr "Your account has been deleted."
+
+msgid ""
+"La password del tuo account è stata aggiornata. Se non hai effettuato tu la "
+"modifica, contattaci."
+msgstr ""
+"Your account password has been updated. If you did not make this change, "
+"please contact us."

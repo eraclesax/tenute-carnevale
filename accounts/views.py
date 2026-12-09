@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordResetConfirmView
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, JsonResponse
@@ -20,6 +20,7 @@ from .address_book import locked_address_book
 from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, OrderRequestForm, RegistrationForm, SavedAddressForm
 from .italian_addresses import italian_localities
 from .models import SavedAddress
+from .notifications import notify_account, notify_password_updated
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -33,7 +34,13 @@ def register(request):
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST":
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
+                notify_account(
+                    user.email, _("Benvenuto su Tenute Carnevale"),
+                    _("Il tuo account è stato creato. Da qui puoi consultare i tuoi ordini e gestire i tuoi dati."),
+                    profile_link=True,
+                )
             login(request, user)
             messages.success(request, _("Registrazione completata."))
             return redirect("accounts:profile")
@@ -46,13 +53,46 @@ class SignInView(LoginView):
         messages.error(self.request, _("Accesso non riuscito. Controlla i dati inseriti."))
         return super().form_invalid(form)
 
+
+class AccountPasswordChangeView(PasswordChangeView):
+    @transaction.atomic
+    def form_valid(self, form):
+        """Salva la nuova password e accoda la conferma."""
+        response = super().form_valid(form)
+        notify_password_updated(self.request.user.email)
+        return response
+
+
+class AccountPasswordResetConfirmView(PasswordResetConfirmView):
+    @transaction.atomic
+    def form_valid(self, form):
+        """Completa il reset con il token di Django e accoda la conferma."""
+        response = super().form_valid(form)
+        notify_password_updated(form.user.email)
+        return response
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
 def profile(request):
+    old_email = request.user.email
     form = AccountProfileForm(request.POST if request.method == "POST" else None, instance=request.user)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        with transaction.atomic():
+            user = form.save()
+            if "email" in form.changed_data:
+                for email in dict.fromkeys((old_email, user.email)):
+                    notify_account(
+                        email, _("Indirizzo email aggiornato"),
+                        _("L’indirizzo email del tuo account è stato modificato. Se non hai effettuato tu la modifica, contattaci."),
+                    )
+            elif {"first_name", "last_name"}.intersection(form.changed_data):
+                notify_account(
+                    user.email, _("Dati account aggiornati"),
+                    _("I dati del tuo account sono stati aggiornati. Se non hai effettuato tu la modifica, contattaci."),
+                    profile_link=True,
+                )
         messages.success(request, _("Informazioni account aggiornate."))
         return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"form": form})
@@ -63,7 +103,10 @@ def profile(request):
 @require_http_methods(["GET", "POST"])
 def delete_account(request):
     if request.method == "POST":
-        request.user.delete()
+        email = request.user.email
+        with transaction.atomic():
+            request.user.delete()
+            notify_account(email, _("Account cancellato"), _("La cancellazione del tuo account è stata completata."))
         logout(request)
         messages.success(request, _("Account cancellato."))
         return redirect("pages:home")

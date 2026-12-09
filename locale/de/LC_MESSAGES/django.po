@@ -1749,3 +1749,43 @@ msgstr "Kaufen Sie %(quantity)s Stück für %(discount)s %% Rabatt."
 msgid ""
 "Raggiungi %(quantity)s unità per ottenere uno sconto di %(discount)s €."
 msgstr "Kaufen Sie %(quantity)s Stück für %(discount)s € Rabatt."
+
+msgid "Benvenuto su Tenute Carnevale"
+msgstr "Willkommen bei Tenute Carnevale"
+
+msgid ""
+"Il tuo account è stato creato. Da qui puoi consultare i tuoi ordini e "
+"gestire i tuoi dati."
+msgstr ""
+"Ihr Konto wurde erstellt. Sie können jetzt Ihre Bestellungen einsehen und "
+"Ihre Daten verwalten."
+
+msgid "Indirizzo email aggiornato"
+msgstr "E-Mail-Adresse aktualisiert"
+
+msgid ""
+"L’indirizzo email del tuo account è stato modificato. Se non hai effettuato "
+"tu la modifica, contattaci."
+msgstr ""
+"Die E-Mail-Adresse Ihres Kontos wurde geändert. Wenn Sie diese Änderung "
+"nicht vorgenommen haben, kontaktieren Sie uns bitte."
+
+msgid "Dati account aggiornati"
+msgstr "Kontodaten aktualisiert"
+
+msgid ""
+"I dati del tuo account sono stati aggiornati. Se non hai effettuato tu la "
+"modifica, contattaci."
+msgstr ""
+"Ihre Kontodaten wurden aktualisiert. Wenn Sie diese Änderung nicht "
+"vorgenommen haben, kontaktieren Sie uns bitte."
+
+msgid "La cancellazione del tuo account è stata completata."
+msgstr "Ihr Konto wurde gelöscht."
+
+msgid ""
+"La password del tuo account è stata aggiornata. Se non hai effettuato tu la "
+"modifica, contattaci."
+msgstr ""
+"Ihr Kontopasswort wurde aktualisiert. Wenn Sie diese Änderung nicht "
+"vorgenommen haben, kontaktieren Sie uns bitte."

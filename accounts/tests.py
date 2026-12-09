@@ -17,14 +17,18 @@ from .models import ItalianLocality
 class AccountFlowTests(TestCase):
     def test_register_logout_and_reset_password(self):
         password = "Password-di-prova-637!"
-        response = self.client.post(reverse("accounts:register"), {
-            "username": "cliente",
-            "email": "cliente@example.com",
-            "password1": password,
-            "password2": password,
-        })
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse("accounts:register"), {
+                "username": "cliente",
+                "email": "cliente@example.com",
+                "password1": password,
+                "password2": password,
+            })
         self.assertRedirects(response, reverse("accounts:profile"))
         user = get_user_model().objects.get(username="cliente")
+        self.assertEqual(mail.outbox[0].to, [user.email])
+        self.assertIn("Benvenuto", mail.outbox[0].subject)
+        self.assertIn("tenute-carnevale-email.png", mail.outbox[0].alternatives[0].content)
         self.assertTrue(user.check_password(password))
         self.assertNotEqual(user.password, password)
         self.assertEqual(self.client.get(reverse("accounts:logout")).status_code, 405)
@@ -39,18 +43,22 @@ class AccountFlowTests(TestCase):
 
         response = self.client.post(reverse("accounts:password_reset"), {"email": user.email})
         self.assertRedirects(response, reverse("accounts:password_reset_done"))
-        link = re.search(r"http://testserver(\S+)", mail.outbox[0].body).group(1)
-        html, mimetype = mail.outbox[0].alternatives[0]
+        link = re.search(r"http://testserver(\S+)", mail.outbox[1].body).group(1)
+        html, mimetype = mail.outbox[1].alternatives[0]
         self.assertEqual(mimetype, "text/html")
         self.assertIn(f'href="http://testserver{link}"', html)
         self.assertIn("tenute-carnevale-email.png", html)
         confirmation_url = self.client.get(link).url
         new_password = "Nuova-password-459!"
-        response = self.client.post(confirmation_url, {
-            "new_password1": new_password,
-            "new_password2": new_password,
-        })
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(confirmation_url, {
+                "new_password1": new_password,
+                "new_password2": new_password,
+            })
         self.assertRedirects(response, reverse("accounts:password_reset_complete"))
+        self.assertIn("Password aggiornata", mail.outbox[2].subject)
+        self.assertNotIn(new_password, mail.outbox[2].body)
+        self.assertIn("tenute-carnevale-email.png", mail.outbox[2].alternatives[0].content)
         self.assertTrue(self.client.login(username=user.username, password=new_password))
 
 
@@ -93,13 +101,17 @@ class CustomerAreaTests(TestCase):
         self.other = get_user_model().objects.create_user("altro")
         self.client.force_login(self.customer)
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_profile_requires_current_password_for_email_changes(self):
         url = reverse("accounts:profile")
         fields = {"first_name": "Mario", "last_name": "Rossi", "email": "new@example.com"}
         self.assertContains(self.client.post(url, fields), "Inserisci la password attuale")
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.email, "old@example.com")
-        self.assertRedirects(self.client.post(url, {**fields, "current_password": "test-pass-123"}), url)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(url, {**fields, "current_password": "test-pass-123"}), url)
+        self.assertEqual([message.to for message in mail.outbox], [["old@example.com"], ["new@example.com"]])
+        self.assertTrue(all(message.alternatives[0].mimetype == "text/html" for message in mail.outbox))
         self.customer.refresh_from_db()
         self.assertEqual(self.customer.email, "new@example.com")
 
@@ -121,6 +133,7 @@ class CustomerAreaTests(TestCase):
         self.client.force_login(self.other)
         self.assertEqual(self.client.post(url, {"message": "Test"}).status_code, 404)
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_delete_account_requires_post_and_preserves_orders(self):
         order = Order.objects.create(
             user=self.customer, email=self.customer.email, shipping_cost=5, subtotal=20,
@@ -129,7 +142,11 @@ class CustomerAreaTests(TestCase):
         url = reverse("accounts:delete_account")
         self.assertContains(self.client.get(url), "Conferma la cancellazione")
         self.assertTrue(get_user_model().objects.filter(pk=customer_id).exists())
-        self.assertRedirects(self.client.post(url), reverse("pages:home"))
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(url), reverse("pages:home"))
+        self.assertEqual(mail.outbox[0].to, ["old@example.com"])
+        self.assertIn("Account cancellato", mail.outbox[0].subject)
+        self.assertIn("tenute-carnevale-email.png", mail.outbox[0].alternatives[0].content)
         self.assertFalse(get_user_model().objects.filter(pk=customer_id).exists())
         self.assertNotIn("_auth_user_id", self.client.session)
         order.refresh_from_db()
