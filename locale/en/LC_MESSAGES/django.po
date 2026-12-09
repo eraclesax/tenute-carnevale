@@ -1702,3 +1702,13 @@ msgstr "Offer unlocked"
 
 msgid "Prossima promozione"
 msgstr "Next offer"
+
+#, python-format
+msgid ""
+"Raggiungi %(quantity)s unità per ottenere uno sconto del %(discount)s%%."
+msgstr "Buy %(quantity)s units to get %(discount)s%% off."
+
+#, python-format
+msgid ""
+"Raggiungi %(quantity)s unità per ottenere uno sconto di %(discount)s €."
+msgstr "Buy %(quantity)s units to get €%(discount)s off."

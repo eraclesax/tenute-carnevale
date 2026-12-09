@@ -1,7 +1,6 @@
 {% load i18n l10n %}
 {% if item.offer_tiers %}
-  <div class="product-promotion-tiers" data-promotion-tiers data-unit-price="{{ item.unit_price|unlocalize }}"
-       data-unit-label="{% translate 'Prezzo unitario' %}" data-total-label="{% translate 'Totale prodotti' %}">
+  <div class="product-promotion-tiers" data-promotion-tiers data-unit-price="{{ item.unit_price|unlocalize }}">
     <div aria-live="polite">
       <p class="product-price">
         <span data-original-price{% if item.offer_price is not None %} hidden{% endif %}>{{ item.unit_price|floatformat:2 }} €</span>

@@ -27,7 +27,7 @@ from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
 from promotions.models import CouponUse
-from promotions.services import choose_promotions, decorate_products
+from promotions.services import add_cart_promotion_details, choose_promotions, decorate_products
 
 from .ecoparcel_drafts import discard_alternative_drafts
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
@@ -253,6 +253,7 @@ def cart(request):
     context = cart_context(request)
     if request.session.get("cart_prices", {}) != context["prices"]:
         request.session["cart_prices"] = context["prices"]
+    add_cart_promotion_details(context["lines"], context["applied_promotions"])
     return render(request, "shop/cart.html", context)
 
 
