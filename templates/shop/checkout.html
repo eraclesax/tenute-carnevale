@@ -35,7 +35,7 @@
     {% if form.save_address %}<p>{{ form.save_address }} {{ form.save_address.label_tag }}</p>{% endif %}
     <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
     {% for offer in applied_promotions %}
-      <p class="promotion-price">{{ offer.promotion.name }} · −{{ offer.amount|floatformat:2 }} €<br>
+      <p class="promotion-price">{% include "promotions/decoration.html" with promotion=offer.promotion %}{{ offer.promotion.name }} · −{{ offer.amount|floatformat:2 }} €<br>
         {% include "promotions/countdown.html" with promotion=offer.promotion %}</p>
     {% endfor %}
     <button type="submit">{% translate "Vai ai metodi di spedizione" %}</button>

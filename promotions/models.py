@@ -32,6 +32,14 @@ class Promotion(models.Model):
         PERCENT = "percent", "Percentuale"
         FIXED = "fixed", "Importo fisso in euro"
 
+    class Theme(models.TextChoices):
+        STANDARD = "standard", "Standard"
+        CHRISTMAS = "christmas", "Natale"
+
+    theme = models.CharField(
+        "tema grafico", max_length=12, choices=Theme.choices, default=Theme.STANDARD,
+        help_text="Personalizza l’aspetto della promozione nello shop, nel carrello e al checkout.",
+    )
     name = models.CharField("nome", max_length=180)
     kind = models.CharField("tipo", choices=Kind.choices, max_length=12, default=Kind.AUTOMATIC)
     discount_type = models.CharField("sconto", choices=Discount.choices, max_length=8, default=Discount.PERCENT)

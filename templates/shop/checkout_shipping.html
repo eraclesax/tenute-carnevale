@@ -65,7 +65,7 @@
         <dd class="shipping-money">{{ subtotal|floatformat:2 }} €</dd>
       </div>
       {% for offer in applied_promotions %}
-        <div><dt>{{ offer.promotion.name }} · {% include "promotions/countdown.html" with promotion=offer.promotion %}</dt>
+        <div><dt>{% include "promotions/decoration.html" with promotion=offer.promotion %}{{ offer.promotion.name }} · {% include "promotions/countdown.html" with promotion=offer.promotion %}</dt>
           <dd class="shipping-money">−{{ offer.amount|floatformat:2 }} €</dd></div>
       {% endfor %}
       <div>

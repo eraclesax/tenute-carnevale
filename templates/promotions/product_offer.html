@@ -1,7 +1,7 @@
 {% load i18n %}
 {% if item.offer_promotion %}
-  <div class="promotion-price">
-    <strong>{{ item.offer_promotion.name }}</strong>
+  <div class="promotion-price{% if item.offer_promotion.theme == 'christmas' %} promotion-christmas-card{% endif %}">
+    <strong>{% include "promotions/decoration.html" with promotion=item.offer_promotion %}{{ item.offer_promotion.name }}</strong>
     {% if item.offer_price is not None %}
       <p class="product-price"><del>{{ item.unit_price|floatformat:2 }} €</del> {{ item.offer_price|floatformat:2 }} €</p>
     {% else %}

@@ -14,7 +14,7 @@
             <aside class="purchase-summary">
               <p><strong>{% translate "Subtotale prodotti" %} {{ subtotal }} €</strong></p>
               {% for offer in applied_promotions %}
-                <p class="promotion-price">{{ offer.promotion.name }} · −{{ offer.amount|floatformat:2 }} €<br>
+                <p class="promotion-price">{% include "promotions/decoration.html" with promotion=offer.promotion %}{{ offer.promotion.name }} · −{{ offer.amount|floatformat:2 }} €<br>
                   {% include "promotions/countdown.html" with promotion=offer.promotion %}</p>
               {% endfor %}
               {% if applied_promotions %}

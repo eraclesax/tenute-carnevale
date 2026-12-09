@@ -1012,3 +1012,36 @@ main:has(.product-detail) { background: #fff; }
 
 .cart-discounted-total { color: #23643b; }
 .cart-promotion-hint { margin: .25rem 0; color: var(--wine); font-size: .9rem; }
+
+.promotion-christmas-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  margin-inline-end: .4em;
+  border-radius: 50%;
+  color: #ffe6aa;
+  background: #35523d;
+  vertical-align: baseline;
+}
+.promotion-christmas-card {
+  padding: .55rem .65rem;
+  border: 1px solid #e6d3ac;
+  border-radius: .45rem;
+  background: #fff8e9;
+}
+.promotion-christmas-tier {
+  --christmas-tier-bg: linear-gradient(110deg, #fffaf0, #f8edda);
+  border-inline-start-color: #772f3e;
+  border-radius: .35rem;
+  padding-inline-end: 2rem;
+  background:
+    radial-gradient(circle at 90% 20%, #d2a44c 0 2px, transparent 3px),
+    radial-gradient(circle at 95% 38%, #a34a55 0 2px, transparent 3px),
+    radial-gradient(circle at 92% 63%, #688068 0 2px, transparent 3px),
+    var(--christmas-tier-bg);
+}
+.promotion-christmas-tier.promotion-tier-reached {
+  --christmas-tier-bg: #edf5ee;
+  border-inline-start-color: #23643b;
+}

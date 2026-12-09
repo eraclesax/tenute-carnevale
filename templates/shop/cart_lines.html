@@ -19,6 +19,7 @@
         {% if editable and line.next_promotion %}
           {% with next=line.next_promotion %}
             <p class="cart-promotion-hint">
+              {% include "promotions/decoration.html" with promotion=next.promotion %}
               {% if next.promotion.discount_type == 'percent' %}
                 {% blocktranslate with quantity=next.quantity discount=next.promotion.value|floatformat:"-2" %}Raggiungi {{ quantity }} unità per ottenere uno sconto del {{ discount }}%.{% endblocktranslate %}
               {% else %}

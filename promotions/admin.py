@@ -50,8 +50,8 @@ class CouponAdmin(admin.ModelAdmin):
 
 @admin.register(Promotion)
 class PromotionAdmin(admin.ModelAdmin):
-    list_display = ("name", "kind", "active", "starts_at", "ends_at")
-    list_filter = ("kind", "active")
+    list_display = ("name", "kind", "theme", "active", "starts_at", "ends_at")
+    list_filter = ("kind", "theme", "active")
     autocomplete_fields = ("products",)
     readonly_fields = ("generate_link",)
 
