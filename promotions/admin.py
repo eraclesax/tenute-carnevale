@@ -75,7 +75,7 @@ class PromotionAdmin(admin.ModelAdmin):
         if form.is_valid():
             data = form.cleaned_data
             coupons = Coupon.objects.bulk_create([
-                Coupon(promotion=promotion, code=uuid4().hex[:16].upper(), owner=data["owner"], max_uses=data["max_uses"])
+                Coupon(promotion=promotion, code=uuid4().hex[:6].upper(), owner=data["owner"], max_uses=data["max_uses"])
                 for _ in range(data["quantity"])
             ])
             self.message_user(request, f"Creati {len(coupons)} coupon.", messages.SUCCESS)
