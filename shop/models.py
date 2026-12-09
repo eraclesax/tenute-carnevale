@@ -34,6 +34,10 @@ class Category(models.Model):
 class Product(models.Model):
     name = models.CharField("nome", max_length=180)
     slug = models.SlugField(unique=True, max_length=180)
+    shop_position = models.PositiveIntegerField(
+        "posizione nello shop", null=True, blank=True,
+        help_text="I numeri più bassi vengono mostrati prima. I prodotti senza posizione vengono mostrati in fondo.",
+    )
     categories = models.ManyToManyField(Category, verbose_name="categorie", related_name="products", blank=True)
     likes = models.PositiveIntegerField("mi piace", default=0, editable=False)
     shares = models.PositiveIntegerField("condivisioni", default=0, editable=False)

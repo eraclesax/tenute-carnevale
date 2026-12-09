@@ -51,7 +51,8 @@ class ValoreCaratteristicaProdottoInline(TranslationTabularInline):
 
 @admin.register(Product)
 class ProductAdmin(LocalizedContentAdmin):
-    list_display = ("name", "price", "active", "available")
+    list_display = ("name", "shop_position", "price", "active", "available")
+    list_editable = ("shop_position",)
     list_filter = ("active", "available", "categories")
     search_fields = ("name", "sku")
     prepopulated_fields = {"slug": ("name",)}

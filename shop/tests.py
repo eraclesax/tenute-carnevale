@@ -34,6 +34,21 @@ def make_package(*products, **options):
 
 
 class CatalogTests(TestCase):
+    def test_catalog_orders_by_position_then_name(self):
+        category = Category.objects.create(name="Vini", slug="vini")
+        for index, (name, position) in enumerate((("Alba", None), ("Zeta", 2), ("Delta", 1), ("Beta", 2))):
+            product = Product.objects.create(
+                name=name, slug=f"vino-{index}", price=10, active=True, shipping_weight_kg=0,
+                shop_position=position,
+            )
+            product.categories.add(category)
+        for url in (reverse("shop:catalog"), category.get_absolute_url()):
+            with self.subTest(url=url):
+                self.assertEqual(
+                    [item.name for item in self.client.get(url).context["products"]],
+                    ["Delta", "Beta", "Zeta", "Alba"],
+                )
+
     def test_category_filter_and_low_stock_display(self):
         category = Category.objects.create(name="Vini", slug="vini")
         product = Product.objects.create(

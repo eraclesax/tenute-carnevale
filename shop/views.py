@@ -73,6 +73,7 @@ def catalog(request, slug=None):
         for code, _label in settings.LANGUAGES:
             matches |= Q(**{f"name_{code}__icontains": query}) | Q(**{f"description_{code}__icontains": query})
         products = products.filter(matches)
+    products = products.order_by(F("shop_position").asc(nulls_last=True), "name", "pk")
     return render(request, "shop/catalog.html", {
         "products": decorate_products(priced_products(request, products)), "categories": Category.objects.all(), "category": category,
         "query": query, "availability": availability,
