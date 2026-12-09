@@ -266,6 +266,12 @@ class CheckoutFormTests(TestCase):
     def test_referral_coupon_reserves_use_and_keeps_separate_order_amounts(self):
         from datetime import timedelta
 
+        oil = Product.objects.create(
+            name="Olio", slug="olio", price=10, vat_rate=4, active=True, available=True,
+            stock_quantity=2, shipping_weight_kg=0,
+        )
+        self.package.prodotti.add(oil)
+        self.client.post(oil.get_absolute_url(), {"quantity": 1})
         now = timezone.now()
         period = {"starts_at": now - timedelta(days=1), "ends_at": now + timedelta(days=1), "active": True}
         automatic = Promotion.objects.create(name="Natale", value=20, **period)
@@ -279,13 +285,21 @@ class CheckoutFormTests(TestCase):
         details = {**self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S"}
         self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
         self.assertRedirects(self.client.post(self.shipping, {"coupon_action": "apply", "coupon_code": "amico"}), self.shipping)
+        service = self.rate.servizio
+        service.prodotti_ammessi.set([self.item])
+        without_rate = self.client.get(self.shipping)
+        self.assertEqual(without_rate.context["discount_amount"], Decimal("5.00"))
+        self.assertFalse(without_rate.context["quotes"])
+
+        service.prodotti_ammessi.add(oil)
         page = self.client.get(self.shipping)
         self.assertEqual(page.context["discount_amount"], Decimal("5.00"))
         self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(page.context["quotes"]))}), self.payment)
         order = Order.objects.get()
-        self.assertEqual(order.subtotal, Decimal("20.00"))
+        self.assertEqual(order.subtotal, Decimal("30.00"))
         self.assertEqual(order.total, order.subtotal + order.shipping_cost - 5)
-        self.assertEqual(order.lines.get().discount_amount, Decimal("5.00"))
+        self.assertEqual(order.lines.get(product=self.item).discount_amount, Decimal("5.00"))
+        self.assertEqual(order.lines.get(product=oil).discount_amount, Decimal("0.00"))
         self.assertEqual(CouponUse.objects.get().coupon, coupon)
         self.assertFalse(coupon.available_to(self.client.get(self.payment).wsgi_request.user))
         Order.objects.filter(pk=order.pk).update(status=Order.Status.CANCELLED)

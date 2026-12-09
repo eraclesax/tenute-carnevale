@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 
+from django.db.models import Prefetch
+
+from shop.models import Product
+
 from .models import Coupon, Promotion
 
 CENT = Decimal("0.01")
@@ -29,7 +33,8 @@ def applicable_promotions(product_ids, *, automatic_only=False):
     promotions = Promotion.current().filter(products__in=product_ids).distinct()
     if automatic_only:
         promotions = promotions.filter(kind=Promotion.Kind.AUTOMATIC)
-    return promotions.prefetch_related("products").order_by("pk")
+    configured_products = Product.objects.filter(pk__in=product_ids).only("pk")
+    return promotions.prefetch_related(Prefetch("products", queryset=configured_products, to_attr="matching_products")).order_by("pk")
 
 
 def choose_promotion(lines, user, code="", *, lock_coupon=False):
@@ -49,7 +54,7 @@ def choose_promotion(lines, user, code="", *, lock_coupon=False):
         selected_coupon = coupon if promotion.kind == Promotion.Kind.COUPON else None
         if promotion.kind == Promotion.Kind.COUPON and (not coupon or coupon.promotion_id != promotion.pk):
             continue
-        eligible = {item.pk: lines[item.pk] for item in promotion.products.all() if item.pk in lines}
+        eligible = {item.pk: lines[item.pk] for item in promotion.matching_products}
         if sum(line["quantity"] for line in eligible.values()) < promotion.minimum_quantity:
             continue
         gross = sum((line["total"] for line in eligible.values()), Decimal(0))
@@ -74,10 +79,8 @@ def decorate_products(products):
     products = list(products)
     by_id = {product.pk: product for product in products if product.purchasable_quantity}
     for promotion in applicable_promotions(by_id, automatic_only=True):
-        for item in promotion.products.all():
-            product = by_id.get(item.pk)
-            if not product:
-                continue
+        for item in promotion.matching_products:
+            product = by_id[item.pk]
             discount = promotion_discount(promotion, product.unit_price)
             previous = getattr(product, "offer", None)
             if discount and (previous is None or (promotion.minimum_quantity == 1, discount) > previous[0]):

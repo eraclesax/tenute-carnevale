@@ -1680,3 +1680,10 @@ msgstr "The automatic offer gives an equal or larger discount."
 
 msgid "Subtotale scontato"
 msgstr "Discounted subtotal"
+
+msgid ""
+"Lo sconto è applicato ai prodotti ammessi. Per continuare serve un servizio "
+"di spedizione compatibile con tutto il carrello."
+msgstr ""
+"The discount applies to eligible products. To continue, a shipping service "
+"must support the entire cart."

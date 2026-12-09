@@ -1677,3 +1677,10 @@ msgstr "Det automatiske tilbud giver samme eller større rabat."
 
 msgid "Subtotale scontato"
 msgstr "Subtotal efter rabat"
+
+msgid ""
+"Lo sconto è applicato ai prodotti ammessi. Per continuare serve un servizio "
+"di spedizione compatibile con tutto il carrello."
+msgstr ""
+"Rabatten gælder for de kvalificerede produkter. Du skal vælge en "
+"leveringsmetode, der kan håndtere hele kurven, for at fortsætte."

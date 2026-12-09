@@ -37,6 +37,14 @@
   </div>
   <h2>{% translate "Prodotti" %}</h2>
   {% include "shop/cart_lines.html" %}
+  <form method="post" class="coupon-form">
+    {% csrf_token %}
+    <label for="coupon-code">{% translate "Codice coupon" %}</label>
+    <input id="coupon-code" name="coupon_code" value="{{ coupon_code }}" maxlength="40">
+    <button name="coupon_action" value="apply">{% translate "Applica coupon" %}</button>
+    {% if coupon_code %}<button name="coupon_action" value="remove">{% translate "Rimuovi coupon" %}</button>{% endif %}
+  </form>
+  {% if coupon_code and not coupon_eligible %}<p>{% translate "Il coupon non è valido per questo carrello." %}</p>{% endif %}
   {% if defer_quotes %}
     <p id="shipping-quote-status" role="status">{% translate "Caricamento dei preventivi di spedizione…" %}</p>
     <a id="shipping-quote-retry" href="?preventivi=1" hidden>{% translate "Riprova a caricare i preventivi" %}</a>
@@ -48,14 +56,6 @@
       <p>{% blocktranslate %}Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: {{ fields }}.{% endblocktranslate %}</p>
     {% endwith %}
   {% endif %}
-  <form method="post" class="coupon-form">
-    {% csrf_token %}
-    <label for="coupon-code">{% translate "Codice coupon" %}</label>
-    <input id="coupon-code" name="coupon_code" value="{{ coupon_code }}" maxlength="40">
-    <button name="coupon_action" value="apply">{% translate "Applica coupon" %}</button>
-    {% if coupon_code %}<button name="coupon_action" value="remove">{% translate "Rimuovi coupon" %}</button>{% endif %}
-  </form>
-  {% if coupon_code and not coupon_eligible %}<p>{% translate "Il coupon non è valido per questo carrello." %}</p>{% endif %}
   <form method="post" id="shipping-method" data-initial-method="{{ initial_method }}">
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -91,6 +91,9 @@
             </div>
           {% else %}
             {% translate "Non ci sono tariffe disponibili per questa spedizione." %}
+            {% if applied_promotion %}
+              <p>{% translate "Lo sconto è applicato ai prodotti ammessi. Per continuare serve un servizio di spedizione compatibile con tutto il carrello." %}</p>
+            {% endif %}
           {% endif %}
         </dd>
       </div>
