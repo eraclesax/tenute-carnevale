@@ -7,6 +7,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
+from django.utils.translation import override
 
 from PIL import Image
 
@@ -25,6 +26,7 @@ class PublicBlogTests(TestCase):
                 self.assertRedirects(self.client.get(f"/{post.slug}/"), canonical, status_code=301)
                 self.assertContains(self.client.get(canonical), escape(post.title))
 
+    @override("it")
     def test_legacy_redirect_preserves_language_query_and_comment_requests(self):
         slug = "cantinando-barile"
         legacy = f"/en/{slug}/?ref=newsletter"
