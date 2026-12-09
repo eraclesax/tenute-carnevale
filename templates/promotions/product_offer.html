@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if item.offer_promotion %}
+  <div class="promotion-price">
+    <strong>{{ item.offer_promotion.name }}</strong>
+    {% if item.offer_price is not None %}
+      <p class="product-price"><del>{{ item.unit_price|floatformat:2 }} €</del> {{ item.offer_price|floatformat:2 }} €</p>
+    {% else %}
+      <p class="product-price">{{ item.unit_price|floatformat:2 }} €</p>
+      <p>
+        {% if item.offer_promotion.discount_type == 'percent' %}−{{ item.offer_promotion.value|floatformat:"-2" }}%{% else %}−{{ item.offer_promotion.value|floatformat:2 }} €{% endif %}
+        · {% translate "Quantità minima" %} {{ item.offer_promotion.minimum_quantity }}
+      </p>
+    {% endif %}
+    {% include "promotions/countdown.html" with promotion=item.offer_promotion %}
+    {% if promotion_detail %}
+      {% if item.offer_promotion.message %}<p>{{ item.offer_promotion.message|linebreaksbr }}</p>{% endif %}
+      {% if item.offer_promotion.image %}<img class="promotion-image" src="{{ item.offer_promotion.image.url }}" alt="">{% endif %}
+    {% endif %}
+  </div>
+{% else %}
+  <p class="product-price">{{ item.unit_price|floatformat:2 }} €</p>
+{% endif %}

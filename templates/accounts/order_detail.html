@@ -41,6 +41,7 @@
   </div>
   <dl class="order-amounts">
     <div><dt>{% translate "Subtotale prodotti" %}</dt><dd>{{ order.subtotal|floatformat:2 }} {{ order.currency }}</dd></div>
+    {% if order.discount_amount %}<div><dt>{{ order.promotion_name }}</dt><dd>−{{ order.discount_amount|floatformat:2 }} {{ order.currency }}</dd></div>{% endif %}
     <div><dt>{% translate "Spedizione" %}</dt><dd>{{ carrier_cost|floatformat:2 }} {{ order.currency }}</dd></div>
     {% if order.packing_cost %}<div><dt>{% translate "Confezioni antishock" %}</dt><dd>{{ order.packing_cost|floatformat:2 }} {{ order.currency }}</dd></div>{% endif %}
     <div class="order-grand-total"><dt>{% translate "Totale" %}</dt><dd>{{ order.total|floatformat:2 }} {{ order.currency }}</dd></div>

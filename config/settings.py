@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'shop',
+    'promotions',
     'product_packaging',
     'warehouse.apps.WarehouseConfig',
     'blog',

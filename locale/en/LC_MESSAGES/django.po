@@ -1653,3 +1653,30 @@ msgstr "The contact form is temporarily unavailable. Please try again later."
 
 msgid "Potrebbe anche interessarti"
 msgstr "You might also like"
+
+msgid "Scade il"
+msgstr "Ends on"
+
+msgid "Quantità minima"
+msgstr "Minimum quantity"
+
+msgid "Codice coupon"
+msgstr "Coupon code"
+
+msgid "Applica coupon"
+msgstr "Apply coupon"
+
+msgid "Rimuovi coupon"
+msgstr "Remove coupon"
+
+msgid "Il coupon non è valido per questo carrello."
+msgstr "This coupon is not valid for this cart."
+
+msgid "Inserisci un codice coupon valido."
+msgstr "Enter a valid coupon code."
+
+msgid "La promozione automatica offre uno sconto maggiore o uguale."
+msgstr "The automatic offer gives an equal or larger discount."
+
+msgid "Subtotale scontato"
+msgstr "Discounted subtotal"

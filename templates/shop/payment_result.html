@@ -25,6 +25,11 @@
   {% endif %}
 
   <p>{% translate "Riferimento ordine" %} {{ order.code }}</p>
+  {% if order.discount_amount %}
+    <p>{% translate "Subtotale prodotti" %} · {{ order.subtotal|floatformat:2 }} {{ order.currency }}</p>
+    <p>{{ order.promotion_name }} · −{{ order.discount_amount|floatformat:2 }} {{ order.currency }}</p>
+    <p>{% translate "Totale" %} · {{ order.total|floatformat:2 }} {{ order.currency }}</p>
+  {% endif %}
   {% if cash_on_delivery %}
     <p>{% translate "Metodo di pagamento" %} · {{ order.payment_label }}</p>
     <p><strong>{% translate "Importo da pagare alla consegna" %} · {{ order.total|floatformat:2 }} {{ order.currency }}</strong></p>

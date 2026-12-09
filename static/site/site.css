@@ -981,3 +981,11 @@ main:has(.product-detail) { background: #fff; }
     margin: .35rem 0 1rem 1.5rem;
   }
 }
+
+.promotion-price { color: var(--wine); }
+.promotion-price del { color: var(--ink); font-size: .85em; font-weight: normal; }
+.promotion-price p { margin-block: .2rem; }
+.promotion-countdown { font-size: .875rem; }
+.promotion-countdown output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.promotion-image { width: min(100%, 20rem); margin-block: .6rem; }
+.coupon-form { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1rem; }

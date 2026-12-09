@@ -14,6 +14,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 
 from accounts.models import ItalianLocality
+from promotions.models import Coupon, CouponUse, Promotion, ReferralCustomer
 from mail.models import NotificationSettings
 from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
@@ -240,6 +241,59 @@ class CheckoutFormTests(TestCase):
             "billing_address_line_1": "Via Roma 25", "billing_city": "Barile", "billing_country": "IT",
             "billing_region": "Potenza", "billing_postal_code": "85022", "billing_address_line_2": "Piano 1",
         }
+
+    def test_promotion_expiry_requires_a_fresh_confirmation(self):
+        from datetime import timedelta
+
+        now = timezone.now()
+        promotion = Promotion.objects.create(
+            name="Natale", active=True, value=20, minimum_quantity=2,
+            starts_at=now - timedelta(days=1), ends_at=now + timedelta(days=1),
+        )
+        promotion.products.add(self.item)
+        self.assertContains(self.client.get(reverse("shop:cart")), "Natale")
+        details = {**self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S"}
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        page = self.client.get(self.shipping)
+        self.assertEqual(page.context["discount_amount"], Decimal("4.00"))
+        original = next(iter(page.context["quotes"]))
+        Promotion.objects.filter(pk=promotion.pk).update(ends_at=now - timedelta(seconds=1))
+        changed = self.client.post(self.shipping, {"method": original})
+        self.assertContains(changed, "conferma il costo aggiornato")
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(changed.context["discount_amount"], Decimal("0.00"))
+
+    def test_referral_coupon_reserves_use_and_keeps_separate_order_amounts(self):
+        from datetime import timedelta
+
+        now = timezone.now()
+        period = {"starts_at": now - timedelta(days=1), "ends_at": now + timedelta(days=1), "active": True}
+        automatic = Promotion.objects.create(name="Natale", value=20, **period)
+        referral = Promotion.objects.create(
+            name="Passaparola", kind=Promotion.Kind.COUPON, discount_type=Promotion.Discount.FIXED, value=5, **period,
+        )
+        automatic.products.add(self.item)
+        referral.products.add(self.item)
+        owner = ReferralCustomer.objects.create(name="Cliente offline", phone="123456")
+        coupon = Coupon.objects.create(promotion=referral, code="AMICO", owner=owner, max_uses=1)
+        details = {**self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S"}
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        self.assertRedirects(self.client.post(self.shipping, {"coupon_action": "apply", "coupon_code": "amico"}), self.shipping)
+        page = self.client.get(self.shipping)
+        self.assertEqual(page.context["discount_amount"], Decimal("5.00"))
+        self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(page.context["quotes"]))}), self.payment)
+        order = Order.objects.get()
+        self.assertEqual(order.subtotal, Decimal("20.00"))
+        self.assertEqual(order.total, order.subtotal + order.shipping_cost - 5)
+        self.assertEqual(order.lines.get().discount_amount, Decimal("5.00"))
+        self.assertEqual(CouponUse.objects.get().coupon, coupon)
+        self.assertFalse(coupon.available_to(self.client.get(self.payment).wsgi_request.user))
+        Order.objects.filter(pk=order.pk).update(status=Order.Status.CANCELLED)
+        guest = self.client.get(reverse("shop:cart")).wsgi_request.user
+        self.assertTrue(coupon.available_to(guest))
+        owner.account = get_user_model().objects.create_user("referrer")
+        owner.save()
+        self.assertFalse(Coupon.objects.get(pk=coupon.pk).available_to(owner.account))
 
     def test_italian_postal_code_lookup_and_checkout_validation(self):
         ItalianLocality.objects.create(postal_code="85022", city="Altra località", province="Potenza")

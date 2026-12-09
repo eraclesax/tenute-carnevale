@@ -30,7 +30,7 @@
       <h1>{{ product.name }}</h1>
       {% if product.product_type %}<p class="product-type">{{ product.product_type }}</p>{% endif %}
       {% if product.purchasable_quantity %}
-        <p class="product-price">{{ product.unit_price|floatformat:2 }} €</p>
+        {% include "promotions/product_offer.html" with item=product promotion_detail=True %}
         <form class="catalog-add product-add" method="post" action="{% url 'shop:add_catalog_product' product.slug %}"
               data-loading="{% translate 'Aggiunta in corso…' %}" data-error="{% translate 'Impossibile aggiornare il carrello.' %}">
           {% csrf_token %}

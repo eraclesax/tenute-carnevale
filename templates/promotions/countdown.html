@@ -1,0 +1,4 @@
+{% load i18n %}
+<span class="promotion-countdown" data-promotion-countdown="{{ promotion.ends_at|date:'c' }}">
+  {% translate "Scade il" %} <time datetime="{{ promotion.ends_at|date:'c' }}">{{ promotion.ends_at|date:"j F Y H:i" }}</time>
+</span>

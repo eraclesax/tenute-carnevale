@@ -48,6 +48,14 @@
       <p>{% blocktranslate %}Per visualizzare il preventivo Ecoparcel, completa questi dati di spedizione: {{ fields }}.{% endblocktranslate %}</p>
     {% endwith %}
   {% endif %}
+  <form method="post" class="coupon-form">
+    {% csrf_token %}
+    <label for="coupon-code">{% translate "Codice coupon" %}</label>
+    <input id="coupon-code" name="coupon_code" value="{{ coupon_code }}" maxlength="40">
+    <button name="coupon_action" value="apply">{% translate "Applica coupon" %}</button>
+    {% if coupon_code %}<button name="coupon_action" value="remove">{% translate "Rimuovi coupon" %}</button>{% endif %}
+  </form>
+  {% if coupon_code and not coupon_eligible %}<p>{% translate "Il coupon non è valido per questo carrello." %}</p>{% endif %}
   <form method="post" id="shipping-method" data-initial-method="{{ initial_method }}">
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -56,6 +64,10 @@
         <dt>{% translate "Subtotale prodotti" %}</dt>
         <dd class="shipping-money">{{ subtotal|floatformat:2 }} €</dd>
       </div>
+      {% if applied_promotion %}
+        <div><dt>{{ applied_promotion.promotion.name }} · {% include "promotions/countdown.html" with promotion=applied_promotion.promotion %}</dt>
+          <dd class="shipping-money">−{{ discount_amount|floatformat:2 }} €</dd></div>
+      {% endif %}
       <div>
         <dt><span aria-hidden="true">+</span> {% translate "Confezioni antishock" %}</dt>
         <dd class="shipping-money">{{ packing_cost|floatformat:2 }} €</dd>

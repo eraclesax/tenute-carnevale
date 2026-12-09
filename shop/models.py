@@ -307,6 +307,8 @@ class Order(AddressDetails):
     shipping_vat_breakdown = models.JSONField("dettaglio IVA corriere", default=list, blank=True)
     packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
     packing_vat_breakdown = models.JSONField("dettaglio IVA confezionamento", default=list, blank=True)
+    promotion_name = models.CharField("promozione applicata", max_length=180, blank=True)
+    discount_amount = models.DecimalField("sconto promozione", max_digits=16, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
 
@@ -343,7 +345,7 @@ class Order(AddressDetails):
 
     @property
     def total(self):
-        return self.subtotal + self.shipping_cost
+        return self.subtotal - self.discount_amount + self.shipping_cost
 
     def __str__(self):
         return self.code
@@ -375,6 +377,7 @@ class OrderLine(models.Model):
     product_sku = models.CharField(max_length=64, blank=True)
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     vat_rate = models.DecimalField("aliquota IVA (%)", max_digits=5, decimal_places=2, null=True, blank=True)
+    discount_amount = models.DecimalField("sconto sulla riga", max_digits=16, decimal_places=2, default=0)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
 
     @property

@@ -12,14 +12,15 @@ def vat_multiplier(rate):
     return 1 + Decimal(rate) / Decimal("100")
 
 
-def merchandise_weights(lines, packaging_weights=None):
+def merchandise_weights(lines, packaging_weights=None, *, discounts=None):
     """Raggruppa gli imponibili della merce per aliquota, partendo dai prezzi lordi del carrello."""
     net_amounts = defaultdict(Decimal, packaging_weights or {})
     quantities = defaultdict(int)
     for line in lines:
         rate = Decimal(line["product"].vat_rate)
         quantity = line["quantity"]
-        net_amounts[rate] += line["unit_price"] * quantity / vat_multiplier(rate)
+        discount = discounts.get(int(line["pk"]), 0) if discounts else 0
+        net_amounts[rate] += (line["unit_price"] * quantity - discount) / vat_multiplier(rate)
         quantities[rate] += quantity
     # In un carrello interamente gratuito, il valore netto non dà proporzioni utilizzabili.
     weights = net_amounts if sum(net_amounts.values()) else quantities

@@ -558,3 +558,21 @@ standard della libreria nh3, che comprende anche tabelle, citazioni,
 `details` e `summary`. Le immagini con didascalia usano `figure` e
 `figcaption`. Le estensioni al profilo sono in
 `pages/templatetags/editorial_text.py`.
+
+### Promozioni e passaparola
+
+In Django Admin, apri **Promozioni** e configura tipo, periodo, prodotti,
+sconto e quantità minima. Il minimo somma le unità dei prodotti ammessi.
+Lo sconto fisso è per carrello e si ripartisce sulle righe ammesse.
+Il checkout applica lo sconto più alto sulla merce, con precedenza per
+quello automatico in caso di parità. Gli importi di spedizione e la relativa
+IVA vengono calcolati sulla composizione del carrello dopo lo sconto.
+
+Per il passaparola, crea una scheda in **Clienti del passaparola** con il
+nome e, se serve, telefono o note. Da una promozione con coupon già salvata
+puoi generarne più di uno con **Genera coupon**, indicare un limite di
+utilizzi e assegnare il proprietario. Per creare un codice generico
+manualmente, usa **Coupon**. Per associare in seguito il cliente a un utente
+del sito, scegli l’account dalla scheda del cliente. La scheda del coupon
+mostra gli ordini associati, inclusi quelli annullati, che non impegnano
+un utilizzo.

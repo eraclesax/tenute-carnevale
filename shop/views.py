@@ -26,6 +26,9 @@ from logger.utils import log_view_exception
 from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
+from promotions.models import CouponUse
+from promotions.services import choose_promotion, decorate_products
+
 from .ecoparcel_drafts import discard_alternative_drafts
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import (
@@ -71,7 +74,7 @@ def catalog(request, slug=None):
             matches |= Q(**{f"name_{code}__icontains": query}) | Q(**{f"description_{code}__icontains": query})
         products = products.filter(matches)
     return render(request, "shop/catalog.html", {
-        "products": priced_products(request, products), "categories": Category.objects.all(), "category": category,
+        "products": decorate_products(priced_products(request, products)), "categories": Category.objects.all(), "category": category,
         "query": query, "availability": availability,
     })
 
@@ -99,6 +102,7 @@ def product(request, slug):
             return redirect("shop:cart")
         form.add_error("quantity", _("La quantità richiesta supera quella disponibile."))
     form.fields["quantity"].widget.attrs["max"] = item.purchasable_quantity
+    decorate_products([item])
     return render(request, "shop/product.html", {
         "product": item,
         "form": form,
@@ -107,7 +111,7 @@ def product(request, slug):
         "gallery_images": list(item.immagini.all()),
         "liked": product_likes(request, item).exists(),
         "reviews": item.recensioni.filter(approvata=True),
-        "related": priced_products(request, item.related_products.filter(active=True).exclude(pk=item.pk)),
+        "related": decorate_products(priced_products(request, item.related_products.filter(active=True).exclude(pk=item.pk))),
         "specs": item.caratteristiche.select_related("caratteristica"),
     })
 
@@ -221,8 +225,14 @@ def cart_context(request):
     pack_total, pack_vat = shipping_vat_quote(
         packing_cost(packing or ()), packaging_weights, round_to_unit=OrderSettings.current().round_checkout_costs,
     )
+    subtotal = sum((line["total"] for line in lines), Decimal("0.00"))
+    offer, coupon_eligible = choose_promotion(lines, request.user, request.session.get("promotion_coupon", ""))
     return {
         "lines": lines,
+        "applied_promotion": offer,
+        "discount_amount": offer.amount if offer else Decimal("0.00"),
+        "coupon_eligible": coupon_eligible,
+        "coupon_code": request.session.get("promotion_coupon", ""),
         "blocked": blocked,
         "packing": packing,
         "packing_unavailable": bool(lines and not blocked and packing is None),
@@ -230,7 +240,8 @@ def cart_context(request):
         "packing_vat_breakdown": pack_vat,
         "packing_net_by_rate": packaging_weights,
         "contact_email": settings.CONTACT_EMAIL,
-        "subtotal": sum((line["total"] for line in lines), Decimal("0.00")),
+        "subtotal": subtotal,
+        "discounted_subtotal": subtotal - offer.amount if offer else subtotal,
         "prices": prices,
     }
 
@@ -371,6 +382,24 @@ def checkout_shipping(request):
     if context is None:
         return redirect("shop:cart")
 
+    if request.method == "POST" and "coupon_action" in request.POST:
+        code = request.POST.get("coupon_code", "").strip().upper()
+        if request.POST["coupon_action"] == "remove":
+            request.session.pop("promotion_coupon", None)
+        elif code and len(code) <= 40:
+            chosen, eligible = choose_promotion(context["lines"], request.user, code)
+            if not eligible:
+                messages.error(request, _("Il coupon non è valido per questo carrello."))
+            else:
+                request.session["promotion_coupon"] = code
+                if not chosen.coupon:
+                    messages.info(request, _("La promozione automatica offre uno sconto maggiore o uguale."))
+        else:
+            messages.error(request, _("Inserisci un codice coupon valido."))
+        return redirect("shop:checkout_shipping")
+
+    offer = context["applied_promotion"]
+    discount_lines = offer.lines if offer else {}
     country = draft["details"]["shipping_country"]
     lines = context["lines"]
     cart_snapshot = "|".join(
@@ -383,7 +412,7 @@ def checkout_shipping(request):
         for group in packing
     )
     config = OrderSettings.current()
-    base_total = context["subtotal"] + context["packing_cost"]
+    base_total = context["subtotal"] - context["discount_amount"] + context["packing_cost"]
     quotes = {}
     quote_details = {}
     vat_breakdowns = {}
@@ -396,7 +425,7 @@ def checkout_shipping(request):
         submitted_point=request.POST.get("locker_point", ""),
     )
     shipping_labels = {}
-    weights = merchandise_weights(lines, context["packing_net_by_rate"])
+    weights = merchandise_weights(lines, context["packing_net_by_rate"], discounts=discount_lines)
     for rate in rates:
         service = rate.service
         supplier_rate = service.ecoparcel_supplier_vat_rate if service.ecoparcel_live_rates else 0
@@ -413,7 +442,7 @@ def checkout_shipping(request):
         signature = salted_hmac(
             "checkout-quote",
             f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.source_key}|{rate.amount}|{supplier_rate}|"
-            f"{carrier_cost}|{context['packing_cost']}|{available}",
+            f"{carrier_cost}|{context['packing_cost']}|{available}|{offer.signature if offer else None}",
         ).hexdigest()
         key = f"{rate.source_key}:{carrier_cost:.2f}:{signature}"
         quotes[key] = rate
@@ -479,8 +508,15 @@ def checkout_shipping(request):
                         "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
                         "quoted_payment_method": payment,
                         "subtotal": context["subtotal"],
+                        "promotion_name": offer.promotion.name if offer else "",
+                        "discount_amount": context["discount_amount"],
                     })
                     if created:
+                        current = choose_promotion(lines, request.user, context["coupon_code"], lock_coupon=True)[0]
+                        if (current and current.signature) != (offer and offer.signature):
+                            raise OrderStockChanged
+                        if current and current.coupon:
+                            CouponUse.objects.create(order=order, coupon=current.coupon)
                         if rate.draft_id and not EcoparcelDraft.objects.filter(
                             pk=rate.draft_id, retained=False, amount=rate.amount, fingerprint=rate.draft_fingerprint,
                         ).filter(
@@ -494,6 +530,7 @@ def checkout_shipping(request):
                                 order=order, product=line["product"], product_name=line["product"].name,
                                 product_sku=line["product"].sku or "", quantity=line["quantity"],
                                 unit_price=line["unit_price"], vat_rate=line["product"].vat_rate,
+                                discount_amount=discount_lines.get(int(line["pk"]), 0),
                             )
                             for line in context["lines"]
                         ])
@@ -509,6 +546,7 @@ def checkout_shipping(request):
             request.session.pop("checkout_draft", None)
             request.session.pop("product_cart", None)
             request.session.pop("cart_prices", None)
+            request.session.pop("promotion_coupon", None)
             if order.is_cash_on_delivery and order.accepted_at:
                 return redirect("shop:payment_complete")
             if created and payment and order.accepted_at:

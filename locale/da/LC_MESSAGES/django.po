@@ -1650,3 +1650,30 @@ msgstr "Kontaktformularen er midlertidigt utilgængelig. Prøv igen senere."
 
 msgid "Potrebbe anche interessarti"
 msgstr "Det kunne også interessere dig"
+
+msgid "Scade il"
+msgstr "Udløber den"
+
+msgid "Quantità minima"
+msgstr "Minimumsantal"
+
+msgid "Codice coupon"
+msgstr "Rabatkode"
+
+msgid "Applica coupon"
+msgstr "Brug rabatkode"
+
+msgid "Rimuovi coupon"
+msgstr "Fjern rabatkode"
+
+msgid "Il coupon non è valido per questo carrello."
+msgstr "Denne rabatkode gælder ikke for denne kurv."
+
+msgid "Inserisci un codice coupon valido."
+msgstr "Indtast en gyldig rabatkode."
+
+msgid "La promozione automatica offre uno sconto maggiore o uguale."
+msgstr "Det automatiske tilbud giver samme eller større rabat."
+
+msgid "Subtotale scontato"
+msgstr "Subtotal efter rabat"

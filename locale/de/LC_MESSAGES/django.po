@@ -1689,3 +1689,31 @@ msgstr ""
 
 msgid "Potrebbe anche interessarti"
 msgstr "Das könnte Sie auch interessieren"
+
+msgid "Scade il"
+msgstr "Endet am"
+
+msgid "Quantità minima"
+msgstr "Mindestmenge"
+
+msgid "Codice coupon"
+msgstr "Gutscheincode"
+
+msgid "Applica coupon"
+msgstr "Gutschein anwenden"
+
+msgid "Rimuovi coupon"
+msgstr "Gutschein entfernen"
+
+msgid "Il coupon non è valido per questo carrello."
+msgstr "Dieser Gutschein gilt nicht für diesen Warenkorb."
+
+msgid "Inserisci un codice coupon valido."
+msgstr "Geben Sie einen gültigen Gutscheincode ein."
+
+msgid "La promozione automatica offre uno sconto maggiore o uguale."
+msgstr ""
+"Das automatische Angebot gewährt einen gleich hohen oder höheren Rabatt."
+
+msgid "Subtotale scontato"
+msgstr "Zwischensumme nach Rabatt"
