@@ -7,7 +7,26 @@
     <div class="cart-line-content">
       <div>{% if line.product %}<a href="{{ line.product.get_absolute_url }}">{{ line.product }}</a>{% else %}{% translate "Prodotto non più disponibile" %}{% endif %}</div>
       {% if line.valid %}
-        <div>{{ line.quantity }} × {{ line.unit_price|floatformat:2 }} € · <strong>{{ line.total }} €</strong></div>
+        <div>
+          {{ line.quantity }} × {{ line.unit_price|floatformat:2 }} € ·
+          {% if editable and line.has_discount %}
+              <del>{{ line.total|floatformat:2 }} €</del>
+              <strong class="cart-discounted-total">{{ line.discounted_total|floatformat:2 }} €</strong>
+          {% else %}
+            <strong>{{ line.total|floatformat:2 }} €</strong>
+          {% endif %}
+        </div>
+        {% if editable and line.next_promotion %}
+          {% with next=line.next_promotion %}
+            <p class="cart-promotion-hint">
+              {% if next.promotion.discount_type == 'percent' %}
+                {% blocktranslate with quantity=next.quantity discount=next.promotion.value|floatformat:"-2" %}Raggiungi {{ quantity }} unità per ottenere uno sconto del {{ discount }}%.{% endblocktranslate %}
+              {% else %}
+                {% blocktranslate with quantity=next.quantity discount=next.amount|floatformat:2 %}Raggiungi {{ quantity }} unità per ottenere uno sconto di {{ discount }} €.{% endblocktranslate %}
+              {% endif %}
+            </p>
+          {% endwith %}
+        {% endif %}
       {% elif line.limit %}
         <p>{% blocktranslate with limit=line.limit %}Restano {{ limit }} unità. Riduci la quantità o rimuovi il prodotto.{% endblocktranslate %}</p>
       {% else %}

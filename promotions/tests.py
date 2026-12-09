@@ -49,3 +49,18 @@ class ProductPromotionTests(TestCase):
             [offer.name for offer in detail.context["product"].offer_tiers],
             ["Prima soglia", "Prima soglia debole", "Scorta"],
         )
+
+        self.client.post(product.get_absolute_url(), {"quantity": 5})
+        cart = reverse("shop:cart")
+        update = reverse("shop:update_cart", args=[product.pk])
+        before_threshold = self.client.get(cart)
+        self.assertContains(before_threshold, "Raggiungi 6 unità per ottenere uno sconto del 5%.")
+        self.assertNotContains(before_threshold, "cart-discounted-total")
+
+        first_threshold = self.client.post(update, {"quantity": 6}, follow=True)
+        self.assertContains(first_threshold, "Raggiungi 12 unità per ottenere uno sconto del 7%.")
+        self.assertContains(first_threshold, '<strong class="cart-discounted-total">57,00 €</strong>', html=True)
+
+        final_threshold = self.client.post(update, {"quantity": 12}, follow=True)
+        self.assertNotContains(final_threshold, "cart-promotion-hint")
+        self.assertContains(final_threshold, '<strong class="cart-discounted-total">111,60 €</strong>', html=True)

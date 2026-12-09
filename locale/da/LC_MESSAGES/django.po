@@ -1699,3 +1699,13 @@ msgstr "Tilbud opnået"
 
 msgid "Prossima promozione"
 msgstr "Næste tilbud"
+
+#, python-format
+msgid ""
+"Raggiungi %(quantity)s unità per ottenere uno sconto del %(discount)s%%."
+msgstr "Køb %(quantity)s stk. og få %(discount)s %% rabat."
+
+#, python-format
+msgid ""
+"Raggiungi %(quantity)s unità per ottenere uno sconto di %(discount)s €."
+msgstr "Køb %(quantity)s stk. og få %(discount)s € i rabat."

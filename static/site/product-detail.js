@@ -75,9 +75,8 @@ if (promotionTiers) {
     originalPrice.hidden = Boolean(reached);
     originalTotal.hidden = discountedTotal.hidden = !reached;
     if (reached) {
-      const label = quantity === 1 ? promotionTiers.dataset.unitLabel : promotionTiers.dataset.totalLabel;
       const original = money.format(gross / 100);
-      const discounted = `${label} · ${money.format((gross - bestDiscount) / 100)}`;
+      const discounted = money.format((gross - bestDiscount) / 100);
       if (originalTotal.textContent !== original) originalTotal.textContent = original;
       if (discountedTotal.textContent !== discounted) discountedTotal.textContent = discounted;
     }

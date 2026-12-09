@@ -1009,3 +1009,6 @@ main:has(.product-detail) { background: #fff; }
 .promotion-tier-status { font-weight: 600; font-size: .875rem; }
 .product-promotion-tiers [data-original-total] { color: var(--ink); font-size: .85em; font-weight: normal; }
 .product-promotion-tiers [data-discounted-total] { color: #23643b; }
+
+.cart-discounted-total { color: #23643b; }
+.cart-promotion-hint { margin: .25rem 0; color: var(--wine); font-size: .9rem; }

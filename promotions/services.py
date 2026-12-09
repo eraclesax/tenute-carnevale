@@ -86,6 +86,41 @@ def choose_promotions(lines, user, code="", *, lock_coupon=False):
     return tuple(offer for offer in (best, applied_coupon) if offer)
 
 
+def add_cart_promotion_details(lines, offers):
+    """Aggiunge prezzi netti di sconto e la prossima soglia utile per ogni riga acquistabile."""
+    eligible = {int(line["pk"]): line for line in lines if line["valid"] and line["product"]}
+    automatic_amount = next((offer.amount for offer in offers if not offer.coupon), Decimal(0))
+    next_thresholds = {}
+    for promotion in applicable_promotions(eligible, automatic_only=True):
+        product_ids = [product.pk for product in promotion.matching_products]
+        missing = promotion.minimum_quantity - sum(eligible[pk]["quantity"] for pk in product_ids)
+        if missing <= 0:
+            continue
+        for pk in product_ids:
+            line = eligible[pk]
+            target = line["quantity"] + missing
+            if target > line["limit"]:
+                continue
+            hypothetical = {**eligible, pk: {**line, "quantity": target, "total": line["unit_price"] * target}}
+            offer = allocate_promotion(promotion, hypothetical, {})
+            if offer and offer.amount > automatic_amount:
+                candidate = (target, -offer.amount, promotion.pk, promotion)
+                previous = next_thresholds.get(pk)
+                if previous is None or candidate < previous:
+                    next_thresholds[pk] = candidate
+
+    for pk, line in eligible.items():
+        discount = sum((offer.lines.get(pk, 0) for offer in offers), Decimal(0))
+        if discount:
+            line["has_discount"] = True
+            line["discounted_total"] = line["total"] - discount
+        if pk in next_thresholds:
+            quantity, negative_amount, _, promotion = next_thresholds[pk]
+            line["next_promotion"] = {
+                "quantity": quantity, "amount": -negative_amount, "promotion": promotion,
+            }
+
+
 def decorate_products(products):
     """Ordina le offerte per soglia e mostra la più vantaggiosa alla prima soglia."""
     products = list(products)

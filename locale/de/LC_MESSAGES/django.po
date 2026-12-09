@@ -1739,3 +1739,13 @@ msgstr "Angebot freigeschaltet"
 
 msgid "Prossima promozione"
 msgstr "Nächstes Angebot"
+
+#, python-format
+msgid ""
+"Raggiungi %(quantity)s unità per ottenere uno sconto del %(discount)s%%."
+msgstr "Kaufen Sie %(quantity)s Stück für %(discount)s %% Rabatt."
+
+#, python-format
+msgid ""
+"Raggiungi %(quantity)s unità per ottenere uno sconto di %(discount)s €."
+msgstr "Kaufen Sie %(quantity)s Stück für %(discount)s € Rabatt."
