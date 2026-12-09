@@ -2,7 +2,6 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.core.mail import EmailMessage
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -61,25 +60,6 @@ class MailTests(TestCase):
         self.assertContains(response, "Private preview")
         self.assertIn("sandbox", response["Content-Security-Policy"])
         self.assertIn("no-store", response["Cache-Control"])
-
-    @override_settings(
-        EMAIL_BACKEND="mail.backends.DebugEmailBackend",
-        EMAIL_TRANSPORT_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-        DEBUG_EMAIL_RECIPIENT="debug@example.com",
-    )
-    def test_debug_backend_redirects_messages_without_altering_archived_recipients(self):
-        direct = EmailMessage(
-            "Test", "Body", to=["original@example.com"],
-            cc=["cc@example.com"], bcc=["bcc@example.com"],
-            headers={"To": "header@example.com"},
-        )
-        direct.send()
-        archived = deliver_mail("Order", "Body", ["customer@example.com"])
-        self.assertEqual([message.recipients() for message in mail.outbox], [["debug@example.com"]] * 2)
-        self.assertNotIn("To", mail.outbox[0].extra_headers)
-        self.assertEqual(direct.to, ["original@example.com"])
-        self.assertEqual(archived.to, ["customer@example.com"])
-
 
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",

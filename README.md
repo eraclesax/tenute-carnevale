@@ -191,7 +191,6 @@ CLOG_LEVEL=INFO
 DB_IS_SQLITE=True
 DEBUG_DOMAIN=debug.domain.it
 CONSOLE_EMAIL=True
-DEBUG_EMAIL=False
 FULL_URL=http://127.0.0.1:8000/
 ```
 
@@ -216,13 +215,12 @@ FULL_URL=http://127.0.0.1:8000/
   configura SMTP usando `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`,
   `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, `DJANGO_EMAIL_TLS`,
   `DJANGO_EMAIL_SSL` (TLS implicito sulla porta 465),
-  `DJANGO_FROM_EMAIL` e `DJANGO_CONTACT_EMAIL`. Per inoltrare tutte le email
-  a una casella di prova, imposta `DEBUG_EMAIL=True` e
-  `DJANGO_MAIL_REDIRECT_TO` (oppure un `DJANGO_REPLY_TO_EMAIL` esplicito).
+  `DJANGO_FROM_EMAIL` e `DJANGO_CONTACT_EMAIL`. Se assente, `CONSOLE_EMAIL`
+  vale `True`. La scelta del backend dipende solo da questa variabile.
 - **URL pubblico.** `FULL_URL` è l'origine del sito. Stripe la usa per il
   ritorno al checkout quando `STRIPE_PUBLIC_BASE_URL` è assente.
 
-`DJANGO_DEBUG`, `DJANGO_DATABASE_LOG_LEVEL` e `DJANGO_EMAIL_BACKEND` restano
+`DJANGO_DEBUG` e `DJANGO_DATABASE_LOG_LEVEL` restano
 utilizzabili come fallback quando il rispettivo nuovo nome non è impostato.
 In produzione il server deve servire gli statici raccolti con `collectstatic`
 e conservare separatamente i file caricati in `MEDIA_ROOT`.

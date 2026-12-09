@@ -173,14 +173,8 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 CONSOLE_BACKEND = "django.core.mail.backends.console.EmailBackend"
 SMTP_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-legacy_email_backend = os.environ.get("DJANGO_EMAIL_BACKEND", CONSOLE_BACKEND)
-CONSOLE_EMAIL = env_bool("CONSOLE_EMAIL", legacy_email_backend == CONSOLE_BACKEND)
-DEBUG_EMAIL = env_bool("DEBUG_EMAIL", False)
-EMAIL_TRANSPORT_BACKEND = (
-    (CONSOLE_BACKEND if CONSOLE_EMAIL else SMTP_BACKEND)
-    if "CONSOLE_EMAIL" in os.environ else legacy_email_backend
-)
-EMAIL_BACKEND = "mail.backends.DebugEmailBackend" if DEBUG_EMAIL else EMAIL_TRANSPORT_BACKEND
+CONSOLE_EMAIL = env_bool("CONSOLE_EMAIL", True)
+EMAIL_BACKEND = CONSOLE_BACKEND if CONSOLE_EMAIL else SMTP_BACKEND
 DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_FROM_EMAIL", "info@tenute-carnevale.it")
 EMAIL_HOST = os.environ.get("DJANGO_EMAIL_HOST", "localhost")
 EMAIL_USE_SSL = env_bool("DJANGO_EMAIL_SSL", False)
@@ -230,9 +224,6 @@ LOGGING = {
 }
 DEFAULT_REPLY_TO_EMAIL = os.environ.get("DJANGO_REPLY_TO_EMAIL", DEFAULT_FROM_EMAIL)
 MAIL_REDIRECT_TO = os.environ.get("DJANGO_MAIL_REDIRECT_TO", "").strip()
-DEBUG_EMAIL_RECIPIENT = MAIL_REDIRECT_TO or os.environ.get("DJANGO_REPLY_TO_EMAIL", "").strip()
-if DEBUG_EMAIL and not DEBUG_EMAIL_RECIPIENT:
-    raise ImproperlyConfigured("Con DEBUG_EMAIL=True, impostare DJANGO_MAIL_REDIRECT_TO.")
 MAIL_ATTACHMENTS_ROOT = os.environ.get("DJANGO_MAIL_ATTACHMENTS_ROOT", "")
 
 GEOIP_PATH = os.environ.get("DJANGO_GEOIP_PATH", "").strip()
