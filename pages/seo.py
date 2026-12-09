@@ -20,7 +20,7 @@ from .templatetags.editorial_text import editorial_html
 
 
 STATIC_ROUTES = (*[f"pages:{name}" for name in PUBLIC_PAGES], "shop:catalog", "blog:list")
-INDEXABLE_ROUTES = {*STATIC_ROUTES, "shop:category", "shop:product", "pages:legacy_post", "blog:detail"}
+INDEXABLE_ROUTES = {*STATIC_ROUTES, "shop:category", "shop:product", "blog:detail"}
 SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
@@ -47,9 +47,7 @@ def page_metadata(context):
 
     route, kwargs = match.view_name, match.kwargs
     query = ""
-    if route == "blog:detail":
-        route = "pages:legacy_post"
-    elif route == "shop:catalog" and (category := context.get("category")):
+    if route == "shop:catalog" and (category := context.get("category")):
         route, kwargs = "shop:category", {"slug": category.slug}
     elif route == "blog:list" and not (request.GET.get("topic") or request.GET.get("date")):
         page = context.get("page_obj")
@@ -68,7 +66,7 @@ def sitemap(request):
     routes.extend(("shop:category", {"slug": slug}) for slug in Category.objects.values_list("slug", flat=True))
     routes.extend(("shop:product", {"slug": slug}) for slug in Product.objects.filter(active=True).values_list("slug", flat=True))
     routes.extend(
-        ("pages:legacy_post", {"slug": slug})
+        ("blog:detail", {"slug": slug})
         for slug in Post.objects.filter(published_at__lte=timezone.now()).values_list("slug", flat=True)
     )
     root = ElementTree.Element("urlset", xmlns=SITEMAP_NAMESPACE)
@@ -105,7 +103,7 @@ def breadcrumbs(context):
     if match.view_name == "shop:product" and (product := context.get("product")):
         parent = ("Shop", reverse("shop:catalog"))
         current = (product.name, product.get_absolute_url())
-    elif match.view_name in {"blog:detail", "pages:legacy_post"} and (post := context.get("post")):
+    elif match.view_name == "blog:detail" and (post := context.get("post")):
         parent = ("Blog", reverse("blog:list"))
         current = (post.title, post.get_absolute_url())
     else:

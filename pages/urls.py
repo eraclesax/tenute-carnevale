@@ -1,7 +1,7 @@
 from django.urls import path, re_path
 from django.views.generic import RedirectView, TemplateView
 
-from blog.views import PostDetail
+from blog.views import redirect_legacy_post
 
 from .search import search
 from .views import acknowledge_cookies, certificate_download, certificates, contact
@@ -24,5 +24,5 @@ urlpatterns = [
     path("cookie/", TemplateView.as_view(template_name="pages/cookies.html"), name="cookies"),
     path("cookie/presa-visione/", acknowledge_cookies, name="acknowledge_cookies"),
     path("cerca/", search, name="search"),
-    path("<slug:slug>/", PostDetail.as_view(), name="legacy_post"),
+    path("<slug:slug>/", redirect_legacy_post, name="legacy_post"),
 ]

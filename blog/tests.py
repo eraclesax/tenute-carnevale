@@ -16,16 +16,28 @@ from .models import Commento, Post, Topic
 class PublicBlogTests(TestCase):
     fixtures = ("articoli_wordpress",)
 
-    def test_fixture_posts_are_visible_at_their_wordpress_urls(self):
+    def test_fixture_posts_redirect_from_their_wordpress_urls(self):
         self.assertEqual(Post.objects.count(), 7)
         for post in Post.objects.all():
             with self.subTest(slug=post.slug):
-                self.assertContains(self.client.get(post.get_absolute_url()), escape(post.title))
+                canonical = post.get_absolute_url()
+                self.assertEqual(canonical, f"/blog/{post.slug}/")
+                self.assertRedirects(self.client.get(f"/{post.slug}/"), canonical, status_code=301)
+                self.assertContains(self.client.get(canonical), escape(post.title))
+
+    def test_legacy_redirect_preserves_language_query_and_comment_requests(self):
+        slug = "cantinando-barile"
+        legacy = f"/en/{slug}/?ref=newsletter"
+        canonical = f"/en/blog/{slug}/?ref=newsletter"
+        self.assertRedirects(self.client.get(legacy), canonical, status_code=301)
+        response = self.client.post(legacy, {"descrizione": "Commento"})
+        self.assertEqual(response.status_code, 308)
+        self.assertEqual(response.url, canonical)
 
     def test_drafts_are_hidden(self):
         post = Post.objects.create(title="Bozza", slug="bozza", body="Testo")
         self.assertEqual(self.client.get(post.get_absolute_url()).status_code, 404)
-        self.assertEqual(self.client.get(reverse("blog:detail", args=[post.slug])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("pages:legacy_post", args=[post.slug])).status_code, 404)
 
     def test_related_posts_show_only_published_articles_and_exclude_the_current_post(self):
         post = Post.objects.get(slug="cantinando-barile")

@@ -28,8 +28,8 @@ class IndexingTests(TestCase):
         response = self.client.get("/sitemap.xml")
         self.assertContains(response, "<loc>https://shop.example.com/chi-siamo/</loc>")
         self.assertContains(response, "<loc>https://shop.example.com/de/prodotto/vino/</loc>")
-        self.assertContains(response, "<loc>https://shop.example.com/da/visita/</loc>")
-        for path in ("/prodotto/olio/", "/bozza/", "/pagamento/", "/mio-account/", "/cerca/"):
+        self.assertContains(response, "<loc>https://shop.example.com/da/blog/visita/</loc>")
+        for path in ("/prodotto/olio/", "/bozza/", "shop.example.com/da/visita/", "/pagamento/", "/mio-account/", "/cerca/"):
             self.assertNotContains(response, path)
         self.assertContains(self.client.get("/robots.txt"), "Sitemap: https://shop.example.com/sitemap.xml")
 
@@ -56,9 +56,9 @@ class IndexingTests(TestCase):
     def test_canonical_and_alternates_and_private_pages(self):
         Post.objects.create(title="Visita", slug="visita", published_at=timezone.now())
         page = self.client.get("/en/blog/visita/?ref=newsletter")
-        self.assertContains(page, 'rel="canonical" href="https://shop.example.com/en/visita/"')
-        self.assertContains(page, 'hreflang="it" href="https://shop.example.com/visita/"')
-        self.assertContains(page, 'hreflang="x-default" href="https://shop.example.com/visita/"')
+        self.assertContains(page, 'rel="canonical" href="https://shop.example.com/en/blog/visita/"')
+        self.assertContains(page, 'hreflang="it" href="https://shop.example.com/blog/visita/"')
+        self.assertContains(page, 'hreflang="x-default" href="https://shop.example.com/blog/visita/"')
         for path in ("/carrello/", "/en/cerca/", reverse("accounts:login")):
             page = self.client.get(path)
             self.assertContains(page, 'name="robots" content="noindex"')
@@ -153,7 +153,7 @@ class SiteLanguageTests(TestCase):
     def test_article_fallback_and_product_translation(self):
         product = Product.objects.get(slug="eos")
         self.assertContains(self.client.get("/en/" + product.get_absolute_url().lstrip("/")), product.name_it)
-        self.assertContains(self.client.get("/en/cantinando-barile/"), "Cantinando Wine&amp;Art")
+        self.assertContains(self.client.get("/en/blog/cantinando-barile/"), "Cantinando Wine&amp;Art")
         product.name_en = "Eos – The Light of Dawn"
         product.save()
         self.assertContains(self.client.get("/en/prodotto/eos/"), product.name_en)

@@ -15,6 +15,15 @@ from .forms import CommentoForm, PostFilterForm
 from .models import Post, PostLike, PostShare
 
 
+def redirect_legacy_post(request, slug):
+    """Reindirizza un vecchio URL pubblico al blog, preservando la query e gli invii dei form."""
+    post = get_object_or_404(Post, slug=slug, published_at__lte=timezone.now())
+    destination = post.get_absolute_url()
+    if query := request.META.get("QUERY_STRING"):
+        destination += f"?{query}"
+    return redirect(destination, permanent=True, preserve_request=request.method not in {"GET", "HEAD"})
+
+
 class PublishedPosts:
     def get_queryset(self):
         return Post.objects.filter(published_at__lte=timezone.now()).select_related("author", "topic")

@@ -44,7 +44,7 @@ class Post(models.Model):
         return self.title
 
     def get_absolute_url(self):
-        return reverse("pages:legacy_post", args=[self.slug])
+        return reverse("blog:detail", args=[self.slug])
 
 
 class PostImage(models.Model):
