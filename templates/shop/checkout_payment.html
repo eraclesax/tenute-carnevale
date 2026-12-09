@@ -17,7 +17,9 @@
   <p>{% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
   {% if order.discount_amount %}
     <p>{% translate "Subtotale prodotti" %} · {{ order.subtotal|floatformat:2 }} {{ order.currency }}</p>
-    <p>{{ order.promotion_name }} · −{{ order.discount_amount|floatformat:2 }} {{ order.currency }}</p>
+    {% for name, amount in order.promotion_discounts %}
+      <p>{% translate "Sconto" %}{% if name %} · {{ name }}{% endif %} · −{{ amount|floatformat:2 }} {{ order.currency }}</p>
+    {% endfor %}
   {% endif %}
   <p><strong>{% translate "Totale con spedizione" %} {{ order.total }} €</strong></p>
   <h2>{% translate "Metodi di pagamento" %}</h2>

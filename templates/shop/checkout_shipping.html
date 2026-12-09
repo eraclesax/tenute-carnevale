@@ -64,10 +64,10 @@
         <dt>{% translate "Subtotale prodotti" %}</dt>
         <dd class="shipping-money">{{ subtotal|floatformat:2 }} €</dd>
       </div>
-      {% if applied_promotion %}
-        <div><dt>{{ applied_promotion.promotion.name }} · {% include "promotions/countdown.html" with promotion=applied_promotion.promotion %}</dt>
-          <dd class="shipping-money">−{{ discount_amount|floatformat:2 }} €</dd></div>
-      {% endif %}
+      {% for offer in applied_promotions %}
+        <div><dt>{{ offer.promotion.name }} · {% include "promotions/countdown.html" with promotion=offer.promotion %}</dt>
+          <dd class="shipping-money">−{{ offer.amount|floatformat:2 }} €</dd></div>
+      {% endfor %}
       <div>
         <dt><span aria-hidden="true">+</span> {% translate "Confezioni antishock" %}</dt>
         <dd class="shipping-money">{{ packing_cost|floatformat:2 }} €</dd>
@@ -91,7 +91,7 @@
             </div>
           {% else %}
             {% translate "Non ci sono tariffe disponibili per questa spedizione." %}
-            {% if applied_promotion %}
+            {% if applied_promotions %}
               <p>{% translate "Lo sconto è applicato ai prodotti ammessi. Per continuare serve un servizio di spedizione compatibile con tutto il carrello." %}</p>
             {% endif %}
           {% endif %}

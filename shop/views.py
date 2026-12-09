@@ -27,7 +27,7 @@ from mail.notifications import notify_feedback
 from product_packaging.packing import cheapest_packing, packing_cost
 
 from promotions.models import CouponUse
-from promotions.services import choose_promotion, decorate_products
+from promotions.services import choose_promotions, decorate_products
 
 from .ecoparcel_drafts import discard_alternative_drafts
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
@@ -226,13 +226,15 @@ def cart_context(request):
         packing_cost(packing or ()), packaging_weights, round_to_unit=OrderSettings.current().round_checkout_costs,
     )
     subtotal = sum((line["total"] for line in lines), Decimal("0.00"))
-    offer, coupon_eligible = choose_promotion(lines, request.user, request.session.get("promotion_coupon", ""))
+    coupon_code = request.session.get("promotion_coupon", "")
+    offers = choose_promotions(lines, request.user, coupon_code)
+    discount_amount = sum((offer.amount for offer in offers), Decimal("0.00"))
     return {
         "lines": lines,
-        "applied_promotion": offer,
-        "discount_amount": offer.amount if offer else Decimal("0.00"),
-        "coupon_eligible": coupon_eligible,
-        "coupon_code": request.session.get("promotion_coupon", ""),
+        "applied_promotions": offers,
+        "discount_amount": discount_amount,
+        "coupon_eligible": any(offer.coupon for offer in offers),
+        "coupon_code": coupon_code,
         "blocked": blocked,
         "packing": packing,
         "packing_unavailable": bool(lines and not blocked and packing is None),
@@ -241,7 +243,7 @@ def cart_context(request):
         "packing_net_by_rate": packaging_weights,
         "contact_email": settings.CONTACT_EMAIL,
         "subtotal": subtotal,
-        "discounted_subtotal": subtotal - offer.amount if offer else subtotal,
+        "discounted_subtotal": subtotal - discount_amount,
         "prices": prices,
     }
 
@@ -387,19 +389,21 @@ def checkout_shipping(request):
         if request.POST["coupon_action"] == "remove":
             request.session.pop("promotion_coupon", None)
         elif code and len(code) <= 40:
-            chosen, eligible = choose_promotion(context["lines"], request.user, code)
-            if not eligible:
+            offers = choose_promotions(context["lines"], request.user, code)
+            if not any(offer.coupon for offer in offers):
                 messages.error(request, _("Il coupon non è valido per questo carrello."))
             else:
                 request.session["promotion_coupon"] = code
-                if not chosen.coupon:
-                    messages.info(request, _("La promozione automatica offre uno sconto maggiore o uguale."))
         else:
             messages.error(request, _("Inserisci un codice coupon valido."))
         return redirect("shop:checkout_shipping")
 
-    offer = context["applied_promotion"]
-    discount_lines = offer.lines if offer else {}
+    offers = context["applied_promotions"]
+    promotion_signature = tuple(offer.signature for offer in offers)
+    discount_lines = {}
+    for offer in offers:
+        for product_id, amount in offer.lines.items():
+            discount_lines[product_id] = discount_lines.get(product_id, 0) + amount
     country = draft["details"]["shipping_country"]
     lines = context["lines"]
     cart_snapshot = "|".join(
@@ -442,7 +446,7 @@ def checkout_shipping(request):
         signature = salted_hmac(
             "checkout-quote",
             f"{draft['reference']}|{cart_snapshot}|{packing_snapshot}|{rate.source_key}|{rate.amount}|{supplier_rate}|"
-            f"{carrier_cost}|{context['packing_cost']}|{available}|{offer.signature if offer else None}",
+            f"{carrier_cost}|{context['packing_cost']}|{available}|{promotion_signature}",
         ).hexdigest()
         key = f"{rate.source_key}:{carrier_cost:.2f}:{signature}"
         quotes[key] = rate
@@ -508,15 +512,19 @@ def checkout_shipping(request):
                         "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
                         "quoted_payment_method": payment,
                         "subtotal": context["subtotal"],
-                        "promotion_name": offer.promotion.name if offer else "",
+                        "promotion_name": offers[0].promotion.name if offers else "",
+                        "promotion_breakdown": [
+                            {"name": offer.promotion.name, "amount": str(offer.amount)} for offer in offers
+                        ],
                         "discount_amount": context["discount_amount"],
                     })
                     if created:
-                        current = choose_promotion(lines, request.user, context["coupon_code"], lock_coupon=True)[0]
-                        if (current and current.signature) != (offer and offer.signature):
+                        current = choose_promotions(lines, request.user, context["coupon_code"], lock_coupon=True)
+                        if tuple(offer.signature for offer in current) != promotion_signature:
                             raise OrderStockChanged
-                        if current and current.coupon:
-                            CouponUse.objects.create(order=order, coupon=current.coupon)
+                        for offer in current:
+                            if offer.coupon:
+                                CouponUse.objects.create(order=order, coupon=offer.coupon)
                         if rate.draft_id and not EcoparcelDraft.objects.filter(
                             pk=rate.draft_id, retained=False, amount=rate.amount, fingerprint=rate.draft_fingerprint,
                         ).filter(

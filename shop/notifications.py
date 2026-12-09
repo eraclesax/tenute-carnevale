@@ -63,8 +63,8 @@ def notify_customer(order, *, payment_received=False):
                 for line in order.lines.all()
             )
             details.append((_("Subtotale prodotti"), order_amount(order.subtotal, order.currency)))
-            if order.discount_amount:
-                details.append((order.promotion_name, order_amount(-order.discount_amount, order.currency)))
+            for name, amount in order.promotion_discounts:
+                details.append((name or _("Sconto"), order_amount(-amount, order.currency)))
             details.append((_("Spedizione e confezionamento"), order_amount(order.shipping_cost, order.currency)))
             details.append((_("Totale"), order_amount(order.total, order.currency)))
 

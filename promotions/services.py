@@ -37,8 +37,27 @@ def applicable_promotions(product_ids, *, automatic_only=False):
     return promotions.prefetch_related(Prefetch("products", queryset=configured_products, to_attr="matching_products")).order_by("pk")
 
 
-def choose_promotion(lines, user, code="", *, lock_coupon=False):
-    """Sceglie un solo sconto e ripartisce i centesimi sulle righe ammesse."""
+def allocate_promotion(promotion, lines, previous_discounts, coupon=None):
+    """Ripartisce lo sconto al centesimo sui prodotti ammessi, al netto degli sconti precedenti."""
+    eligible = {item.pk: lines[item.pk] for item in promotion.matching_products}
+    if sum(line["quantity"] for line in eligible.values()) < promotion.minimum_quantity:
+        return None
+    bases = {pk: line["total"] - previous_discounts.get(pk, 0) for pk, line in eligible.items()}
+    gross = sum(bases.values(), Decimal(0))
+    amount = promotion_discount(promotion, gross)
+    if not amount:
+        return None
+
+    exact = {pk: amount * base / gross for pk, base in bases.items()}
+    allocated = {pk: share.quantize(CENT, rounding=ROUND_DOWN) for pk, share in exact.items()}
+    remaining = int((amount - sum(allocated.values())) / CENT)
+    for pk in sorted(exact, key=lambda pk: (allocated[pk] - exact[pk], pk))[:remaining]:
+        allocated[pk] += CENT
+    return AppliedPromotion(promotion, amount, allocated, coupon)
+
+
+def choose_promotions(lines, user, code="", *, lock_coupon=False):
+    """Restituisce prima la migliore promozione automatica, poi l’unico coupon eventualmente applicabile."""
     lines = {int(line["pk"]): line for line in lines if line["valid"] and line["product"]}
     coupon = None
     if code:
@@ -48,30 +67,23 @@ def choose_promotion(lines, user, code="", *, lock_coupon=False):
         coupon = coupons.filter(code=code).first()
         if coupon and not coupon.available_to(user):
             coupon = None
-    eligible_coupon = False
+
     best = None
+    coupon_promotion = None
     for promotion in applicable_promotions(lines, automatic_only=coupon is None):
-        selected_coupon = coupon if promotion.kind == Promotion.Kind.COUPON else None
-        if promotion.kind == Promotion.Kind.COUPON and (not coupon or coupon.promotion_id != promotion.pk):
+        if promotion.kind == Promotion.Kind.COUPON:
+            if coupon and coupon.promotion_id == promotion.pk:
+                coupon_promotion = promotion
             continue
-        eligible = {item.pk: lines[item.pk] for item in promotion.matching_products}
-        if sum(line["quantity"] for line in eligible.values()) < promotion.minimum_quantity:
-            continue
-        gross = sum((line["total"] for line in eligible.values()), Decimal(0))
-        amount = promotion_discount(promotion, gross)
-        if not amount:
-            continue
-        eligible_coupon |= selected_coupon is not None
-        # A parità di sconto si conserva il coupon per un acquisto futuro.
-        if best and (best.amount > amount or (best.amount == amount and selected_coupon)):
-            continue
-        exact = {pk: amount * line["total"] / gross for pk, line in eligible.items()}
-        allocated = {pk: share.quantize(CENT, rounding=ROUND_DOWN) for pk, share in exact.items()}
-        remaining = int((amount - sum(allocated.values())) / CENT)
-        for pk in sorted(exact, key=lambda pk: (allocated[pk] - exact[pk], pk))[:remaining]:
-            allocated[pk] += CENT
-        best = AppliedPromotion(promotion, amount, allocated, selected_coupon)
-    return best, eligible_coupon
+        offer = allocate_promotion(promotion, lines, {})
+        if offer and (best is None or offer.amount > best.amount):
+            best = offer
+
+    applied_coupon = (
+        allocate_promotion(coupon_promotion, lines, best.lines if best else {}, coupon)
+        if coupon_promotion else None
+    )
+    return tuple(offer for offer in (best, applied_coupon) if offer)
 
 
 def decorate_products(products):

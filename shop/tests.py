@@ -276,9 +276,10 @@ class CheckoutFormTests(TestCase):
         period = {"starts_at": now - timedelta(days=1), "ends_at": now + timedelta(days=1), "active": True}
         automatic = Promotion.objects.create(name="Natale", value=20, **period)
         referral = Promotion.objects.create(
-            name="Passaparola", kind=Promotion.Kind.COUPON, discount_type=Promotion.Discount.FIXED, value=5, **period,
+            name="Passaparola", kind=Promotion.Kind.COUPON, value=25, **period,
         )
-        automatic.products.add(self.item)
+        automatic.products.add(self.item, oil)
+        Promotion.objects.create(name="Solo olio", value=40, **period).products.add(oil)
         referral.products.add(self.item)
         owner = ReferralCustomer.objects.create(name="Cliente offline", phone="123456")
         coupon = Coupon.objects.create(promotion=referral, code="AMICO", owner=owner, max_uses=1)
@@ -288,18 +289,19 @@ class CheckoutFormTests(TestCase):
         service = self.rate.servizio
         service.prodotti_ammessi.set([self.item])
         without_rate = self.client.get(self.shipping)
-        self.assertEqual(without_rate.context["discount_amount"], Decimal("5.00"))
+        self.assertEqual(without_rate.context["discount_amount"], Decimal("10.00"))
         self.assertFalse(without_rate.context["quotes"])
 
         service.prodotti_ammessi.add(oil)
         page = self.client.get(self.shipping)
-        self.assertEqual(page.context["discount_amount"], Decimal("5.00"))
+        self.assertEqual(page.context["discount_amount"], Decimal("10.00"))
         self.assertRedirects(self.client.post(self.shipping, {"method": next(iter(page.context["quotes"]))}), self.payment)
         order = Order.objects.get()
         self.assertEqual(order.subtotal, Decimal("30.00"))
-        self.assertEqual(order.total, order.subtotal + order.shipping_cost - 5)
-        self.assertEqual(order.lines.get(product=self.item).discount_amount, Decimal("5.00"))
-        self.assertEqual(order.lines.get(product=oil).discount_amount, Decimal("0.00"))
+        self.assertEqual(order.total, order.subtotal + order.shipping_cost - 10)
+        self.assertEqual(order.promotion_discounts, [("Natale", Decimal("6.00")), ("Passaparola", Decimal("4.00"))])
+        self.assertEqual(order.lines.get(product=self.item).discount_amount, Decimal("8.00"))
+        self.assertEqual(order.lines.get(product=oil).discount_amount, Decimal("2.00"))
         self.assertEqual(CouponUse.objects.get().coupon, coupon)
         Product.objects.filter(pk=self.item.pk).update(thumbnail="products/thumbnails/vino.webp")
         Order.objects.filter(pk=order.pk).update(payment_confirmed_at=timezone.now(), packing_cost=Decimal("2.00"))
@@ -309,7 +311,9 @@ class CheckoutFormTests(TestCase):
         self.assertContains(summary, "Confezioni antishock")
         self.assertContains(summary, "2,00 EUR")
         self.assertContains(summary, "Sconto · Passaparola")
-        self.assertContains(summary, "−5,00 EUR")
+        self.assertContains(summary, "Sconto · Natale")
+        self.assertContains(summary, "−6,00 EUR")
+        self.assertContains(summary, "−4,00 EUR")
         self.assertContains(summary, f"{order.total:.2f}".replace(".", ",") + " EUR")
         self.assertFalse(coupon.available_to(self.client.get(self.payment).wsgi_request.user))
         Order.objects.filter(pk=order.pk).update(status=Order.Status.CANCELLED)

@@ -36,12 +36,12 @@
   {% endif %}
   <dl class="order-amounts">
     <div><dt>{% translate "Subtotale prodotti" %}</dt><dd>{{ order.subtotal|floatformat:2 }} {{ order.currency }}</dd></div>
-    {% if order.discount_amount %}
+    {% for name, amount in order.promotion_discounts %}
       <div class="completed-order-discount">
-        <dt>{% translate "Sconto" %}{% if order.promotion_name %} · {{ order.promotion_name }}{% endif %}</dt>
-        <dd>−{{ order.discount_amount|floatformat:2 }} {{ order.currency }}</dd>
+        <dt>{% translate "Sconto" %}{% if name %} · {{ name }}{% endif %}</dt>
+        <dd>−{{ amount|floatformat:2 }} {{ order.currency }}</dd>
       </div>
-    {% endif %}
+    {% endfor %}
     <div><dt>{% translate "Spedizione" %}</dt><dd>{{ carrier_cost|floatformat:2 }} {{ order.currency }}</dd></div>
     {% if order.packing_cost is not None %}
       <div><dt>{% translate "Confezioni antishock" %}</dt><dd>{{ order.packing_cost|floatformat:2 }} {{ order.currency }}</dd></div>

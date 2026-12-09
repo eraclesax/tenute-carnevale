@@ -564,8 +564,8 @@ standard della libreria nh3, che comprende anche tabelle, citazioni,
 In Django Admin, apri **Promozioni** e configura tipo, periodo, prodotti,
 sconto e quantità minima. Il minimo somma le unità dei prodotti ammessi.
 Lo sconto fisso è per carrello e si ripartisce sulle righe ammesse.
-Il checkout applica lo sconto più alto sulla merce, con precedenza per
-quello automatico in caso di parità. Gli importi di spedizione e la relativa
+Il checkout applica la migliore promozione automatica, poi un solo coupon
+sugli importi dei prodotti ammessi dopo il primo sconto. Gli importi di spedizione e la relativa
 IVA vengono calcolati sulla composizione del carrello dopo lo sconto.
 
 Per il passaparola, crea una scheda in **Clienti del passaparola** con il

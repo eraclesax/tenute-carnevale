@@ -308,6 +308,7 @@ class Order(AddressDetails):
     packing_cost = models.DecimalField("costo confezionamento", max_digits=14, decimal_places=2, null=True, blank=True)
     packing_vat_breakdown = models.JSONField("dettaglio IVA confezionamento", default=list, blank=True)
     promotion_name = models.CharField("promozione applicata", max_length=180, blank=True)
+    promotion_breakdown = models.JSONField("dettaglio promozioni", default=list, blank=True)
     discount_amount = models.DecimalField("sconto promozione", max_digits=16, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=16, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="EUR")
@@ -342,6 +343,13 @@ class Order(AddressDetails):
         """Restituisce il nome del metodo registrato o selezionato al checkout."""
         method = self.payment_method or self.quoted_payment_method
         return PAYMENT_LABELS.get(method, method)
+
+    @property
+    def promotion_discounts(self):
+        """Restituisce gli sconti archiviati, inclusi quelli degli ordini precedenti."""
+        if self.promotion_breakdown:
+            return [(entry["name"], Decimal(entry["amount"])) for entry in self.promotion_breakdown]
+        return [(self.promotion_name, self.discount_amount)] if self.discount_amount else []
 
     @property
     def total(self):
