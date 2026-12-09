@@ -56,6 +56,19 @@ class PublicBlogTests(TestCase):
         self.assertEqual(list(response.context["related_posts"]), [related])
         self.assertContains(self.client.get(related.get_absolute_url()), post.get_absolute_url())
 
+    def test_blog_list_shows_links_throughout_the_manually_written_excerpt(self):
+        post = Post.objects.get(slug="cantinando-barile")
+        excerpt = "<p>" + "Introduzione " * 35 + (
+            '<a href="/contatti/">Contattaci</a><strong> per informazioni</strong>'
+            '<img src="/media/private-preview.png"><script>unsafeExcerpt()</script></p>'
+        )
+        Post.objects.filter(pk=post.pk).update(excerpt_it=excerpt)
+        response = self.client.get(reverse("blog:list"))
+        self.assertContains(response, 'href="/contatti/" rel="noopener noreferrer">Contattaci</a>')
+        self.assertContains(response, "<strong> per informazioni</strong>")
+        self.assertNotContains(response, "private-preview.png")
+        self.assertNotContains(response, "unsafeExcerpt")
+
     def test_article_body_keeps_figures_and_standard_html_but_filters_unsafe_markup(self):
         post = Post.objects.get(slug="cantinando-barile")
         Post.objects.filter(pk=post.pk).update(body_it=(
@@ -93,6 +106,7 @@ class PublicBlogTests(TestCase):
             page = self.client.get(url)
             self.assertContains(page, image.image.url)
             self.assertContains(page, "image-block image-center")
+            self.assertContains(page, "Descrizione pubblica nella lista del blog")
 
     def test_comment_moderation(self):
         post = Post.objects.get(slug="cantinando-barile")

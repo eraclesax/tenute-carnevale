@@ -43,6 +43,15 @@ class PostAdmin(LocalizedContentAdmin):
     filter_horizontal = ("related_posts",)
     inlines = (PostImageInline,)
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        original_field = getattr(db_field, "translated_field", db_field)
+        if original_field.name == "excerpt":
+            kwargs["help_text"] = format_html(
+                "Descrizione pubblica nella lista del blog. Accetta paragrafi, grassetto e link. Esempio: <code>{}</code>",
+                '<a href="/contatti/">Contattaci</a>',
+            )
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
 
 @admin.register(Commento)
 class CommentoAdmin(admin.ModelAdmin):
