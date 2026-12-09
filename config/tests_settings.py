@@ -33,6 +33,14 @@ class EnvironmentSettingsTests(SimpleTestCase):
         self.assertEqual(configured["EMAIL_BACKEND"], "mail.backends.DebugEmailBackend")
         self.assertEqual(configured["STRIPE_PUBLIC_BASE_URL"], "https://debug.domain.it")
 
+    def test_smtp_supports_implicit_tls_on_port_465(self):
+        configured = self.load(CONSOLE_EMAIL="False", DJANGO_EMAIL_HOST="smtp.hostinger.com", DJANGO_EMAIL_SSL="1")
+        self.assertTrue(configured["EMAIL_USE_SSL"])
+        self.assertFalse(configured["EMAIL_USE_TLS"])
+        self.assertEqual(configured["EMAIL_PORT"], 465)
+        with self.assertRaises(ImproperlyConfigured):
+            self.load(DJANGO_EMAIL_SSL="1", DJANGO_EMAIL_TLS="1")
+
     def test_legacy_names_continue_to_work_and_postgres_can_be_selected(self):
         configured = self.load(
             DJANGO_DEBUG="0", DJANGO_SECRET_KEY="test-config-key", DEBUG_DOMAIN="debug.domain.it",

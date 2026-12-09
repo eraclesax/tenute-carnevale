@@ -183,10 +183,13 @@ EMAIL_TRANSPORT_BACKEND = (
 EMAIL_BACKEND = "mail.backends.DebugEmailBackend" if DEBUG_EMAIL else EMAIL_TRANSPORT_BACKEND
 DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_FROM_EMAIL", "info@tenute-carnevale.it")
 EMAIL_HOST = os.environ.get("DJANGO_EMAIL_HOST", "localhost")
-EMAIL_PORT = int(os.environ.get("DJANGO_EMAIL_PORT", "587"))
+EMAIL_USE_SSL = env_bool("DJANGO_EMAIL_SSL", False)
+EMAIL_USE_TLS = env_bool("DJANGO_EMAIL_TLS", not EMAIL_USE_SSL)
+if EMAIL_USE_SSL and EMAIL_USE_TLS:
+    raise ImproperlyConfigured("DJANGO_EMAIL_SSL e DJANGO_EMAIL_TLS sono mutuamente esclusivi.")
+EMAIL_PORT = int(os.environ.get("DJANGO_EMAIL_PORT", "465" if EMAIL_USE_SSL else "587"))
 EMAIL_HOST_USER = os.environ.get("DJANGO_EMAIL_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_PASSWORD", "")
-EMAIL_USE_TLS = os.environ.get("DJANGO_EMAIL_TLS", "1") == "1"
 SESSION_COOKIE_AGE = 14 * 24 * 60 * 60
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_SECURE = not DEBUG

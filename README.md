@@ -215,6 +215,7 @@ FULL_URL=http://127.0.0.1:8000/
 - **Email.** `CONSOLE_EMAIL=True` scrive le email in console. Con `False`,
   configura SMTP usando `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`,
   `DJANGO_EMAIL_USER`, `DJANGO_EMAIL_PASSWORD`, `DJANGO_EMAIL_TLS`,
+  `DJANGO_EMAIL_SSL` (TLS implicito sulla porta 465),
   `DJANGO_FROM_EMAIL` e `DJANGO_CONTACT_EMAIL`. Per inoltrare tutte le email
   a una casella di prova, imposta `DEBUG_EMAIL=True` e
   `DJANGO_MAIL_REDIRECT_TO` (oppure un `DJANGO_REPLY_TO_EMAIL` esplicito).
