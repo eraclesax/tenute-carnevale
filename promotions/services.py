@@ -87,16 +87,23 @@ def choose_promotions(lines, user, code="", *, lock_coupon=False):
 
 
 def decorate_products(products):
-    """Aggiunge a ogni prodotto l’offerta automatica più vantaggiosa per una singola unità."""
+    """Ordina le offerte per soglia e mostra la più vantaggiosa alla prima soglia."""
     products = list(products)
     by_id = {product.pk: product for product in products if product.purchasable_quantity}
+    tiers = {pk: [] for pk in by_id}
     for promotion in applicable_promotions(by_id, automatic_only=True):
         for item in promotion.matching_products:
             product = by_id[item.pk]
-            discount = promotion_discount(promotion, product.unit_price)
-            previous = getattr(product, "offer", None)
-            if discount and (previous is None or (promotion.minimum_quantity == 1, discount) > previous[0]):
-                product.offer = ((promotion.minimum_quantity == 1, discount), promotion)
-                product.offer_promotion = promotion
-                product.offer_price = product.unit_price - discount if promotion.minimum_quantity == 1 else None
+            minimum = promotion.minimum_quantity
+            discount = promotion_discount(promotion, product.unit_price * minimum)
+            if discount:
+                tiers[item.pk].append((minimum, -discount, promotion.pk, promotion))
+
+    for pk, product in by_id.items():
+        offers = sorted(tiers[pk])
+        if offers:
+            product.offer_tiers = [offer[3] for offer in offers]
+            minimum, negative_discount, _, promotion = offers[0]
+            product.offer_promotion = promotion
+            product.offer_price = product.unit_price + negative_discount if minimum == 1 else None
     return products

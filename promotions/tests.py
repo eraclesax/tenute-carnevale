@@ -5,6 +5,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from shop.models import Product
+
 from .models import Coupon, Promotion, ReferralCustomer
 
 
@@ -23,3 +25,27 @@ class CouponAdminTests(TestCase):
         self.assertEqual(result.status_code, 302)
         codes = Coupon.objects.filter(promotion=promotion, owner=customer, max_uses=2)
         self.assertEqual(len(set(codes.values_list("code", flat=True))), 3)
+
+class ProductPromotionTests(TestCase):
+    def test_catalog_prefers_lowest_quantity_and_detail_lists_every_tier(self):
+        product = Product.objects.create(
+            name="Vino", slug="vino-promozione", price=10, stock_quantity=20,
+            available=True, active=True, shipping_weight_kg=0,
+        )
+        now = timezone.now()
+        for name, minimum, value in (("Scorta", 12, 7), ("Prima soglia debole", 6, 3), ("Prima soglia", 6, 5)):
+            promotion = Promotion.objects.create(
+                name=name, minimum_quantity=minimum, value=value,
+                starts_at=now - timedelta(days=1), ends_at=now + timedelta(days=1), active=True,
+            )
+            promotion.products.add(product)
+        catalog = self.client.get(reverse("shop:catalog"))
+        self.assertContains(catalog, "Prima soglia")
+        self.assertNotContains(catalog, "Prima soglia debole")
+        self.assertNotContains(catalog, "Scorta")
+        detail = self.client.get(product.get_absolute_url())
+        self.assertContains(detail, 'data-minimum="12"')
+        self.assertEqual(
+            [offer.name for offer in detail.context["product"].offer_tiers],
+            ["Prima soglia", "Prima soglia debole", "Scorta"],
+        )

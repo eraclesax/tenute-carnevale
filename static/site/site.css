@@ -1003,3 +1003,9 @@ main:has(.product-detail) { background: #fff; }
 .completed-order-summary .completed-order-discount { background: #f7eeeb; color: var(--wine); font-weight: 700; }
 .completed-order-summary .order-grand-total { background: #edf5ee; font-size: 1.15rem; }
 .completed-order-summary .order-amounts dd { white-space: nowrap; }
+
+.promotion-tier { margin-block: .75rem; padding: .65rem .85rem; border-inline-start: 3px solid currentColor; background: #f7eeeb; }
+.promotion-tier-reached { color: #23643b; background: #edf5ee; }
+.promotion-tier-status { font-weight: 600; font-size: .875rem; }
+.product-promotion-tiers [data-original-total] { color: var(--ink); font-size: .85em; font-weight: normal; }
+.product-promotion-tiers [data-discounted-total] { color: #23643b; }

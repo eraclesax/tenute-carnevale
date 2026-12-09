@@ -1693,3 +1693,12 @@ msgstr "Order summary"
 
 msgid "Sconto"
 msgstr "Discount"
+
+msgid "Totale prodotti"
+msgstr "Product total"
+
+msgid "Promozione raggiunta"
+msgstr "Offer unlocked"
+
+msgid "Prossima promozione"
+msgstr "Next offer"

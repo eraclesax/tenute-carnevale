@@ -12,10 +12,6 @@
       </p>
     {% endif %}
     {% include "promotions/countdown.html" with promotion=item.offer_promotion %}
-    {% if promotion_detail %}
-      {% if item.offer_promotion.message %}<p>{{ item.offer_promotion.message|linebreaksbr }}</p>{% endif %}
-      {% if item.offer_promotion.image %}<img class="promotion-image" src="{{ item.offer_promotion.image.url }}" alt="">{% endif %}
-    {% endif %}
   </div>
 {% else %}
   <p class="product-price">{{ item.unit_price|floatformat:2 }} €</p>

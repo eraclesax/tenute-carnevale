@@ -30,15 +30,15 @@
       <h1>{{ product.name }}</h1>
       {% if product.product_type %}<p class="product-type">{{ product.product_type }}</p>{% endif %}
       {% if product.purchasable_quantity %}
-        {% include "promotions/product_offer.html" with item=product promotion_detail=True %}
+        {% include "promotions/product_tiers.html" with item=product %}
         <form class="catalog-add product-add" method="post" action="{% url 'shop:add_catalog_product' product.slug %}"
               data-loading="{% translate 'Aggiunta in corso…' %}" data-error="{% translate 'Impossibile aggiornare il carrello.' %}">
           {% csrf_token %}
           <div class="quantity-control">
-            <button type="button" data-quantity-step="-1" aria-label="{% translate 'Aumenta quantità' %}" hidden>-</button>
+            <button type="button" data-quantity-step="-1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>-</button>
             <label class="visually-hidden" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>
             {{ form.quantity }}
-            <button type="button" data-quantity-step="1" aria-label="{% translate 'Diminuisci quantità' %}" hidden>+</button>
+            <button type="button" data-quantity-step="1" aria-label="{% translate 'Aumenta quantità' %}" hidden>+</button>
           </div>
           <button type="submit">{% translate "Aggiungi al carrello" %}</button>
           <a class="button catalog-cart-link" href="{% url 'shop:cart' %}" hidden>{% translate "Vai al carrello" %}</a>

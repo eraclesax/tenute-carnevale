@@ -1690,3 +1690,12 @@ msgstr "Ordreoversigt"
 
 msgid "Sconto"
 msgstr "Rabat"
+
+msgid "Totale prodotti"
+msgstr "Varetotalt"
+
+msgid "Promozione raggiunta"
+msgstr "Tilbud opnået"
+
+msgid "Prossima promozione"
+msgstr "Næste tilbud"

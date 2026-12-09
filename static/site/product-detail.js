@@ -30,7 +30,62 @@ for (const button of document.querySelectorAll("[data-quantity-step]")) {
     if (!Number.isFinite(input.valueAsNumber)) input.value = input.min;
     if (button.dataset.quantityStep === "1") input.stepUp();
     else input.stepDown();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
   });
+}
+
+const promotionTiers = document.querySelector("[data-promotion-tiers]");
+if (promotionTiers) {
+  const quantityInput = document.querySelector(".product-add input[name='quantity']");
+  const tiers = [...promotionTiers.querySelectorAll("[data-minimum]")];
+  const unitPrice = Math.round(Number(promotionTiers.dataset.unitPrice) * 100);
+  const originalPrice = promotionTiers.querySelector("[data-original-price]");
+  const originalTotal = promotionTiers.querySelector("[data-original-total]");
+  const discountedTotal = promotionTiers.querySelector("[data-discounted-total]");
+  const money = new Intl.NumberFormat(document.documentElement.lang, { style: "currency", currency: "EUR" });
+
+  /** Mostra lo sconto migliore maturato e la prima soglia ancora da raggiungere. */
+  function updateProductPromotion() {
+    const quantity = quantityInput.validity.valid && Number.isInteger(quantityInput.valueAsNumber)
+      ? quantityInput.valueAsNumber : 0;
+    const gross = unitPrice * quantity;
+    let reached;
+    let next;
+    let bestDiscount = 0;
+    for (const tier of tiers) {
+      if (Date.parse(tier.dataset.endsAt) <= Date.now()) continue;
+      if (quantity < Number(tier.dataset.minimum)) {
+        next ??= tier;
+        continue;
+      }
+      const value = Math.round(Number(tier.dataset.discountValue) * 100);
+      const discount = Math.min(gross, tier.dataset.discountType === "percent"
+        ? Math.floor(gross / 10000) * value + Math.floor(((gross % 10000) * value + 5000) / 10000) : value);
+      if (discount > bestDiscount) {
+        bestDiscount = discount;
+        reached = tier;
+      }
+    }
+    for (const tier of tiers) {
+      tier.hidden = tier !== reached && tier !== next;
+      tier.classList.toggle("promotion-tier-reached", tier === reached);
+      tier.querySelector("[data-tier-reached]").hidden = tier !== reached;
+      tier.querySelector("[data-tier-next]").hidden = tier !== next || !reached;
+    }
+    originalPrice.hidden = Boolean(reached);
+    originalTotal.hidden = discountedTotal.hidden = !reached;
+    if (reached) {
+      const label = quantity === 1 ? promotionTiers.dataset.unitLabel : promotionTiers.dataset.totalLabel;
+      const original = money.format(gross / 100);
+      const discounted = `${label} · ${money.format((gross - bestDiscount) / 100)}`;
+      if (originalTotal.textContent !== original) originalTotal.textContent = original;
+      if (discountedTotal.textContent !== discounted) discountedTotal.textContent = discounted;
+    }
+  }
+
+  quantityInput.addEventListener("input", updateProductPromotion);
+  updateProductPromotion();
+  window.setInterval(updateProductPromotion, 1000);
 }
 
 const tabs = document.querySelector(".product-tabs");

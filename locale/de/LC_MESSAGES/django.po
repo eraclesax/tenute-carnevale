@@ -1730,3 +1730,12 @@ msgstr "Bestellübersicht"
 
 msgid "Sconto"
 msgstr "Rabatt"
+
+msgid "Totale prodotti"
+msgstr "Produktsumme"
+
+msgid "Promozione raggiunta"
+msgstr "Angebot freigeschaltet"
+
+msgid "Prossima promozione"
+msgstr "Nächstes Angebot"

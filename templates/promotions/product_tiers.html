@@ -1,0 +1,33 @@
+{% load i18n l10n %}
+{% if item.offer_tiers %}
+  <div class="product-promotion-tiers" data-promotion-tiers data-unit-price="{{ item.unit_price|unlocalize }}"
+       data-unit-label="{% translate 'Prezzo unitario' %}" data-total-label="{% translate 'Totale prodotti' %}">
+    <div aria-live="polite">
+      <p class="product-price">
+        <span data-original-price{% if item.offer_price is not None %} hidden{% endif %}>{{ item.unit_price|floatformat:2 }} €</span>
+        <del data-original-total{% if item.offer_price is None %} hidden{% endif %}>{{ item.unit_price|floatformat:2 }} €</del>
+        <strong data-discounted-total{% if item.offer_price is None %} hidden{% endif %}>{% if item.offer_price is not None %}{{ item.offer_price|floatformat:2 }} €{% endif %}</strong>
+      </p>
+      {% for promotion in item.offer_tiers %}
+        <div class="promotion-price promotion-tier" data-minimum="{{ promotion.minimum_quantity|unlocalize }}"
+             data-discount-type="{{ promotion.discount_type }}" data-discount-value="{{ promotion.value|unlocalize }}"
+             data-ends-at="{{ promotion.ends_at|date:'c' }}"{% if not forloop.first %} hidden{% endif %}>
+          <div class="promotion-tier-status">
+            <span data-tier-reached hidden>{% translate "Promozione raggiunta" %}</span>
+            <span data-tier-next hidden>{% translate "Prossima promozione" %}</span>
+          </div>
+          <strong>{{ promotion.name }}</strong>
+          <p>
+            {% if promotion.discount_type == 'percent' %}−{{ promotion.value|floatformat:"-2" }}%{% else %}−{{ promotion.value|floatformat:2 }} €{% endif %}
+            · {% translate "Quantità minima" %} {{ promotion.minimum_quantity }}
+          </p>
+          {% include "promotions/countdown.html" %}
+          {% if promotion.message %}<p>{{ promotion.message|linebreaksbr }}</p>{% endif %}
+          {% if promotion.image %}<img class="promotion-image" src="{{ promotion.image.url }}" alt="">{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <p class="product-price">{{ item.unit_price|floatformat:2 }} €</p>
+{% endif %}
