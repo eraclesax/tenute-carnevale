@@ -1,46 +1,59 @@
 {% extends "base.html" %}{% load i18n static editorial_text site_seo %}
 {% block title %}{{ post|localized_seo_value:"seo_title"|default:post.title }} | Tenute Carnevale{% endblock %}
-{% block content %}<article class="wrap narrow page">
-  <a class="button blog-read blog-back" href="{% url 'blog:list' %}">{% translate "Torna alla lista" %}</a>
-  <h1>{{ post.title }}</h1>
-  <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}{% if post.topic %} · <a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% endif %}</p>
-  {% if post.image %}<img src="{{ post.image.url }}" alt="">{% endif %}
-  <div class="editorial-text blog-article-body">{{ post.body|blog_article_html }}</div>
-  {% url 'blog:like' post.slug as like_url %}
-  {% url 'blog:share' post.slug as share_url %}
-  {% include "reactions.html" with likes=post.likes shares=post.shares detail_url=post.get_absolute_url %}
-  <section id="commenti" class="detail-section">
-    <h2>{% translate "Commenti" %}</h2>
-    {% for comment in comments %}
-      <article class="feedback">
-        <h3>{{ comment.nome_utente }}</h3>
-        <p><time datetime="{{ comment.data|date:'c' }}">{{ comment.data|date:"j F Y" }}</time></p>
-        {{ comment.descrizione|linebreaks }}
-        {% if comment.foto %}<img class="feedback-photo" src="{{ comment.foto.url }}" alt="{% translate 'Foto allegata al commento' %}" loading="lazy">{% endif %}
-      </article>
-    {% empty %}<p>{% translate "Non ci sono ancora commenti." %}</p>{% endfor %}
-    <h3>{% translate "Scrivi un commento" %}</h3>
-    <form method="post" enctype="multipart/form-data" action="#commenti">
-      {% csrf_token %}
-      {{ comment_form.as_p }}
-      <button>{% translate "Invia commento" %}</button>
-    </form>
-  </section>
-  {% if related_posts %}
-    <section class="detail-section blog-related" aria-labelledby="related-posts-title">
-      <h2 id="related-posts-title">{% translate "Potrebbe anche interessarti" %}</h2>
-      <div class="related-posts">
-        {% for related_post in related_posts %}
-          <article class="related-post">
-            {% if related_post.image %}<img src="{{ related_post.image.url }}" alt="" loading="lazy">{% endif %}
-            <h3>{{ related_post.title }}</h3>
-            <time datetime="{{ related_post.published_at|date:'c' }}">{{ related_post.published_at|date:"j F Y" }}</time>
-            <div><a class="button blog-read" href="{{ related_post.get_absolute_url }}">{% translate "Vai all’articolo" %}</a></div>
-          </article>
-        {% endfor %}
-      </div>
-    </section>
+{% block content %}
+<article class="blog-post{% if post.image %} blog-post-with-cover{% endif %}">
+  {% if post.image %}
+    <div class="blog-post-backdrop" aria-hidden="true">
+      <img src="{{ post.image.url }}" alt="" fetchpriority="high">
+    </div>
   {% endif %}
+  <header class="blog-post-title">
+    <div class="wrap narrow">
+      <h1>{{ post.title }}</h1>
+      <p><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j F Y" }}</time>{% if post.author %} · {{ post.author.get_full_name|default:post.author.get_username }}{% endif %}{% if post.topic %} · <a href="{% url 'blog:list' %}?topic={{ post.topic.slug|urlencode }}">{{ post.topic }}</a>{% endif %}</p>
+    </div>
+  </header>
+  <div class="blog-post-panel">
+    <div class="wrap narrow">
+      <a class="button blog-read blog-back" href="{% url 'blog:list' %}">{% translate "Torna alla lista" %}</a>
+      <div class="editorial-text blog-article-body">{{ post.body|blog_article_html }}</div>
+      {% url 'blog:like' post.slug as like_url %}
+      {% url 'blog:share' post.slug as share_url %}
+      {% include "reactions.html" with likes=post.likes shares=post.shares detail_url=post.get_absolute_url %}
+      <section id="commenti" class="detail-section">
+        <h2>{% translate "Commenti" %}</h2>
+        {% for comment in comments %}
+          <article class="feedback">
+            <h3>{{ comment.nome_utente }}</h3>
+            <p><time datetime="{{ comment.data|date:'c' }}">{{ comment.data|date:"j F Y" }}</time></p>
+            {{ comment.descrizione|linebreaks }}
+            {% if comment.foto %}<img class="feedback-photo" src="{{ comment.foto.url }}" alt="{% translate 'Foto allegata al commento' %}" loading="lazy">{% endif %}
+          </article>
+        {% empty %}<p>{% translate "Non ci sono ancora commenti." %}</p>{% endfor %}
+        <h3>{% translate "Scrivi un commento" %}</h3>
+        <form method="post" enctype="multipart/form-data" action="#commenti">
+          {% csrf_token %}
+          {{ comment_form.as_p }}
+          <button>{% translate "Invia commento" %}</button>
+        </form>
+      </section>
+      {% if related_posts %}
+        <section class="detail-section blog-related" aria-labelledby="related-posts-title">
+          <h2 id="related-posts-title">{% translate "Potrebbe anche interessarti" %}</h2>
+          <div class="related-posts">
+            {% for related_post in related_posts %}
+              <article class="related-post">
+                {% if related_post.image %}<img src="{{ related_post.image.url }}" alt="" loading="lazy">{% endif %}
+                <h3>{{ related_post.title }}</h3>
+                <time datetime="{{ related_post.published_at|date:'c' }}">{{ related_post.published_at|date:"j F Y" }}</time>
+                <div><a class="button blog-read" href="{{ related_post.get_absolute_url }}">{% translate "Vai all’articolo" %}</a></div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </div>
 </article>{% endblock %}
 
 {% block scripts %}
