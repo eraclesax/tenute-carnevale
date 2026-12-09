@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
 from .models import Certificate, RobotsSettings
 
@@ -9,6 +10,14 @@ class CertificateAdmin(admin.ModelAdmin):
     list_filter = ("active",)
     search_fields = ("title", "description")
     readonly_fields = ("uploaded_at",)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "description":
+            kwargs["help_text"] = format_html(
+                "Puoi usare paragrafi, grassetto e link. Esempio: <code>{}</code>",
+                '<a href="/contatti/">Maggiori informazioni</a>',
+            )
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
 @admin.register(RobotsSettings)

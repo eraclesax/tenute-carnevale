@@ -251,14 +251,19 @@ class CertificateTests(TestCase):
         pdf = b"%PDF-1.4"
         with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
             certificate = Certificate.objects.create(
-                title="Certificato biologico", description="Documento di prova",
+                title="Certificato biologico",
+                description='<p><strong>Documento di prova</strong> <a href="/contatti/">Contattaci</a></p>'
+                            '<img src="/media/private.png"><script>unsafeCertificate()</script>',
                 file=SimpleUploadedFile("biologico.pdf", pdf, content_type="application/pdf"),
             )
             listing = reverse("pages:certificates")
             download = reverse("pages:certificate_download", args=[certificate.pk])
             response = self.client.get(listing)
             self.assertContains(response, certificate.title)
-            self.assertContains(response, certificate.description)
+            self.assertContains(response, "<strong>Documento di prova</strong>")
+            self.assertContains(response, '<a href="/contatti/" rel="noopener noreferrer">Contattaci</a>')
+            self.assertNotContains(response, "private.png")
+            self.assertNotContains(response, "unsafeCertificate")
             self.assertContains(response, download)
             response = self.client.get(download)
             self.assertEqual(response["Content-Disposition"], 'attachment; filename="biologico.pdf"')

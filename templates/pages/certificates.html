@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n editorial_text %}
 {% block title %}{% translate "Certificati" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="certificate-page">
@@ -17,7 +17,7 @@
             <div class="certificate-copy">
               <h2>{{ certificate.title }}</h2>
               <p class="certificate-date">{% translate "Caricato il" %} <time datetime="{{ certificate.uploaded_at|date:'c' }}">{{ certificate.uploaded_at|date:"j F Y" }}</time></p>
-              <p>{{ certificate.description|linebreaksbr }}</p>
+              <div class="editorial-text">{{ certificate.description|editorial_html }}</div>
             </div>
             <a class="button certificate-download" href="{% url 'pages:certificate_download' certificate.pk %}"
                aria-label="{% translate 'Scarica il certificato' %} · {{ certificate.title }}">
