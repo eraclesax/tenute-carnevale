@@ -1,0 +1,51 @@
+{% load i18n %}
+<section class="completed-order-summary" aria-labelledby="completed-order-title">
+  <h2 id="completed-order-title">{% translate "Riepilogo ordine" %}</h2>
+  {% if order_lines %}
+    <div class="order-table-wrap">
+      <table class="order-table completed-order-items">
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Prodotto" %}</th>
+            <th scope="col">{% translate "Quantità" %}</th>
+            <th scope="col">{% translate "Totale" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in order_lines %}
+            <tr>
+              <th scope="row">
+                <div class="completed-order-product">
+                  {% with gallery_image=line.product.immagini.all.0 %}
+                    {% if line.product.thumbnail %}
+                      <img src="{{ line.product.thumbnail.url }}" alt="" width="56" height="56" loading="lazy">
+                    {% elif gallery_image %}
+                      <img src="{{ gallery_image.immagine.url }}" alt="" width="56" height="56" loading="lazy">
+                    {% endif %}
+                  {% endwith %}
+                  <span>{{ line.product_name }}</span>
+                </div>
+              </th>
+              <td>{{ line.quantity }}</td>
+              <td>{{ line.total|floatformat:2 }} {{ order.currency }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  <dl class="order-amounts">
+    <div><dt>{% translate "Subtotale prodotti" %}</dt><dd>{{ order.subtotal|floatformat:2 }} {{ order.currency }}</dd></div>
+    {% if order.discount_amount %}
+      <div class="completed-order-discount">
+        <dt>{% translate "Sconto" %}{% if order.promotion_name %} · {{ order.promotion_name }}{% endif %}</dt>
+        <dd>−{{ order.discount_amount|floatformat:2 }} {{ order.currency }}</dd>
+      </div>
+    {% endif %}
+    <div><dt>{% translate "Spedizione" %}</dt><dd>{{ carrier_cost|floatformat:2 }} {{ order.currency }}</dd></div>
+    {% if order.packing_cost is not None %}
+      <div><dt>{% translate "Confezioni antishock" %}</dt><dd>{{ order.packing_cost|floatformat:2 }} {{ order.currency }}</dd></div>
+    {% endif %}
+    <div class="order-grand-total"><dt>{% translate "Totale" %}</dt><dd>{{ order.total|floatformat:2 }} {{ order.currency }}</dd></div>
+  </dl>
+</section>

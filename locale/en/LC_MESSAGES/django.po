@@ -1687,3 +1687,9 @@ msgid ""
 msgstr ""
 "The discount applies to eligible products. To continue, a shipping service "
 "must support the entire cart."
+
+msgid "Riepilogo ordine"
+msgstr "Order summary"
+
+msgid "Sconto"
+msgstr "Discount"

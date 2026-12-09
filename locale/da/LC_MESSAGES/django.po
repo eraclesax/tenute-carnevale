@@ -1684,3 +1684,9 @@ msgid ""
 msgstr ""
 "Rabatten gælder for de kvalificerede produkter. Du skal vælge en "
 "leveringsmetode, der kan håndtere hele kurven, for at fortsætte."
+
+msgid "Riepilogo ordine"
+msgstr "Ordreoversigt"
+
+msgid "Sconto"
+msgstr "Rabat"

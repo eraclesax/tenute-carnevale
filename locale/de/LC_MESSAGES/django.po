@@ -1724,3 +1724,9 @@ msgid ""
 msgstr ""
 "Der Rabatt gilt für die berechtigten Produkte. Zum Fortfahren ist eine "
 "Versandart für den gesamten Warenkorb erforderlich."
+
+msgid "Riepilogo ordine"
+msgstr "Bestellübersicht"
+
+msgid "Sconto"
+msgstr "Rabatt"

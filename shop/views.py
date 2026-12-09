@@ -648,8 +648,13 @@ def payment_result(request, incomplete=False):
     if closed and not paid and not incomplete:
         return redirect("shop:payment_incomplete")
 
+    show_summary = bool(paid or bank_transfer or cash_on_delivery)
+    order_lines = order.lines.select_related("product").prefetch_related("product__immagini") if show_summary else ()
     return render(request, "shop/payment_result.html", {
         "order": order,
+        "show_summary": show_summary,
+        "order_lines": order_lines,
+        "carrier_cost": order.shipping_cost - (order.packing_cost or Decimal("0.00")),
         "paid": paid,
         "incomplete": incomplete,
         "closed": closed,

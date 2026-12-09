@@ -989,3 +989,17 @@ main:has(.product-detail) { background: #fff; }
 .promotion-countdown output { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .promotion-image { width: min(100%, 20rem); margin-block: .6rem; }
 .coupon-form { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1rem; }
+
+.completed-order-summary { margin-block: 1.75rem; }
+.completed-order-items th[scope="row"] { font-weight: 600; }
+.completed-order-product { display: flex; align-items: center; gap: .65rem; }
+.completed-order-product img {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  background: #fff;
+}
+.completed-order-summary .completed-order-discount { background: #f7eeeb; color: var(--wine); font-weight: 700; }
+.completed-order-summary .order-grand-total { background: #edf5ee; font-size: 1.15rem; }
+.completed-order-summary .order-amounts dd { white-space: nowrap; }
