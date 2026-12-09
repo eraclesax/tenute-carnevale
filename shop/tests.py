@@ -591,6 +591,25 @@ class CheckoutFormTests(TestCase):
                 with self.assertRaises(IntegrityError), transaction.atomic():
                     model.objects.filter(pk=item.pk).update(**{field: None})
 
+    def test_same_service_uses_different_rates_for_ordinary_and_remote_postcodes(self):
+        ordinary = self.rate.zona
+        ordinary.cap_esclusi = "85022"
+        ordinary.save()
+        remote = ZonaSpedizione.objects.create(nome="Italia disagiata", cap_inclusi="85022")
+        PaeseZonaSpedizione.objects.create(paese="IT", zona=remote)
+        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=remote, formula_importo="15")
+        ItalianLocality.objects.create(postal_code="85023", city="Barile", province="Potenza")
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
+        }
+
+        for postcode, amount in (("85022", Decimal("15.00")), ("85023", Decimal("7.00"))):
+            with self.subTest(postcode=postcode):
+                data = {**details, "shipping_postal_code": postcode}
+                self.assertRedirects(self.client.post(self.checkout, data), self.shipping)
+                quotes = self.client.get(self.shipping).context["quotes"]
+                self.assertEqual([quote.amount for quote in quotes.values()], [amount])
+
     def test_checkout_offers_only_services_accepting_every_product(self):
         oil = Product.objects.create(
             name="Olio", slug="olio", price=10, active=True, available=True,

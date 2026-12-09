@@ -437,6 +437,16 @@ JSON. Esempio per il file `.env` caricato da Bash con le variabili esportate:
 ECOPARCEL_SHIPPER_DETAILS='{"country":"IT","company":"Esempio SRL","contact_name":"Mario Rossi","address":"Via Esempio 1","city":"Barile","postcode":"85022","phone":"+39000000000","email_address":"spedizioni@example.com"}'
 ```
 
+Per gestire CAP ordinari e disagiati con lo stesso corriere, associa lo
+stesso paese a due **Zone di spedizione**. Nella zona disagiata compila
+**CAP inclusi** e in quella ordinaria **CAP esclusi** con lo stesso elenco.
+Puoi incollare i codici o importarli da un file di testo UTF-8. Le liste
+si applicano a tutti i paesi assegnati alla zona. Se le due liste sono
+vuote, la zona copre tutti i CAP dei suoi paesi. Aggiungi le tariffe delle
+due zone allo stesso servizio. Se più zone compatibili si sovrappongono,
+si prova prima quella con CAP inclusi, poi quella con CAP esclusi e infine
+quella senza filtri.
+
 In Django Admin, attiva **Preventivo Ecoparcel** sul servizio e configura
 **Prodotti ammessi** e le zone coperte. Lascia vuoto **Formula della tariffa netta in EUR**.
 Scegli **Punto di deposito → domicilio** oppure **Domicilio → domicilio**,

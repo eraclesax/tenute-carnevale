@@ -6,6 +6,7 @@ from django.db import models
 from django.db.models.functions import Coalesce
 from django_countries.fields import CountryField
 
+from .postcodes import normalize_postcode, parse_postcodes
 from .tariff_formula import evaluate_formula, validate_formula
 
 
@@ -54,21 +55,60 @@ class Confezione(models.Model):
 class ZonaSpedizione(models.Model):
     nome = models.CharField(max_length=120, unique=True)
 
+    cap_inclusi = models.TextField(
+        "CAP inclusi", blank=True,
+        help_text="La zona vale solo per questi CAP. Incolla un elenco con un codice per riga, oppure usa virgole o punti e virgola.",
+    )
+    cap_esclusi = models.TextField(
+        "CAP esclusi", blank=True,
+        help_text="La zona vale per tutti i CAP tranne questi. Compila un solo elenco. Lascia entrambi vuoti per includere tutti i CAP.",
+    )
+
     class Meta:
         verbose_name = "zona di spedizione"
         verbose_name_plural = "zone di spedizione"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(cap_inclusi="") | models.Q(cap_esclusi=""), name="zona_un_solo_elenco_cap",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        for field in ("cap_inclusi", "cap_esclusi"):
+            try:
+                setattr(self, field, "\n".join(sorted(parse_postcodes(getattr(self, field)))))
+            except ValidationError as exc:
+                errors[field] = exc
+        if self.cap_inclusi and self.cap_esclusi and not errors:
+            errors["cap_esclusi"] = "Compila solo uno tra CAP inclusi e CAP esclusi."
+        if errors:
+            raise ValidationError(errors)
+
+    def covers_postcode(self, postcode):
+        """Verifica il CAP all’interno dei paesi già assegnati alla zona."""
+        code = normalize_postcode(postcode)
+        if self.cap_inclusi:
+            return code in parse_postcodes(self.cap_inclusi)
+        if self.cap_esclusi:
+            return bool(code) and code not in parse_postcodes(self.cap_esclusi)
+        return True
 
     def __str__(self):
         return self.nome
 
 
 class PaeseZonaSpedizione(models.Model):
-    paese = CountryField(unique=True)
+    paese = CountryField()
     zona = models.ForeignKey(ZonaSpedizione, on_delete=models.PROTECT, related_name="paesi")
 
     class Meta:
         verbose_name = "paese della zona di spedizione"
         verbose_name_plural = "paesi delle zone di spedizione"
+        constraints = [
+            models.UniqueConstraint(fields=("paese", "zona"), name="paese_unico_nella_zona"),
+        ]
 
 
 class ServizioSpedizione(models.Model):

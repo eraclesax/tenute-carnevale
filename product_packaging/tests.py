@@ -153,3 +153,28 @@ class ShippingTariffTests(TestCase):
                 self.assertFalse(inline.is_valid())
                 self.assertIn("formula_importo", inline.forms[0].errors)
                 self.assertIn("pesovolumetrico_max", inline.forms[0].errors)
+
+
+class ShippingZonePostcodeTests(TestCase):
+    def test_zone_admin_combines_pasted_codes_with_uploaded_text(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from .admin import ZonaSpedizioneForm
+
+        form = ZonaSpedizioneForm(
+            {"nome": "Zone speciali", "cap_inclusi": "00100; SW1A 1AA"},
+            {"cap_inclusi_file": SimpleUploadedFile("cap.txt", b"00100\n85022\n")},
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        zone = form.save()
+        zone.refresh_from_db()
+        self.assertEqual(zone.cap_inclusi, "00100\n85022\nSW1A1AA")
+        self.assertTrue(zone.covers_postcode("sw1a 1aa"))
+        self.assertFalse(zone.covers_postcode("0100"))
+
+    def test_zone_requires_inclusion_or_exclusion_but_not_both(self):
+        from .admin import ZonaSpedizioneForm
+
+        form = ZonaSpedizioneForm({"nome": "Zona", "cap_inclusi": "00100", "cap_esclusi": "85022"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("cap_esclusi", form.errors)

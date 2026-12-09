@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 
 from .models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
@@ -16,8 +17,31 @@ class PaeseZonaSpedizioneInline(admin.TabularInline):
     extra = 0
 
 
+class ZonaSpedizioneForm(forms.ModelForm):
+    cap_inclusi_file = forms.FileField(label="File di testo per i CAP inclusi", required=False)
+    cap_esclusi_file = forms.FileField(label="File di testo per i CAP esclusi", required=False)
+
+    class Meta:
+        model = ZonaSpedizione
+        fields = ("nome", "cap_inclusi", "cap_inclusi_file", "cap_esclusi", "cap_esclusi_file")
+
+    def clean(self):
+        cleaned = super().clean()
+        for field in ("cap_inclusi", "cap_esclusi"):
+            upload = cleaned.get(f"{field}_file")
+            if upload:
+                try:
+                    codes = upload.read().decode("utf-8-sig")
+                except UnicodeDecodeError:
+                    self.add_error(f"{field}_file", "Carica un file di testo con codifica UTF-8.")
+                    continue
+                cleaned[field] = "\n".join(filter(None, (cleaned.get(field), codes)))
+        return cleaned
+
+
 @admin.register(ZonaSpedizione)
 class ZonaSpedizioneAdmin(admin.ModelAdmin):
+    form = ZonaSpedizioneForm
     inlines = (PaeseZonaSpedizioneInline,)
 
 

@@ -38,7 +38,7 @@ from .models import (
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
-from .shipping import checkout_shipping_quotes, eligible_ecoparcel_services
+from .shipping import checkout_shipping_quotes, destination_zone_ids, eligible_ecoparcel_services
 from .shipping_vat import merchandise_weights, packing_weights, shipping_vat_quote, vat_multiplier
 from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
 
@@ -423,10 +423,11 @@ def checkout_shipping(request):
     quote_details = {}
     vat_breakdowns = {}
     payments = {}
-    services = list(eligible_ecoparcel_services(country, lines)) if packing else []
+    zone_ids = destination_zone_ids(country, draft["details"]["shipping_postal_code"])
+    services = list(eligible_ecoparcel_services(zone_ids, lines)) if packing else []
     defer_quotes = request.method == "GET" and request.GET.get("preventivi") != "1" and bool(services)
     rates, ecoparcel_missing_fields = checkout_shipping_quotes(
-        country, lines, packing, draft, services=() if defer_quotes else services,
+        country, lines, packing, draft, zone_ids=zone_ids, services=() if defer_quotes else services,
         submitted_method=request.POST.get("method", ""),
         submitted_point=request.POST.get("locker_point", ""),
     )
