@@ -696,7 +696,7 @@ main:has(.product-detail) { background: #fff; }
     transform-origin: var(--photo-zoom-x, 50%) var(--photo-zoom-y, 50%);
     transition: transform .18s ease-out;
   }
-  .product-photo-zoom.is-zoomed img { transform: scale(2); }
+  .product-photo-zoom.is-zoomed img { transform: scale(3); }
 }
 @media (prefers-reduced-motion: reduce) {
   .product-photo-zoom img { transition: none; }
