@@ -686,11 +686,21 @@ main:has(.product-detail) { background: #fff; }
 .product-photos { min-width: 0; }
 .product-slides, .product-thumbnails { display: flex; overflow-x: auto; position: relative; }
 .product-slides { scroll-snap-type: x mandatory; scrollbar-width: none; }
-.product-slides img {
-  flex: 0 0 100%; min-width: 0; width: 100%; aspect-ratio: 1;
-  max-height: 34rem; object-fit: contain; scroll-snap-align: start;
+.product-photo-zoom { overflow: clip; }
+.product-slides .product-photo-zoom { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.product-slides img { aspect-ratio: 1; }
+.product-photo-zoom img { width: 100%; max-height: 34rem; object-fit: contain; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .product-photo-zoom.is-zoomed { cursor: zoom-in; }
+  .product-photo-zoom img {
+    transform-origin: var(--photo-zoom-x, 50%) var(--photo-zoom-y, 50%);
+    transition: transform .18s ease-out;
+  }
+  .product-photo-zoom.is-zoomed img { transform: scale(2); }
 }
-.product-fallback-photo { width: 100%; max-height: 34rem; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .product-photo-zoom img { transition: none; }
+}
 .product-thumbnails { gap: .5rem; margin-top: .65rem; padding: .2rem; }
 .product-thumbnails a { flex: 0 0 4.5rem; padding: .2rem; border: 2px solid transparent; }
 .product-thumbnails img { width: 100%; aspect-ratio: 1; object-fit: contain; }

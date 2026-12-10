@@ -8,8 +8,10 @@
       {% if gallery_images %}
         <div class="product-slides" tabindex="0" aria-label="{% translate 'Galleria fotografica' %}">
           {% for image in gallery_images %}
-            <img id="product-photo-{{ forloop.counter }}" src="{{ image.immagine.url }}"
-                 alt="{{ image.testo_alternativo|default:product.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+            <div class="product-photo-zoom" id="product-photo-{{ forloop.counter }}">
+              <img src="{{ image.immagine.url }}"
+                   alt="{{ image.testo_alternativo|default:product.name }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+            </div>
           {% endfor %}
         </div>
         {% if gallery_images|length > 1 %}
@@ -23,7 +25,9 @@
           </div>
         {% endif %}
       {% elif product.thumbnail %}
-        <img class="product-fallback-photo" src="{{ product.thumbnail.url }}" alt="{{ product.name }}">
+        <div class="product-photo-zoom">
+          <img src="{{ product.thumbnail.url }}" alt="{{ product.name }}">
+        </div>
       {% endif %}
     </div>
     <div class="product-purchase">

@@ -23,6 +23,19 @@ if (slideTrack && thumbnails.length) {
   }
 }
 
+const photoZoomPointer = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
+for (const frame of document.querySelectorAll(".product-photo-zoom")) {
+  frame.addEventListener("pointermove", (event) => {
+    if (!photoZoomPointer.matches || event.pointerType !== "mouse") return;
+    const bounds = frame.getBoundingClientRect();
+    frame.style.setProperty("--photo-zoom-x", `${100 * (event.clientX - bounds.left) / bounds.width}%`);
+    frame.style.setProperty("--photo-zoom-y", `${100 * (event.clientY - bounds.top) / bounds.height}%`);
+    frame.classList.add("is-zoomed");
+  });
+  frame.addEventListener("pointerleave", () => frame.classList.remove("is-zoomed"));
+  frame.addEventListener("pointercancel", () => frame.classList.remove("is-zoomed"));
+}
+
 for (const button of document.querySelectorAll("[data-quantity-step]")) {
   button.hidden = false;
   button.addEventListener("click", () => {
