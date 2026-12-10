@@ -3,11 +3,14 @@ from django.utils.html import escape, format_html
 
 from config.translation_admin import LocalizedContentAdmin
 
+from config.admin_copy import CopyObjectAdminMixin
+
 from .models import Commento, Post, PostImage, Topic
 
 
 @admin.register(Topic)
-class TopicAdmin(LocalizedContentAdmin):
+class TopicAdmin(CopyObjectAdminMixin, LocalizedContentAdmin):
+    copy_name_field = "name"
     prepopulated_fields = {"slug": ("name",)}
 
 
@@ -33,7 +36,10 @@ class PostImageInline(admin.StackedInline):
 
 
 @admin.register(Post)
-class PostAdmin(LocalizedContentAdmin):
+class PostAdmin(CopyObjectAdminMixin, LocalizedContentAdmin):
+    copy_name_field = "title"
+    copy_overrides = {"published_at": None, "likes": 0, "shares": 0}
+    copy_children = ("body_images",)
     list_display = ("title", "author", "topic", "published_at", "likes", "shares")
     list_filter = ("topic", "published_at")
     list_select_related = ("author", "topic")

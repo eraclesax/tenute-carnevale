@@ -1,11 +1,15 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from config.admin_copy import CopyObjectAdminMixin
+
 from .models import Certificate, RobotsSettings
 
 
 @admin.register(Certificate)
-class CertificateAdmin(admin.ModelAdmin):
+class CertificateAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "title"
+    copy_overrides = {"active": False}
     list_display = ("title", "uploaded_at", "active")
     list_filter = ("active",)
     search_fields = ("title", "description")

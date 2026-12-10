@@ -1,11 +1,15 @@
 from django import forms
 from django.contrib import admin
 
+from config.admin_copy import CopyObjectAdminMixin
+
 from .models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
 
 @admin.register(Confezione)
-class ConfezioneAdmin(admin.ModelAdmin):
+class ConfezioneAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "nome"
+    copy_overrides = {"disponibile": False, "stock_quantity": 0}
     list_display = ("nome", "capacita", "stock_quantity", "disponibile", "costo", "costo_riempitivo")
     list_filter = ("disponibile",)
     search_fields = ("nome", "prodotti__name")
@@ -40,7 +44,9 @@ class ZonaSpedizioneForm(forms.ModelForm):
 
 
 @admin.register(ZonaSpedizione)
-class ZonaSpedizioneAdmin(admin.ModelAdmin):
+class ZonaSpedizioneAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "nome"
+    copy_children = ("paesi",)
     form = ZonaSpedizioneForm
     inlines = (PaeseZonaSpedizioneInline,)
 
@@ -51,7 +57,11 @@ class TariffaSpedizioneInline(admin.TabularInline):
 
 
 @admin.register(ServizioSpedizione)
-class ServizioSpedizioneAdmin(admin.ModelAdmin):
+class ServizioSpedizioneAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "nome"
+    copy_unique_name = True
+    copy_overrides = {"attivo": False}
+    copy_children = ("tariffe",)
     fieldsets = (
         (None, {"fields": (
             "corriere", "nome", "attivo", "prodotti_ammessi",

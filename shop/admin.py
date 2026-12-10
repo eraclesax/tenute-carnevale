@@ -16,6 +16,7 @@ from django.views.decorators.http import require_POST
 # from django.views.decorators.http import require_http_methods
 from modeltranslation.admin import TranslationTabularInline
 
+from config.admin_copy import CopyObjectAdminMixin
 from config.translation_admin import LocalizedContentAdmin
 # from product_packaging.ecoparcel import EcoparcelError, deposit_points, save_draft
 
@@ -30,7 +31,8 @@ from .stripe_checkout import expire_unpaid_checkout
 
 
 @admin.register(Category)
-class CategoryAdmin(LocalizedContentAdmin):
+class CategoryAdmin(CopyObjectAdminMixin, LocalizedContentAdmin):
+    copy_name_field = "name"
     prepopulated_fields = {"slug": ("name",)}
 
 
@@ -50,7 +52,10 @@ class ValoreCaratteristicaProdottoInline(TranslationTabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(LocalizedContentAdmin):
+class ProductAdmin(CopyObjectAdminMixin, LocalizedContentAdmin):
+    copy_name_field = "name"
+    copy_overrides = {"sku": None, "active": False, "available": False, "stock_quantity": 0, "likes": 0, "shares": 0}
+    copy_children = ("immagini", "caratteristiche", "prezzi_per_fascia")
     list_display = ("name", "shop_position", "price", "active", "available")
     list_editable = ("shop_position",)
     list_filter = ("active", "available", "categories")
@@ -66,12 +71,17 @@ class PaeseFasciaPrezzoInline(admin.TabularInline):
 
 
 @admin.register(FasciaPrezzo)
-class FasciaPrezzoAdmin(admin.ModelAdmin):
+class FasciaPrezzoAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "nome"
+    copy_overrides = {"predefinita": False}
+    copy_children = ("prezzi",)
     list_display = ("nome", "predefinita")
     inlines = (PaeseFasciaPrezzoInline,)
 
 
-admin.site.register(CaratteristicaProdotto, LocalizedContentAdmin)
+@admin.register(CaratteristicaProdotto)
+class CaratteristicaProdottoAdmin(CopyObjectAdminMixin, LocalizedContentAdmin):
+    copy_name_field = "nome"
 
 
 @admin.register(Recensione)

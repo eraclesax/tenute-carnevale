@@ -27,7 +27,7 @@ class MailAdmin(admin.ModelAdmin):
         sent = sum(message.send() for message in queryset.filter(sent=False))
         self.message_user(request, f"Email inviate: {sent}.", level=messages.INFO)
 
-    @admin.action(description="Duplica le email selezionate", permissions=["add"])
+    @admin.action(description="Copia oggetto", permissions=["add"])
     def duplicate_selected(self, request, queryset):
         """Crea copie in coda delle email selezionate nell’admin."""
         for message in queryset:

@@ -7,6 +7,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
 
+from config.admin_copy import CopyObjectAdminMixin
+
 from .models import Coupon, CouponUse, Promotion, ReferralCustomer
 
 
@@ -17,7 +19,9 @@ class GenerateCouponsForm(forms.Form):
 
 
 @admin.register(ReferralCustomer)
-class ReferralCustomerAdmin(admin.ModelAdmin):
+class ReferralCustomerAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "name"
+    copy_overrides = {"account_id": None}
     list_display = ("name", "phone", "account")
     search_fields = ("name", "phone", "account__email")
     autocomplete_fields = ("account",)
@@ -40,7 +44,11 @@ class CouponUseInline(admin.TabularInline):
 
 
 @admin.register(Coupon)
-class CouponAdmin(admin.ModelAdmin):
+class CouponAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    def copied_values(self, source):
+        """Assegna un codice nuovo alla copia del coupon."""
+        return {**super().copied_values(source), "code": uuid4().hex[:16].upper()}
+
     list_display = ("code", "promotion", "owner", "max_uses")
     list_filter = ("promotion",)
     search_fields = ("code", "owner__name", "owner__phone")
@@ -49,7 +57,9 @@ class CouponAdmin(admin.ModelAdmin):
 
 
 @admin.register(Promotion)
-class PromotionAdmin(admin.ModelAdmin):
+class PromotionAdmin(CopyObjectAdminMixin, admin.ModelAdmin):
+    copy_name_field = "name"
+    copy_overrides = {"active": False}
     list_display = ("name", "kind", "theme", "active", "starts_at", "ends_at")
     list_filter = ("kind", "theme", "active")
     autocomplete_fields = ("products",)
