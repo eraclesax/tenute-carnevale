@@ -62,6 +62,18 @@ class AccountFlowTests(TestCase):
         self.assertTrue(self.client.login(username=user.username, password=new_password))
 
 
+    def test_login_accepts_email_case_insensitively_and_rejects_ambiguous_addresses(self):
+        password = "Password-di-prova-637!"
+        user = get_user_model().objects.create_user("cliente", email="cliente@example.com", password=password)
+        url = reverse("accounts:login")
+        credentials = {"username": "CLIENTE@example.com", "password": password}
+        self.assertRedirects(self.client.post(url, credentials), reverse("accounts:profile"))
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
+        self.client.post(reverse("accounts:logout"))
+        get_user_model().objects.create_user("altro", email=user.email, password=password)
+        self.assertContains(self.client.post(url, credentials), "Accesso non riuscito")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     def test_login_returns_to_previous_page_and_keeps_guest_cart(self):
         password = "Password-di-prova-637!"
         get_user_model().objects.create_user(username="cliente", password=password)

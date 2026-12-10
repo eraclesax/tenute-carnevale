@@ -17,7 +17,7 @@ from mail.utils import deliver_mail
 from shop.models import Order
 
 from .address_book import locked_address_book
-from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, OrderRequestForm, RegistrationForm, SavedAddressForm
+from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, OrderRequestForm, RegistrationForm, SavedAddressForm, SignInForm
 from .italian_addresses import italian_localities
 from .models import SavedAddress
 from .notifications import notify_account, notify_password_updated
@@ -49,6 +49,8 @@ def register(request):
 
 
 class SignInView(LoginView):
+    authentication_form = SignInForm
+
     def form_invalid(self, form):
         messages.error(self.request, _("Accesso non riuscito. Controlla i dati inseriti."))
         return super().form_invalid(form)

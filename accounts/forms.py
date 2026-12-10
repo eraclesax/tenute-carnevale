@@ -1,10 +1,27 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
 from .italian_addresses import clean_italian_address
 from .models import SavedAddress, User
 from .tax_code import is_valid_italian_tax_code
+
+
+class SignInForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        identifier = self.fields["username"]
+        identifier.label = _("Nome utente o email")
+        identifier.max_length = max(identifier.max_length, User._meta.get_field("email").max_length)
+        identifier.widget.attrs["maxlength"] = identifier.max_length
+
+    def clean(self):
+        identifier = self.cleaned_data.get("username")
+        if identifier and "@" in identifier and not User.objects.filter(username=identifier).exists():
+            usernames = list(User.objects.filter(email__iexact=identifier).values_list("username", flat=True)[:2])
+            if len(usernames) == 1:
+                self.cleaned_data["username"] = usernames[0]
+        return super().clean()
 
 
 class RegistrationForm(UserCreationForm):

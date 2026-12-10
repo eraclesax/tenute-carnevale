@@ -1752,3 +1752,10 @@ msgid ""
 msgstr ""
 "Your account password has been updated. If you did not make this change, "
 "please contact us."
+
+msgid "Nome utente o email"
+msgstr "Username or email"
+
+msgid ""
+"Il messaggio è stato salvato. L’invio è in attesa di un nuovo tentativo."
+msgstr "Your message was saved and is waiting to be sent again."

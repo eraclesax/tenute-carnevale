@@ -1749,3 +1749,10 @@ msgid ""
 msgstr ""
 "Adgangskoden til din konto er opdateret. Kontakt os, hvis du ikke selv har "
 "foretaget ændringen."
+
+msgid "Nome utente o email"
+msgstr "Brugernavn eller e-mail"
+
+msgid ""
+"Il messaggio è stato salvato. L’invio è in attesa di un nuovo tentativo."
+msgstr "Din besked er gemt og afventer et nyt afsendelsesforsøg."

@@ -1,4 +1,4 @@
 {% load i18n %}<div class="editorial wrap narrow">
   <h2>{% translate "Scrivici" %}</h2>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Invia" %}</button></form>
+  <form method="post" action="{% url 'pages:contact' %}">{% csrf_token %}{{ form.as_p }}<button>{% translate "Invia" %}</button></form>
 </div>

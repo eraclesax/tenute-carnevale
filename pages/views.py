@@ -47,12 +47,15 @@ def contact(request):
             form.add_error(None, _("Il modulo di contatto è temporaneamente indisponibile. Riprova più tardi."))
         else:
             data = form.cleaned_data
-            deliver_mail(
+            message = deliver_mail(
                 "Contatto dal sito Tenute Carnevale",
                 f"{data['name']}\n{data['email']}\n\n{data['message']}",
-                [recipient], reply_to=data["email"], after_commit=True,
+                [recipient], reply_to=data["email"],
             )
-            messages.success(request, _("Grazie per averci scritto."))
+            if message.sent:
+                messages.success(request, _("Grazie per averci scritto."))
+            else:
+                messages.warning(request, _("Il messaggio è stato salvato. L’invio è in attesa di un nuovo tentativo."))
             return redirect("pages:contact")
 
     return render(request, "pages/contatti.html", {"form": form})

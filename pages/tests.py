@@ -246,6 +246,19 @@ class ContactTests(TestCase):
         self.assertIn("Vorrei visitare la cantina.", message.body)
 
 
+    def test_smtp_failure_keeps_message_pending_and_reports_it(self):
+        from unittest.mock import patch
+
+        NotificationSettings.objects.create(store_email="contact@example.com")
+        with patch("django.core.mail.EmailMultiAlternatives.send", side_effect=OSError):
+            response = self.client.post(reverse("pages:contact"), {
+                "name": "Mario", "email": "visitor@example.com", "message": "Messaggio di prova",
+            }, follow=True)
+        self.assertContains(response, "L’invio è in attesa di un nuovo tentativo.")
+        self.assertEqual(Mail.objects.get().retry, 1)
+        self.assertFalse(Mail.objects.get().sent)
+
+
 class CertificateTests(TestCase):
     def test_only_active_certificates_are_listed_and_downloadable(self):
         pdf = b"%PDF-1.4"

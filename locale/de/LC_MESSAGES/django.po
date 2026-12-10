@@ -1789,3 +1789,12 @@ msgid ""
 msgstr ""
 "Ihr Kontopasswort wurde aktualisiert. Wenn Sie diese Änderung nicht "
 "vorgenommen haben, kontaktieren Sie uns bitte."
+
+msgid "Nome utente o email"
+msgstr "Benutzername oder E-Mail-Adresse"
+
+msgid ""
+"Il messaggio è stato salvato. L’invio è in attesa di un nuovo tentativo."
+msgstr ""
+"Ihre Nachricht wurde gespeichert und wartet auf einen erneuten "
+"Versandversuch."
