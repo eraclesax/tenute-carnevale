@@ -135,9 +135,16 @@ def quote_draft(service, checkout, lines, packing, *, mode, refresh=False):
         draft.remote_id = result["id"]
         draft.fingerprint = fingerprint
         draft.transportation_type = fields["transportation_type"]
-        draft.amount = draft_amount(result)
+        draft.amount = draft_amount(
+            result, provisional=mode.endswith("_to_locker") and not draft.delivery_point,
+        )
         draft.save()
     if draft.amount is None:
+        logger.warning(
+            "Bozza Ecoparcel %s (%s): prezzo non utilizzabile (valuta %s, avvisi presenti: %s, dogana incompleta: %s).",
+            draft.pk, mode, "EUR" if result.get("currency", "EUR") == "EUR" else "diversa da EUR",
+            bool(result.get("warnings")), result.get("customs_status") == "missing",
+        )
         raise EcoparcelError("La bozza Ecoparcel non contiene un prezzo EUR valido per questa spedizione.")
     return draft
 
@@ -164,10 +171,10 @@ def select_delivery_point(draft, point):
     return current.amount
 
 
-def draft_amount(result):
-    """Legge il totale della bozza in EUR, oppure restituisce None per una tratta senza prezzo valido."""
+def draft_amount(result, *, provisional=False):
+    """Legge il totale EUR della bozza, tollerando gli avvisi prima della scelta del locker."""
     if (
-        result.get("warnings") or result.get("currency", "EUR") != "EUR"
+        (result.get("warnings") and not provisional) or result.get("currency", "EUR") != "EUR"
         or result.get("customs_status") == "missing"
     ):
         return None

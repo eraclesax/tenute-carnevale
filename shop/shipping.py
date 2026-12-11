@@ -112,6 +112,10 @@ def checkout_shipping_quotes(country, lines, packing, checkout, *, zone_ids, ser
                     draft = quote_draft(service, checkout, lines, packing, mode=mode, refresh=True)
                 points = tuple(locker_points(draft)) if mode.endswith("_to_locker") else ()
                 if mode.endswith("_to_locker") and not points:
+                    logger.warning(
+                        "Bozza Ecoparcel %s (%s, %s): nessun punto di ritiro utilizzabile restituito dall’API.",
+                        draft.pk, mode, country,
+                    )
                     continue
                 amount = draft.amount
                 delivery_point_id = draft.delivery_point.get("id", "")
@@ -123,6 +127,7 @@ def checkout_shipping_quotes(country, lines, packing, checkout, *, zone_ids, ser
                     else:
                         delivery_point_id = ""
                 if amount is None:
+                    logger.warning("Bozza Ecoparcel %s (%s): prezzo non valido dopo la scelta del punto.", draft.pk, mode)
                     continue
             except IncompleteEcoparcelDestination as exc:
                 logger.info("Preventivo Ecoparcel non disponibile per %s: %s", country, exc)

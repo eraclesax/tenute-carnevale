@@ -780,10 +780,11 @@ class CheckoutFormTests(TestCase):
                 return {"orders": [{
                     "id": "LOCK42" if mode == "locker_to_locker" else "HOME01",
                     "status": "TEMP", "paid": False, "total_price": "10.00",
+                    "warnings": ["Select a delivery point."] if mode == "locker_to_locker" else [],
                 }]}
             if method == "GET":
                 self.assertIn("order_id=LOCK42", path)
-                return {"pudo_points": [point]}
+                return [{"pudo_points": []}, {"pudo_points": [{**point, "id": 42}]}]
             if method == "DELETE":
                 self.assertEqual(path, "/api/order/HOME01/")
                 return None

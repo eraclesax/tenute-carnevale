@@ -196,13 +196,23 @@ def deposit_points(remote_id, *, for_consignee=False):
     side = "for_consignee" if for_consignee else "for_shipper"
     query = urlencode({"order_id": remote_id, side: "true", "limit": 30, "distance_km": 50})
     data = benchmark_request("GET", f"/api/pudo/?{query}", draft_authorization(), expected=(200,))
-    if isinstance(data, list):
-        # La risposta documentata può contenere un contenitore oppure i punti direttamente.
-        data = data[0] if len(data) == 1 and isinstance(data[0], dict) and "pudo_points" in data[0] else data
-    points = data.get("pudo_points") if isinstance(data, dict) else data
-    if not isinstance(points, list):
-        raise EcoparcelError("Elenco punti di deposito Ecoparcel inatteso.")
-    return [point for point in points if isinstance(point, dict) and isinstance(point.get("id"), str) and 0 < len(point["id"]) <= 120]
+    entries = data if isinstance(data, list) else [data]
+    points = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise EcoparcelError("Elenco punti di deposito Ecoparcel inatteso.")
+        group = entry.get("pudo_points", [entry])
+        if not isinstance(group, list):
+            raise EcoparcelError("Elenco punti di deposito Ecoparcel inatteso.")
+        for point in group:
+            if not isinstance(point, dict):
+                continue
+            point_id = point.get("id")
+            if type(point_id) is int and point_id > 0:
+                point_id = str(point_id)
+            if isinstance(point_id, str) and point_id.strip() and len(point_id) <= 120:
+                points.setdefault(point_id, {**point, "id": point_id})
+    return list(points.values())
 
 
 def delete_draft(remote_id):
