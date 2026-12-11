@@ -1798,3 +1798,11 @@ msgid ""
 msgstr ""
 "Ihre Nachricht wurde gespeichert und wartet auf einen erneuten "
 "Versandversuch."
+
+#: templates/shop/_checkout_wait.html:4
+msgid "Stiamo elaborando la richiesta"
+msgstr "Wir bearbeiten deine Anfrage"
+
+#: templates/shop/_checkout_wait.html:5
+msgid "Attendi qualche istante. La pagina si aggiornerà automaticamente."
+msgstr "Bitte warte einen Moment. Die Seite wird automatisch aktualisiert."

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block title %}{% translate "Pagamento" %} | Tenute Carnevale{% endblock %}
 {% block content %}
 <div class="wrap narrow page checkout-page">
@@ -27,7 +27,7 @@
   {% if awaiting_review %}
     <p>{% translate "L’ordine è in attesa di revisione." %}</p>
   {% elif payment_choices %}
-    <form method="post">
+    <form method="post" data-checkout-submit>
       {% csrf_token %}
       {% for method, label in payment_choices %}
         <button name="method" value="{{ method }}">{{ label }}</button>
@@ -37,4 +37,10 @@
     <p>{% translate "Nessun metodo di pagamento è attivo. L’ordine è in attesa di pagamento." %}</p>
   {% endif %}
 </div>
+{% include "shop/_checkout_wait.html" %}
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="{% static 'site/checkout-submit.js' %}" defer></script>
 {% endblock %}

@@ -825,6 +825,31 @@ main:has(.product-detail) { background: #fff; }
 .checkout-contact-field .errorlist { margin: 0; padding-inline-start: 1.25rem; }
 
 
+.checkout-wait {
+  width: min(28rem, calc(100% - 2rem));
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  text-align: center;
+  box-shadow: 0 .75rem 2.5rem rgb(0 0 0 / .2);
+}
+.checkout-wait::backdrop { background: rgb(0 0 0 / .55); }
+.checkout-wait h2 { margin: .75rem 0 .5rem; font-size: 1.4rem; }
+.checkout-wait p { margin: 0; }
+.checkout-wait-spinner {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  border: .2rem solid var(--line);
+  border-top-color: var(--wine);
+  border-radius: 50%;
+  animation: checkout-wait-spin .8s linear infinite;
+}
+@keyframes checkout-wait-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .checkout-wait-spinner { animation: none; }
+}
+
 .shipping-addresses { display: grid; gap: 1.25rem 2rem; }
 .shipping-addresses h2 { font-size: 1.35rem; margin-bottom: .5rem; }
 .shipping-addresses address { overflow-wrap: anywhere; }

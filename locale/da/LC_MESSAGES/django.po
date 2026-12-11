@@ -1756,3 +1756,11 @@ msgstr "Brugernavn eller e-mail"
 msgid ""
 "Il messaggio è stato salvato. L’invio è in attesa di un nuovo tentativo."
 msgstr "Din besked er gemt og afventer et nyt afsendelsesforsøg."
+
+#: templates/shop/_checkout_wait.html:4
+msgid "Stiamo elaborando la richiesta"
+msgstr "Vi behandler din anmodning"
+
+#: templates/shop/_checkout_wait.html:5
+msgid "Attendi qualche istante. La pagina si aggiornerà automaticamente."
+msgstr "Vent et øjeblik. Siden opdateres automatisk."

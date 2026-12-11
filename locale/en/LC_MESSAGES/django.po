@@ -1759,3 +1759,11 @@ msgstr "Username or email"
 msgid ""
 "Il messaggio è stato salvato. L’invio è in attesa di un nuovo tentativo."
 msgstr "Your message was saved and is waiting to be sent again."
+
+#: templates/shop/_checkout_wait.html:4
+msgid "Stiamo elaborando la richiesta"
+msgstr "We’re processing your request"
+
+#: templates/shop/_checkout_wait.html:5
+msgid "Attendi qualche istante. La pagina si aggiornerà automaticamente."
+msgstr "Please wait a moment. The page will update automatically."
