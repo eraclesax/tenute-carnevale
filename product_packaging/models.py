@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Coalesce
+from django_countries import Countries
 from django_countries.fields import CountryField
 
 from .postcodes import normalize_postcode, parse_postcodes
@@ -99,8 +100,16 @@ class ZonaSpedizione(models.Model):
         return self.nome
 
 
+ALL_SHIPPING_COUNTRIES = "ZZ"
+
+
+class ShippingCountries(Countries):
+    override = {ALL_SHIPPING_COUNTRIES: "Tutti i paesi"}
+    first = (ALL_SHIPPING_COUNTRIES,)
+
+
 class PaeseZonaSpedizione(models.Model):
-    paese = CountryField()
+    paese = CountryField(countries=ShippingCountries)
     zona = models.ForeignKey(ZonaSpedizione, on_delete=models.PROTECT, related_name="paesi")
 
     class Meta:

@@ -609,6 +609,12 @@ class CheckoutFormTests(TestCase):
         remote = ZonaSpedizione.objects.create(nome="Italia disagiata", cap_inclusi="85022")
         PaeseZonaSpedizione.objects.create(paese="IT", zona=remote)
         TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=remote, formula_importo="15")
+        worldwide = ZonaSpedizione.objects.create(nome="Internazionale", cap_esclusi="10115")
+        worldwide_country = PaeseZonaSpedizione(paese="ZZ", zona=worldwide)
+        worldwide_country.full_clean()
+        worldwide_country.save()
+        self.assertIn(("ZZ", "Tutti i paesi"), PaeseZonaSpedizione._meta.get_field("paese").formfield().choices)
+        TariffaSpedizione.objects.create(servizio=self.rate.servizio, zona=worldwide, formula_importo="25")
         ItalianLocality.objects.create(postal_code="85023", city="Barile", province="Potenza")
         details = {
             **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
@@ -620,6 +626,16 @@ class CheckoutFormTests(TestCase):
                 self.assertRedirects(self.client.post(self.checkout, data), self.shipping)
                 quotes = self.client.get(self.shipping).context["quotes"]
                 self.assertEqual([quote.amount for quote in quotes.values()], [amount])
+
+        for postcode, expected in (("10117", [Decimal("25.00")]), ("10115", [])):
+            with self.subTest(postcode=postcode):
+                data = {
+                    **details, "shipping_country": "DE", "shipping_city": "Berlin",
+                    "shipping_region": "Berlin", "shipping_postal_code": postcode, "billing_tax_id": "",
+                }
+                self.assertRedirects(self.client.post(self.checkout, data), self.shipping)
+                quotes = self.client.get(self.shipping).context["quotes"]
+                self.assertEqual([quote.amount for quote in quotes.values()], expected)
 
     def test_checkout_offers_only_services_accepting_every_product(self):
         oil = Product.objects.create(

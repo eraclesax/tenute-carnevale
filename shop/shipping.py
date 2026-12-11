@@ -6,7 +6,9 @@ from django.core.exceptions import ValidationError
 from django.db.models import Case, Count, Exists, F, OuterRef, Q, Value, When
 
 from product_packaging.ecoparcel import EcoparcelError
-from product_packaging.models import ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
+from product_packaging.models import (
+    ALL_SHIPPING_COUNTRIES, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione,
+)
 
 
 from .ecoparcel_drafts import IncompleteEcoparcelDestination, locker_points, quote_draft, select_delivery_point
@@ -29,10 +31,11 @@ class ShippingQuote:
 
 def destination_zone_ids(country, postcode):
     """Restituisce le zone che coprono sia il paese sia il codice postale."""
-    return [zone.pk for zone in ZonaSpedizione.objects.filter(paesi__paese=country) if zone.covers_postcode(postcode)]
+    zones = ZonaSpedizione.objects.filter(paesi__paese__in=(country, ALL_SHIPPING_COUNTRIES)).distinct()
+    return [zone.pk for zone in zones if zone.covers_postcode(postcode)]
 
 
-def shipping_quotes(zone_ids, lines, packing):
+def shipping_quotes(zone_ids, lines, packing, *, country):
     """Restituisce una tariffa per servizio compatibile con l’intero carrello e la destinazione."""
     product_ids = {line["product"].pk for line in lines}
     weights = [(line["product"].shipping_weight_kg, line["quantity"]) for line in lines]
@@ -45,6 +48,7 @@ def shipping_quotes(zone_ids, lines, packing):
          for group in packing),
         Decimal("0"),
     )
+    specific_country = PaeseZonaSpedizione.objects.filter(zona_id=OuterRef("zona_id"), paese=country)
     rates = TariffaSpedizione.objects.filter(
         zona_id__in=zone_ids, servizio__attivo=True, servizio__ecoparcel_live_rates=False,
     ).exclude(formula_importo="").filter(
@@ -56,7 +60,7 @@ def shipping_quotes(zone_ids, lines, packing):
     ).filter(
         Q(allowed_count=0) | Q(matching_count=len(product_ids)),
     ).select_related("servizio").order_by(
-        "servizio_id",
+        "servizio_id", Exists(specific_country).desc(),
         Case(When(~Q(zona__cap_inclusi=""), then=Value(0)), When(~Q(zona__cap_esclusi=""), then=Value(1)), default=Value(2)),
         F("fino_a_kg").asc(nulls_last=True), F("fino_a_cm3").asc(nulls_last=True),
         F("pesovolumetrico_max").asc(nulls_last=True),
@@ -99,7 +103,7 @@ def eligible_ecoparcel_services(zone_ids, lines):
 
 def checkout_shipping_quotes(country, lines, packing, checkout, *, zone_ids, services=(), submitted_method="", submitted_point=""):
     """Quota corriere e locker e aggiorna la bozza selezionata prima della conferma."""
-    quotes = list(shipping_quotes(zone_ids, lines, packing))
+    quotes = list(shipping_quotes(zone_ids, lines, packing, country=country))
     selected_parts = submitted_method.split(":")
     selected_id = selected_parts[1] if len(selected_parts) == 5 and selected_parts[0] == "ecoparcel" else ""
     for service in services:
