@@ -1,7 +1,13 @@
 {% load i18n %}
 <fieldset class="address-fields">
   <legend>{% translate "Spedizione" %}</legend>
-  {% for field in form.shipping_fields %}<p><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name != "shipping_address_line_2" %} *{% endif %}</label> {{ field }} {{ field.errors }}</p>{% endfor %}
+  {% for field in form.shipping_fields %}
+    <div class="shipping-address-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name != "shipping_address_line_2" %} *{% endif %}</label>
+      {{ field }}
+      {{ field.errors }}
+    </div>
+  {% endfor %}
 </fieldset>
 <fieldset>
   <legend>{% translate "Dati di fatturazione" %}</legend>

@@ -338,6 +338,17 @@ class CheckoutFormTests(TestCase):
         owner.save()
         self.assertFalse(Coupon.objects.get(pk=coupon.pk).available_to(owner.account))
 
+    def test_required_shipping_error_is_rendered_in_the_same_field_container(self):
+        response = self.client.post(self.checkout, {
+            **self.address, "shipping_first_name": "",
+            "billing_first_name": "Mario", "billing_last_name": "Rossi", "billing_tax_id": "RSSMRA85T10A562S",
+        })
+        self.assertIn("shipping_first_name", response.context["form"].errors)
+        fields = response.content.decode().split('<div class="shipping-address-field">')
+        first_name = next(field.split("</div>", 1)[0] for field in fields[1:] if 'for="id_shipping_first_name"' in field)
+        self.assertIn('id="id_shipping_first_name_error"', first_name)
+        self.assertIn("Questo campo è obbligatorio.", first_name)
+
     def test_italian_postal_code_lookup_and_checkout_validation(self):
         ItalianLocality.objects.create(postal_code="85022", city="Altra località", province="Potenza")
         lookup = reverse("accounts:postal_code_localities", args=["85022"])

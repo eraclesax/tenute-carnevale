@@ -572,7 +572,9 @@ form label:has(input[type="radio"], input[type="checkbox"]) {
 fieldset { min-width: 0; margin: 1.25rem 0; padding: .75rem 1rem; border: 1px solid var(--line); }
 legend { padding-inline: .35rem; font-weight: 600; }
 .address-fields { display: grid; gap: .75rem 1rem; }
-.address-fields p { min-width: 0; margin: 0; }
+.address-fields p, .shipping-address-field { min-width: 0; margin: 0; }
+.shipping-address-field > :is(input:not([type="hidden"]), select) { width: 100%; max-width: 36rem; }
+.shipping-address-field .errorlist { margin: .25rem 0 0; padding-inline-start: 1.25rem; }
 .checkout-page > form { margin-block: 1rem; }
 .checkout-page output { font-weight: 700; }
 .cart-lines { margin: 0; }
