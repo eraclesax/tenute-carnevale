@@ -1,10 +1,12 @@
 import logging
+from uuid import UUID
 
 import stripe
 from django.conf import settings
 from django.db import transaction
 
 from .models import Order, StripeRefund
+from .stripe_drafts import apply_draft_event
 
 logger = logging.getLogger(__name__)
 
@@ -21,8 +23,21 @@ def find_refunded_order(intent):
     # Older orders only stored the Checkout Session ID.
     client = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2)
     sessions = client.v1.checkout.sessions.list({"payment_intent": intent})
-    session_ids = [session.id for session in sessions.auto_paging_iter()]
+    sessions = list(sessions.auto_paging_iter())
+    session_ids = [session.id for session in sessions]
     order = orders.filter(stripe_session_id__in=session_ids, stripe_payment_intent_id__isnull=True).first()
+    if order is None:
+        # Un rimborso può arrivare prima dell’evento di completamento del checkout.
+        for session in sessions:
+            reference = (getattr(session, "metadata", None) or {}).get("tenute_checkout_reference")
+            if not reference or session.status != "complete" or session.payment_status != "paid":
+                continue
+            try:
+                reference = UUID(reference)
+            except (ValueError, AttributeError, TypeError):
+                continue
+            apply_draft_event(reference, "checkout.session.completed", session.to_dict())
+        order = orders.filter(stripe_payment_intent_id=intent).first()
     if order is not None:
         orders.filter(pk=order.pk, stripe_payment_intent_id__isnull=True).update(stripe_payment_intent_id=intent)
     return order

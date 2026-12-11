@@ -257,6 +257,15 @@ gli eventi con Stripe CLI e usare il segreto stampato dal comando:
 stripe listen --events checkout.session.completed,checkout.session.expired,refund.created,refund.updated,refund.failed --forward-to localhost:8000/stripe/webhook/
 ```
 
+Per i pagamenti con carta Django riserva le scorte in una bozza per un’ora.
+Il webhook `checkout.session.completed` crea l’ordine quando Stripe conferma
+il pagamento. Il carrello viene aggiornato alla successiva richiesta del cliente.
+`checkout.session.expired` libera le scorte se il pagamento è rimasto incompleto.
+Pianifica anche `python manage.py reconcile_stripe_checkouts` ogni 15 minuti
+con cron o systemd per riconciliare le bozze scadute in caso di webhook mancanti
+o di timeout durante la creazione della sessione.
+
+
 La sessione resta aperta per un'ora. Quando arriva un pagamento verificato,
 l'ordine passa a **In elaborazione** e parte l'email. Se arriva la scadenza
 senza incasso, passa ad **Annullato** e i prodotti tornano a magazzino. I

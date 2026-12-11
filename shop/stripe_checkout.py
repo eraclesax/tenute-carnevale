@@ -14,9 +14,10 @@ from django.utils.translation import override
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Order
+from .models import Order, StripeCheckoutDraft
 from .notifications import notify_customer
 from .order_workflow import restore_order_stock
+from .stripe_drafts import apply_draft_event, release_missing_stripe_session
 from .stripe_refunds import apply_refund_event
 
 logger = logging.getLogger(__name__)
@@ -74,29 +75,9 @@ def start_checkout(order):
         expires_at = order.stripe_started_at + CHECKOUT_DURATION
         if now >= expires_at:
             return None
-        reference = str(order.reference)
-        with override(order.language):
-            success_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:payment_complete")
-            cancel_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:payment_incomplete")
-        checkout = sessions.create({
-            "mode": "payment",
-            "payment_method_types": ["card"],
-            "adaptive_pricing": {"enabled": False},
-            "client_reference_id": reference,
-            "metadata": {"tenute_order_reference": reference},
-            **({"customer_email": order.email} if order.email else {}),
-            "success_url": success_url,
-            "cancel_url": cancel_url,
-            "expires_at": int(expires_at.timestamp()),
-            "line_items": [{
-                "quantity": 1,
-                "price_data": {
-                    "currency": order.currency.lower(),
-                    "unit_amount": amount_in_cents(order),
-                    "product_data": {"name": f"Tenute Carnevale · {reference}"},
-                },
-            }],
-        }, options={"idempotency_key": f"tenute-order-{reference}"})
+        checkout = create_checkout_session(
+            sessions, order, amount_in_cents(order), expires_at, "tenute_order_reference", "tenute-order",
+        )
         attached = eligible.filter(payment_method="stripe", stripe_session_id__isnull=True).update(
             stripe_session_id=checkout.id,
         )
@@ -106,6 +87,113 @@ def start_checkout(order):
     if checkout.status == "open" and checkout.url:
         return checkout.url
     return None
+
+
+def create_checkout_session(sessions, record, amount_cents, expires_at, metadata_key, key_prefix):
+    """Crea una sessione Stripe per i dati e l’importo fissati dal checkout."""
+    reference = str(record.reference)
+    with override(record.language):
+        success_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:payment_complete")
+        cancel_url = settings.STRIPE_PUBLIC_BASE_URL + reverse("shop:payment_incomplete")
+    return sessions.create({
+        "mode": "payment",
+        "payment_method_types": ["card"],
+        "adaptive_pricing": {"enabled": False},
+        "client_reference_id": reference,
+        "metadata": {metadata_key: reference},
+        **({"customer_email": record.email} if record.email else {}),
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "expires_at": int(expires_at.timestamp()),
+        "line_items": [{
+            "quantity": 1,
+            "price_data": {
+                "currency": record.currency.lower(),
+                "unit_amount": amount_cents,
+                "product_data": {"name": f"Tenute Carnevale · {reference}"},
+            },
+        }],
+    }, options={"idempotency_key": f"{key_prefix}-{reference}"})
+
+
+def start_draft_checkout(draft):
+    """Apre o riprende la sessione Stripe idempotente di una bozza ancora attiva."""
+    if draft.closed_at:
+        return None
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    if draft.stripe_session_id:
+        checkout = sessions.retrieve(draft.stripe_session_id)
+    else:
+        expires_at = draft.created_at + CHECKOUT_DURATION
+        # Stripe richiede almeno 30 minuti di validità per una nuova sessione.
+        if expires_at <= timezone.now() + timedelta(minutes=30):
+            return None
+        values = draft.snapshot["order"]
+        record = Order(reference=draft.reference, language=values["language"], email=values["email"])
+        checkout = create_checkout_session(
+            sessions, record, draft.amount_cents, expires_at, "tenute_checkout_reference", "tenute-checkout",
+        )
+        StripeCheckoutDraft.objects.filter(pk=draft.pk, stripe_session_id__isnull=True).update(stripe_session_id=checkout.id)
+    if checkout.status in {"complete", "expired"}:
+        reconcile_draft_session(checkout)
+    return checkout.url if checkout.status == "open" else None
+
+
+def reconcile_draft_session(session):
+    """Applica l’esito di una sessione verificata direttamente con Stripe."""
+    event = "checkout.session.completed" if session.status == "complete" else "checkout.session.expired"
+    apply_checkout_event(event, session.to_dict())
+
+
+def reconcile_draft_return(draft):
+    """Controlla presso Stripe l’esito della bozza se il webhook è ancora in transito."""
+    if not draft.stripe_session_id or not settings.STRIPE_SECRET_KEY:
+        return
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    try:
+        session = sessions.retrieve(draft.stripe_session_id)
+    except stripe.StripeError as exc:
+        logger.warning("Verifica bozza Stripe %s rimandata (%s).", draft.reference, type(exc).__name__)
+        return
+    if session.status in {"complete", "expired"}:
+        reconcile_draft_session(session)
+
+
+def reconcile_stale_draft(draft):
+    """Controlla una bozza scaduta, anche se la creazione remota era rimasta senza risposta."""
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    if draft.stripe_session_id:
+        session = sessions.retrieve(draft.stripe_session_id)
+    else:
+        matches = sessions.list({"created": {
+            "gte": int(draft.created_at.timestamp()),
+            "lte": int((draft.created_at + CHECKOUT_DURATION).timestamp()),
+        }})
+        session = next(
+            (item for item in matches.auto_paging_iter()
+             if item.metadata.get("tenute_checkout_reference") == str(draft.reference)),
+            None,
+        )
+        if session is None:
+            release_missing_stripe_session(draft.reference)
+            return
+    if session.status in {"complete", "expired"}:
+        reconcile_draft_session(session)
+
+
+def cancel_draft_checkout(draft):
+    """Chiude la sessione aperta su richiesta del cliente e applica lo stato verificato."""
+    if not draft.stripe_session_id:
+        return
+    sessions = stripe.StripeClient(settings.STRIPE_SECRET_KEY, max_network_retries=2).v1.checkout.sessions
+    session = sessions.retrieve(draft.stripe_session_id)
+    if session.status == "open":
+        try:
+            session = sessions.expire(draft.stripe_session_id)
+        except stripe.InvalidRequestError:
+            session = sessions.retrieve(draft.stripe_session_id)
+    if session.status in {"complete", "expired"}:
+        reconcile_draft_session(session)
 
 
 def reconcile_checkout_return(order):
@@ -126,7 +214,7 @@ def reconcile_checkout_return(order):
 
 def expire_unpaid_checkout(order):
     """Chiude la sessione Stripe dell’ordine se aperta e indica se il checkout consente l’annullamento."""
-    if order.status != Order.Status.RECEIVED or order.payment_method != "stripe":
+    if order.status != Order.Status.RECEIVED or order.payment_method != "stripe" or order.payment_confirmed_at:
         return True
     if not order.stripe_session_id or not settings.STRIPE_SECRET_KEY:
         return False
@@ -146,12 +234,16 @@ def expire_unpaid_checkout(order):
 def apply_checkout_event(event_type, session):
     """Applica all’ordine l’esito di pagamento o scadenza dalla sessione e dal tipo di evento Stripe verificato."""
     metadata = session.get("metadata") or {}
-    reference = metadata.get("tenute_order_reference")
+    reference = metadata.get("tenute_checkout_reference") or metadata.get("tenute_order_reference")
     if not reference:
         return
     try:
         reference = UUID(reference)
     except (ValueError, AttributeError, TypeError):
+        return
+
+    if metadata.get("tenute_checkout_reference"):
+        apply_draft_event(reference, event_type, session)
         return
 
     order = Order.objects.filter(reference=reference, payment_method="stripe").first()

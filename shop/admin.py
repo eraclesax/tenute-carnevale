@@ -453,7 +453,10 @@ class OrderAdmin(admin.ModelAdmin):
             return HttpResponseBadRequest("Dati di annullamento non validi.")
 
         change_url = reverse(f"{self.admin_site.name}:shop_order_change", args=[order.pk])
-        was_pending_stripe = order.status == Order.Status.RECEIVED and order.payment_method == "stripe"
+        was_pending_stripe = (
+            order.status == Order.Status.RECEIVED and order.payment_method == "stripe"
+            and not order.payment_confirmed_at
+        )
         if was_pending_stripe:
             try:
                 expired = expire_unpaid_checkout(order)

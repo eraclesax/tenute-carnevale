@@ -12,9 +12,12 @@
   {% elif paid %}
     <h1><span class="payment-check" aria-hidden="true">✓</span> {% translate "Pagamento completato" %}</h1>
     <p>{% translate "Il pagamento è stato confermato. Grazie per il tuo acquisto!" %} <span aria-hidden="true">😊</span></p>
+    {% if not order.accepted_at %}<p>{% translate "L’ordine è in attesa di revisione." %}</p>{% endif %}
   {% elif incomplete %}
     <h1>{% translate "Pagamento non completato" %}</h1>
-    {% if closed %}
+    {% if pending_checkout %}
+      <p>{% translate "Il pagamento non è stato confermato. I prodotti sono ancora nel carrello." %}</p>
+    {% elif closed %}
       <p>{% translate "L’ordine è chiuso e il pagamento non è stato confermato." %}</p>
     {% else %}
       <p>{% translate "Il pagamento non è stato confermato. Se la sessione è ancora aperta, puoi riprovare per lo stesso ordine." %}</p>
@@ -24,7 +27,7 @@
     <p>{% translate "La conferma del pagamento è ancora in attesa. Puoi controllare di nuovo tra poco." %}</p>
   {% endif %}
 
-  <p>{% translate "Riferimento ordine" %} {{ order.code }}</p>
+  {% if order %}<p>{% translate "Riferimento ordine" %} {{ order.code }}</p>{% endif %}
   {% if show_summary %}{% include "shop/completed_order_summary.html" %}{% endif %}
   {% if cash_on_delivery %}
     <p>{% translate "Metodo di pagamento" %} · {{ order.payment_label }}</p>
@@ -41,10 +44,12 @@
     <form method="post" action="{% url 'shop:checkout_payment' %}">
       {% csrf_token %}
       <button name="method" value="stripe">{% translate "Riprova il pagamento" %}</button>
+      {% if pending_checkout %}<button name="method" value="cancel">{% translate "Annulla il tentativo di pagamento" %}</button>{% endif %}
     </form>
   {% elif not paid and not incomplete %}
     <p><a class="button" href="{% url 'shop:payment_complete' %}">{% translate "Verifica il pagamento" %}</a></p>
   {% endif %}
+  {% if pending_checkout %}<a class="button" href="{% url 'shop:cart' %}">{% translate "Torna al carrello" %}</a>{% endif %}
   <a class="button blog-read" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
 </div>
 {% endblock %}

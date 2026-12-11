@@ -29,8 +29,13 @@ def advance_order(order, step, *, notify, tracking_number=""):
     now = timezone.now()
     pending = Order.objects.filter(pk=order.pk)
     if step == "accept":
-        pending = pending.filter(status=Order.Status.RECEIVED, accepted_at__isnull=True)
+        pending = pending.filter(
+            status=Order.Status.RECEIVED, accepted_at__isnull=True,
+            payment_confirmed_at=order.payment_confirmed_at,
+        )
         fields = {"accepted_at": now}
+        if order.payment_confirmed_at:
+            fields["status"] = Order.Status.PROCESSING
     elif step == "confirm_payment":
         pending = pending.filter(
             status=Order.Status.RECEIVED, accepted_at__isnull=False,
@@ -79,6 +84,13 @@ def deduct_order_stock(lines):
 
 def deduct_order_packages(order, packing, lines):
     """Scala le confezioni e registra il contenuto per l’ordine. Solleva OrderStockChanged se il piano non è più valido."""
+    OrderPackage.objects.bulk_create(
+        OrderPackage(order=order, **values) for values in reserve_order_packages(packing, lines)
+    )
+
+
+def reserve_order_packages(packing, lines):
+    """Scala le confezioni e restituisce i dati da salvare con l’ordine."""
     products = {line["product"].pk: line["product"] for line in lines}
     snapshots = []
     for group in sorted(packing, key=lambda group: group.package.pk):
@@ -91,15 +103,15 @@ def deduct_order_packages(order, packing, lines):
         ).update(stock_quantity=F("stock_quantity") - group.quantity)
         if not updated or package.prodotti.filter(pk__in=group.contents).count() != len(group.contents):
             raise OrderStockChanged
-        snapshots.append(OrderPackage(
-            order=order, package=package, name=package.nome, quantity=group.quantity,
+        snapshots.append(dict(
+            package_id=package.pk, name=package.nome, quantity=group.quantity,
             empty_slots=group.empty_slots, cost=group.cost, vat_rate=package.vat_rate,
             contents=[
                 {"product": products[pk].name, "sku": products[pk].sku or "", "quantity": quantity}
                 for pk, quantity in sorted(group.contents.items())
             ],
         ))
-    OrderPackage.objects.bulk_create(snapshots)
+    return snapshots
 
 
 def restore_order_stock(order):

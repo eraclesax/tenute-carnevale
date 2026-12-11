@@ -1806,3 +1806,18 @@ msgstr "Wir bearbeiten deine Anfrage"
 #: templates/shop/_checkout_wait.html:5
 msgid "Attendi qualche istante. La pagina si aggiornerà automaticamente."
 msgstr "Bitte warte einen Moment. Die Seite wird automatisch aktualisiert."
+
+msgid "Il pagamento non è stato confermato. I prodotti sono ancora nel carrello."
+msgstr "Deine Zahlung wurde nicht bestätigt. Deine Artikel sind noch im Warenkorb."
+
+msgid "Annulla il tentativo di pagamento"
+msgstr "Zahlungsversuch abbrechen"
+
+msgid "Hai un pagamento con carta in sospeso."
+msgstr "Du hast eine ausstehende Kartenzahlung."
+
+msgid "Gestisci il pagamento"
+msgstr "Zahlung verwalten"
+
+msgid "Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione."
+msgstr "Wir haben die Zahlung für die Bestellung %(reference)s erhalten. Nach der Prüfung geben wir dir Bescheid."

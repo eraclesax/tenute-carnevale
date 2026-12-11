@@ -7,6 +7,7 @@ from django.conf import settings
 
 from accounts.models import AddressDetails
 from django.core.exceptions import ValidationError
+from django.core.serializers.json import DjangoJSONEncoder
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import IntegrityError, models, router, transaction
 from django.urls import reverse
@@ -410,6 +411,20 @@ class OrderPackage(models.Model):
     class Meta:
         verbose_name = "confezione ordine"
         verbose_name_plural = "confezioni ordine"
+
+
+class StripeCheckoutDraft(models.Model):
+    reference = models.UUIDField(primary_key=True, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    order = models.OneToOneField(Order, on_delete=models.SET_NULL, null=True)
+    coupon = models.ForeignKey("promotions.Coupon", on_delete=models.PROTECT, null=True)
+    shipping_draft = models.OneToOneField(EcoparcelDraft, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    closed_at = models.DateTimeField(null=True)
+    stripe_session_id = models.CharField(max_length=255, unique=True, null=True)
+    amount_cents = models.PositiveBigIntegerField()
+    snapshot = models.JSONField(encoder=DjangoJSONEncoder, default=dict)
+    cart_quantities = models.JSONField(default=dict)
 
 
 class StripeRefund(models.Model):

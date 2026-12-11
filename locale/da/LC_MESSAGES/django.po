@@ -1764,3 +1764,18 @@ msgstr "Vi behandler din anmodning"
 #: templates/shop/_checkout_wait.html:5
 msgid "Attendi qualche istante. La pagina si aggiornerà automaticamente."
 msgstr "Vent et øjeblik. Siden opdateres automatisk."
+
+msgid "Il pagamento non è stato confermato. I prodotti sono ancora nel carrello."
+msgstr "Din betaling blev ikke bekræftet. Dine varer ligger stadig i kurven."
+
+msgid "Annulla il tentativo di pagamento"
+msgstr "Annuller betalingsforsøget"
+
+msgid "Hai un pagamento con carta in sospeso."
+msgstr "Du har en kortbetaling, der afventer."
+
+msgid "Gestisci il pagamento"
+msgstr "Administrer betalingen"
+
+msgid "Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione."
+msgstr "Vi har modtaget betalingen for ordre %(reference)s. Du får besked, når vi har gennemgået den."

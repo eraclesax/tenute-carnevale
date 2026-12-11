@@ -1,6 +1,11 @@
+import hashlib
+import hmac
+import json
+import time
 from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
+from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -19,7 +24,7 @@ from mail.models import NotificationSettings
 from product_packaging.ecoparcel import EcoparcelError
 from product_packaging.models import Confezione, PaeseZonaSpedizione, ServizioSpedizione, TariffaSpedizione, ZonaSpedizione
 
-from .models import Category, EcoparcelDraft, FasciaPrezzo, PaeseFasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione
+from .models import Category, EcoparcelDraft, FasciaPrezzo, PaeseFasciaPrezzo, Order, OrderSettings, PrezzoProdotto, Product, Recensione, StripeCheckoutDraft
 from .order_workflow import advance_order, next_step
 
 
@@ -256,6 +261,109 @@ class CheckoutFormTests(TestCase):
             "billing_address_line_1": "Via Roma 25", "billing_city": "Barile", "billing_country": "IT",
             "billing_region": "Potenza", "billing_postal_code": "85022", "billing_address_line_2": "Piano 1",
         }
+
+    def start_card_checkout(self, sdk, *, auto_accept=False):
+        OrderSettings.objects.create(stripe_enabled=True, auto_accept_orders=auto_accept)
+        sdk.return_value.v1.checkout.sessions.create.return_value = SimpleNamespace(
+            id="cs_test_draft", status="open", url="https://checkout.stripe.com/test",
+        )
+        details = {
+            **self.address, "billing_first_name": "Mario", "billing_last_name": "Rossi",
+            "billing_tax_id": "RSSMRA85T10A562S",
+        }
+        self.assertRedirects(self.client.post(self.checkout, details), self.shipping)
+        method = next(iter(self.client.get(self.shipping).context["quotes"]))
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            self.assertRedirects(self.client.post(self.shipping, {"method": method, "payment": "stripe"}),
+                                 "https://checkout.stripe.com/test", fetch_redirect_response=False)
+        self.assertEqual(len(callbacks), 1)
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(self.client.session["product_cart"], {str(self.item.pk): 2})
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.stock_quantity, 1)
+        return StripeCheckoutDraft.objects.get()
+
+    def send_card_event(self, draft, *, paid, **overrides):
+        payload = json.dumps({
+            "type": "checkout.session.completed" if paid else "checkout.session.expired", "livemode": False,
+            "data": {"object": {
+                "id": "cs_test_draft", "object": "checkout.session", "mode": "payment",
+                "client_reference_id": str(draft.reference), "currency": "eur", "amount_total": draft.amount_cents,
+                "metadata": {"tenute_checkout_reference": str(draft.reference)},
+                "status": "complete" if paid else "expired", "payment_status": "paid" if paid else "unpaid",
+                "payment_intent": "pi_paid" if paid else None, **overrides,
+            }},
+        })
+        signed_at = int(time.time())
+        signature = hmac.new(b"whsec_checkout", f"{signed_at}.{payload}".encode(), hashlib.sha256).hexdigest()
+        self.assertEqual(Client().post(
+            reverse("stripe_webhook"), payload, content_type="application/json",
+            HTTP_STRIPE_SIGNATURE=f"t={signed_at},v1={signature}",
+        ).status_code, 200)
+
+    @override_settings(STRIPE_SECRET_KEY="sk_test_checkout", STRIPE_WEBHOOK_SECRET="whsec_checkout",
+                       STRIPE_PUBLIC_BASE_URL="https://shop.example.com",
+                       EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    @patch("shop.stripe_checkout.stripe.StripeClient")
+    def test_card_creates_order_only_after_payment_and_review_follows(self, sdk):
+        draft = self.start_card_checkout(sdk)
+        self.assertContains(self.client.get(reverse("shop:cart")), "pagamento con carta in sospeso")
+        self.client.post(self.item.get_absolute_url(), {"quantity": 1})
+        self.assertEqual(self.client.session["product_cart"], {str(self.item.pk): 3})
+        self.send_card_event(draft, paid=True, amount_total=1)
+        self.assertFalse(Order.objects.exists())
+        with self.captureOnCommitCallbacks(execute=True):
+            self.send_card_event(draft, paid=True)
+            self.send_card_event(draft, paid=True)
+        order = Order.objects.get()
+        self.assertEqual(order.status, Order.Status.RECEIVED)
+        self.assertIsNone(order.accepted_at)
+        self.assertIsNotNone(order.payment_confirmed_at)
+        self.assertEqual(order.lines.get().quantity, 2)
+        self.assertEqual(order.packages.get().quantity, 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertContains(self.client.get(reverse("shop:payment_complete")), order.code)
+        self.assertEqual(self.client.session["product_cart"], {str(self.item.pk): 1})
+        self.assertEqual(next_step(order), "accept")
+        self.assertTrue(advance_order(order, "accept", notify=False))
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PROCESSING)
+
+    @override_settings(STRIPE_SECRET_KEY="sk_test_checkout", STRIPE_WEBHOOK_SECRET="whsec_checkout",
+                       STRIPE_PUBLIC_BASE_URL="https://shop.example.com")
+    @patch("shop.stripe_checkout.stripe.StripeClient")
+    def test_expired_card_checkout_releases_reservation_and_preserves_cart(self, sdk):
+        draft = self.start_card_checkout(sdk, auto_accept=True)
+        self.send_card_event(draft, paid=False)
+        self.send_card_event(draft, paid=False)
+        self.assertFalse(Order.objects.exists())
+        self.item.refresh_from_db()
+        self.package.refresh_from_db()
+        self.assertEqual(self.item.stock_quantity, 3)
+        self.assertEqual(self.package.stock_quantity, 5)
+        self.assertContains(self.client.get(reverse("shop:payment_incomplete")), "ancora nel carrello")
+        self.assertEqual(self.client.session["product_cart"], {str(self.item.pk): 2})
+        self.assertNotIn("stripe_checkout", self.client.session)
+        self.assertEqual(self.client.get(self.checkout).status_code, 200)
+
+    @override_settings(STRIPE_SECRET_KEY="sk_test_checkout", STRIPE_WEBHOOK_SECRET="whsec_checkout",
+                       STRIPE_PUBLIC_BASE_URL="https://shop.example.com")
+    @patch("shop.stripe_checkout.stripe.StripeClient")
+    def test_reconciler_releases_stale_draft_without_a_remote_session(self, sdk):
+        draft = self.start_card_checkout(sdk)
+        StripeCheckoutDraft.objects.filter(pk=draft.pk).update(
+            stripe_session_id=None, created_at=timezone.now() - timedelta(hours=2),
+        )
+        sessions = sdk.return_value.v1.checkout.sessions
+        sessions.list.return_value.auto_paging_iter.return_value = iter(())
+        call_command("reconcile_stripe_checkouts")
+        call_command("reconcile_stripe_checkouts")
+        sessions.list.assert_called_once()
+        self.assertFalse(Order.objects.exists())
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.stock_quantity, 3)
+        self.client.get(reverse("shop:cart"))
+        self.assertEqual(self.client.session["product_cart"], {str(self.item.pk): 2})
 
     def test_promotion_expiry_requires_a_fresh_confirmation(self):
         from datetime import timedelta

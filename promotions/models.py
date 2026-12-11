@@ -90,7 +90,11 @@ class Coupon(models.Model):
         """Verifica il proprietario e conta gli ordini che impegnano un utilizzo."""
         if self.owner_id and user.is_authenticated and self.owner.account_id == user.pk:
             return False
-        return self.max_uses is None or self.uses.exclude(order__status__in=("cancelled", "deleted")).count() < self.max_uses
+        if self.max_uses is None:
+            return True
+        used = self.uses.exclude(order__status__in=("cancelled", "deleted")).count()
+        reserved = self.stripecheckoutdraft_set.filter(closed_at__isnull=True).count()
+        return used + reserved < self.max_uses
 
 
 class CouponUse(models.Model):

@@ -26,6 +26,11 @@ def notify_customer(order, *, payment_received=False):
         if payment_received:
             subject = _("Pagamento confermato")
             body = _("Abbiamo ricevuto il pagamento in contrassegno per l’ordine %(reference)s.") % {"reference": reference}
+        elif order.status == Order.Status.RECEIVED and order.payment_method == "stripe" and order.payment_confirmed_at:
+            subject = _("Pagamento confermato")
+            body = _("Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione.") % {
+                "reference": reference,
+            }
         elif order.status == Order.Status.RECEIVED:
             subject = _("Ordine accettato") if order.accepted_at else _("Ordine ricevuto")
             body = (

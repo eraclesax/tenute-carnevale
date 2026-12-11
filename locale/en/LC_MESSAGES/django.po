@@ -1767,3 +1767,18 @@ msgstr "We’re processing your request"
 #: templates/shop/_checkout_wait.html:5
 msgid "Attendi qualche istante. La pagina si aggiornerà automaticamente."
 msgstr "Please wait a moment. The page will update automatically."
+
+msgid "Il pagamento non è stato confermato. I prodotti sono ancora nel carrello."
+msgstr "Your payment was not confirmed. Your items are still in the cart."
+
+msgid "Annulla il tentativo di pagamento"
+msgstr "Cancel this payment attempt"
+
+msgid "Hai un pagamento con carta in sospeso."
+msgstr "You have a pending card payment."
+
+msgid "Gestisci il pagamento"
+msgstr "Manage payment"
+
+msgid "Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione."
+msgstr "We’ve received payment for order %(reference)s. We’ll let you know once we’ve reviewed it."

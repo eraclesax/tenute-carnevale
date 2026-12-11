@@ -5,6 +5,11 @@
   <h1>{% translate "Carrello" %}</h1>
   <a class="button blog-read blog-back" href="{% url 'shop:catalog' %}">{% translate "Torna allo shop" %}</a>
   <p id="cart-update-error" role="alert" hidden>{% translate "Impossibile aggiornare il carrello." %}</p>
+  {% if request.stripe_checkout %}
+    <p>{% translate "Hai un pagamento con carta in sospeso." %}
+      <a class="button" href="{% url 'shop:checkout_payment' %}">{% translate "Gestisci il pagamento" %}</a>
+    </p>
+  {% endif %}
   <div id="cart-content">
     {% if lines %}
       <div class="purchase-grid">
@@ -20,15 +25,17 @@
               {% if applied_promotions %}
                 <p><strong>{% translate "Subtotale scontato" %} {{ discounted_subtotal|floatformat:2 }} €</strong></p>
               {% endif %}
-              {% if packing_unavailable %}
-                {% include "shop/packing_unavailable.html" %}
-              {% else %}
-                <p>+ {% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
-                <p>{% translate "+ spedizione" %}</p>
-                <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
+              {% if not request.stripe_checkout %}
+                {% if packing_unavailable %}
+                  {% include "shop/packing_unavailable.html" %}
+                {% else %}
+                  <p>+ {% translate "Confezioni antishock" %} · {{ packing_cost|floatformat:2 }} €</p>
+                  <p>{% translate "+ spedizione" %}</p>
+                  <p>{% translate "Il costo di spedizione viene calcolato al checkout." %}</p>
+                {% endif %}
               {% endif %}
             </aside>
-            {% if not packing_unavailable %}
+            {% if not packing_unavailable and not request.stripe_checkout %}
               <p><a class="button" href="{% url 'shop:checkout' %}">{% translate "Procedi all’acquisto" %}</a></p>
             {% endif %}
           </div>

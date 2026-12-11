@@ -5,6 +5,7 @@ import stripe
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.db.models import F, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Coalesce
@@ -29,18 +30,23 @@ from product_packaging.packing import cheapest_packing, packing_cost
 from promotions.models import CouponUse
 from promotions.services import add_cart_promotion_details, choose_promotions, decorate_products
 
+from .checkout_session import sync_stripe_cart
 from .ecoparcel_drafts import discard_alternative_drafts
 from .forms import CheckoutForm, QuantityForm, RecensioneForm, ShippingMethodForm
 from .models import (
     EcoparcelDraft,
     CASH_ON_DELIVERY_METHODS, PAYMENT_LABELS, Category, FasciaPrezzo, Order, OrderLine, OrderSettings,
-    PrezzoProdotto, Product, ProductLike, ProductShare,
+    PrezzoProdotto, Product, ProductLike, ProductShare, StripeCheckoutDraft,
 )
 from .notifications import notify_customer, notify_store
 from .order_workflow import OrderStockChanged, deduct_order_packages, deduct_order_stock
 from .shipping import checkout_shipping_quotes, destination_zone_ids, eligible_ecoparcel_services
 from .shipping_vat import merchandise_weights, packing_weights, shipping_vat_quote, vat_multiplier
-from .stripe_checkout import reconcile_checkout_return, start_checkout, stripe_configured
+from .stripe_checkout import (
+    cancel_draft_checkout, reconcile_checkout_return, reconcile_draft_return, start_checkout,
+    start_draft_checkout, stripe_configured,
+)
+from .stripe_drafts import reserve_stripe_checkout
 
 
 def priced_products(request, products):
@@ -99,7 +105,7 @@ def product(request, slug):
     cart_post = request.method == "POST" and not review_post
     form = QuantityForm(request.POST if cart_post else None)
     if cart_post and form.is_valid():
-        if add_to_cart(request.session, item, form.cleaned_data["quantity"]) is not None:
+        if add_to_cart(request, item, form.cleaned_data["quantity"]) is not None:
             return redirect("shop:cart")
         form.add_error("quantity", _("La quantità richiesta supera quella disponibile."))
     form.fields["quantity"].widget.attrs["max"] = item.purchasable_quantity
@@ -153,12 +159,20 @@ def share_product(request, slug):
     return JsonResponse({"shares": item.shares})
 
 
-def add_to_cart(session, item, amount):
+def cart_quantity_limit(request, item):
+    """Include le unità del cliente già riservate, oltre alle scorte ancora disponibili."""
+    pending = request.stripe_checkout
+    reserved = pending.cart_quantities.get(str(item.pk), 0) if pending and item.active and item.available else 0
+    return item.purchasable_quantity + reserved
+
+
+def add_to_cart(request, item, amount):
     """Aggiunge le unità alla sessione e restituisce il totale del carrello, o None se non disponibili."""
+    session = request.session
     cart = session.get("product_cart", {})
     key = str(item.pk)
     quantity = cart.get(key, 0) + amount
-    if quantity > item.purchasable_quantity:
+    if quantity > cart_quantity_limit(request, item):
         return None
 
     cart[key] = quantity
@@ -179,7 +193,7 @@ def add_catalog_product(request, slug):
             return JsonResponse({"message": message}, status=400)
         messages.error(request, message)
         return redirect(item.get_absolute_url())
-    total = add_to_cart(request.session, item, form.cleaned_data["quantity"])
+    total = add_to_cart(request, item, form.cleaned_data["quantity"])
     if total is None:
         message = _("La quantità richiesta supera quella disponibile.")
     else:
@@ -202,7 +216,7 @@ def cart_context(request):
     lines = []
     for key, quantity in stored.items():
         item = products.get(int(key))
-        limit = item.purchasable_quantity if item else 0
+        limit = cart_quantity_limit(request, item) if item else 0
         valid = limit >= quantity
         unit_price = item.unit_price.quantize(Decimal("0.01")) if item else None
         previous_price = prices.get(key)
@@ -275,7 +289,7 @@ def update_cart(request, pk):
         item = Product.objects.filter(pk=pk).first()
         if not form.is_valid():
             messages.error(request, _("Inserisci una quantità da 1 a 999."))
-        elif not item or form.cleaned_data["quantity"] > item.purchasable_quantity:
+        elif not item or form.cleaned_data["quantity"] > cart_quantity_limit(request, item):
             messages.error(request, _("La quantità richiesta supera quella disponibile."))
         else:
             stored[key] = form.cleaned_data["quantity"]
@@ -306,6 +320,8 @@ def checkout_owner(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def checkout(request):
+    if request.stripe_checkout:
+        return redirect("shop:checkout_payment")
     context = checkout_cart(request)
     if context is None:
         return redirect("shop:cart")
@@ -375,6 +391,8 @@ def checkout(request):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def checkout_shipping(request):
+    if request.stripe_checkout:
+        return redirect("shop:checkout_payment")
     draft = request.session.get("checkout_draft")
     if not draft or draft["owner"] != checkout_owner(request):
         if not draft and request.method == "POST" and request.session.get("checkout_order"):
@@ -498,61 +516,81 @@ def checkout_shipping(request):
                 form.add_error("payment", form.fields["payment"].error_messages["required"])
                 valid = False
         if valid:
+            order_values = {
+                **draft["details"],
+                "user": request.user if request.user.is_authenticated else None,
+                "language": get_language(),
+                "accepted_at": timezone.now() if config.auto_accept_orders else None,
+                "shipping_method": shipping_labels[form.cleaned_data["method"]],
+                "shipping_notes": form.cleaned_data["shipping_notes"],
+                "stock_reserved": True,
+                "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
+                "packing_cost": context["packing_cost"],
+                "packing_vat_breakdown": context["packing_vat_breakdown"],
+                "shipping_vat_breakdown": vat_breakdowns[form.cleaned_data["method"]],
+                "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
+                "quoted_payment_method": payment,
+                "subtotal": context["subtotal"],
+                "promotion_name": offers[0].promotion.name if offers else "",
+                "promotion_breakdown": [
+                    {"name": offer.promotion.name, "amount": str(offer.amount)} for offer in offers
+                ],
+                "discount_amount": context["discount_amount"],
+            }
+            line_values = [
+                {
+                    "product_id": line["product"].pk, "product_name": line["product"].name,
+                    "product_sku": line["product"].sku or "", "quantity": line["quantity"],
+                    "unit_price": line["unit_price"], "vat_rate": line["product"].vat_rate,
+                    "discount_amount": discount_lines.get(int(line["pk"]), 0),
+                }
+                for line in lines
+            ]
             try:
                 with transaction.atomic():
-                    order, created = Order.objects.get_or_create(reference=draft["reference"], defaults={
-                        **draft["details"],
-                        "user": request.user if request.user.is_authenticated else None,
-                        "language": get_language(),
-                        "accepted_at": timezone.now() if config.auto_accept_orders else None,
-                        "shipping_method": shipping_labels[form.cleaned_data["method"]],
-                        "shipping_notes": form.cleaned_data["shipping_notes"],
-                        "stock_reserved": True,
-                        "shipping_cost": quote["carrier_cost"] + context["packing_cost"],
-                        "packing_cost": context["packing_cost"],
-                        "packing_vat_breakdown": context["packing_vat_breakdown"],
-                        "shipping_vat_breakdown": vat_breakdowns[form.cleaned_data["method"]],
-                        "payment_method": payment if payment in CASH_ON_DELIVERY_METHODS else "",
-                        "quoted_payment_method": payment,
-                        "subtotal": context["subtotal"],
-                        "promotion_name": offers[0].promotion.name if offers else "",
-                        "promotion_breakdown": [
-                            {"name": offer.promotion.name, "amount": str(offer.amount)} for offer in offers
-                        ],
-                        "discount_amount": context["discount_amount"],
-                    })
-                    if created:
-                        current = choose_promotions(lines, request.user, context["coupon_code"], lock_coupon=True)
-                        if tuple(offer.signature for offer in current) != promotion_signature:
-                            raise OrderStockChanged
-                        for offer in current:
-                            if offer.coupon:
-                                CouponUse.objects.create(order=order, coupon=offer.coupon)
-                        if rate.draft_id and not EcoparcelDraft.objects.filter(
-                            pk=rate.draft_id, retained=False, amount=rate.amount, fingerprint=rate.draft_fingerprint,
-                        ).filter(
-                            Q(delivery_point__id=rate.delivery_point_id) if rate.points else Q(),
-                        ).update(order=order, retained=True):
-                            raise OrderStockChanged
-                        deduct_order_stock(lines)
-                        deduct_order_packages(order, packing, lines)
-                        OrderLine.objects.bulk_create([
-                            OrderLine(
-                                order=order, product=line["product"], product_name=line["product"].name,
-                                product_sku=line["product"].sku or "", quantity=line["quantity"],
-                                unit_price=line["unit_price"], vat_rate=line["product"].vat_rate,
-                                discount_amount=discount_lines.get(int(line["pk"]), 0),
+                    # Serializza due conferme concorrenti dallo stesso browser.
+                    Session.objects.select_for_update().filter(session_key=request.session.session_key).first()
+                    pending = StripeCheckoutDraft.objects.filter(pk=draft["reference"]).first()
+                    if pending or payment == "stripe":
+                        existing_order = Order.objects.filter(reference=draft["reference"]).first()
+                        if existing_order and not pending:
+                            return redirect("shop:checkout_payment")
+                        if pending is None:
+                            pending = reserve_stripe_checkout(
+                                draft["reference"], order_values, line_values, packing, lines, user=request.user,
+                                rate=rate, offers=offers, coupon_code=context["coupon_code"],
+                                save_address=draft.get("save_address"),
                             )
-                            for line in context["lines"]
-                        ])
-                        if draft.get("save_address") and request.user.is_authenticated:
-                            save_order_address(request.user, order)
-                        notify_customer(order)
-                        notify_store(order)
-                        transaction.on_commit(lambda: discard_alternative_drafts(order.reference), robust=True)
+                    else:
+                        order, created = Order.objects.get_or_create(reference=draft["reference"], defaults=order_values)
+                        if created:
+                            current = choose_promotions(lines, request.user, context["coupon_code"], lock_coupon=True)
+                            if tuple(offer.signature for offer in current) != promotion_signature:
+                                raise OrderStockChanged
+                            for offer in current:
+                                if offer.coupon:
+                                    CouponUse.objects.create(order=order, coupon=offer.coupon)
+                            if rate.draft_id and not EcoparcelDraft.objects.filter(
+                                pk=rate.draft_id, retained=False, amount=rate.amount, fingerprint=rate.draft_fingerprint,
+                            ).filter(
+                                Q(delivery_point__id=rate.delivery_point_id) if rate.points else Q(),
+                            ).update(order=order, retained=True):
+                                raise OrderStockChanged
+                            deduct_order_stock(lines)
+                            deduct_order_packages(order, packing, lines)
+                            OrderLine.objects.bulk_create(OrderLine(order=order, **values) for values in line_values)
+                            if draft.get("save_address") and request.user.is_authenticated:
+                                save_order_address(request.user, order)
+                            notify_customer(order)
+                            notify_store(order)
+                            transaction.on_commit(lambda: discard_alternative_drafts(order.reference), robust=True)
             except OrderStockChanged:
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
                 return redirect("shop:cart")
+            if pending:
+                request.session.pop("checkout_order", None)
+                request.session["stripe_checkout"] = str(pending.reference)
+                return process_draft_payment(request, pending)
             request.session["checkout_order"] = str(order.reference)
             request.session.pop("checkout_draft", None)
             request.session.pop("product_cart", None)
@@ -560,7 +598,7 @@ def checkout_shipping(request):
             request.session.pop("promotion_coupon", None)
             if order.is_cash_on_delivery and order.accepted_at:
                 return redirect("shop:payment_complete")
-            if created and payment and order.accepted_at:
+            if created and payment == "bank_transfer":
                 return process_payment(request, order, payment)
             return redirect("shop:checkout_payment")
         if "method" in form.errors:
@@ -591,10 +629,10 @@ def online_payment_methods(config, total):
 
 def order_payment_options(order, config):
     """Restituisce i codici dei metodi che possono essere avviati per l’ordine."""
-    if order.status != Order.Status.RECEIVED or not order.accepted_at:
+    if order.status != Order.Status.RECEIVED or order.payment_confirmed_at:
         return set()
     methods = set(online_payment_methods(config, order.total))
-    if not order.stock_reserved or order.currency != "EUR":
+    if not order.accepted_at or not order.stock_reserved or order.currency != "EUR":
         methods.discard("stripe")
     selected = order.payment_method or order.quoted_payment_method
     if selected:
@@ -616,7 +654,7 @@ def process_payment(request, order, method):
                 return redirect(stripe_url)
             messages.info(request, _("La sessione Stripe non è più aperta. Verifica lo stato dell’ordine."))
     elif method == "bank_transfer" and method in available:
-        pending = Order.objects.filter(pk=order.pk, status=Order.Status.RECEIVED, accepted_at__isnull=False)
+        pending = Order.objects.filter(pk=order.pk, status=Order.Status.RECEIVED, payment_confirmed_at__isnull=True)
         updated = pending.filter(payment_method="", quoted_payment_method__in=("", "bank_transfer")).update(
             payment_method="bank_transfer",
         )
@@ -626,6 +664,19 @@ def process_payment(request, order, method):
     else:
         messages.error(request, _("Seleziona un metodo di pagamento disponibile."))
     return redirect("shop:checkout_payment")
+
+
+def process_draft_payment(request, draft):
+    """Invia il cliente a Stripe o mostra l’esito della prenotazione in corso."""
+    if draft.user_id != request.user.pk:
+        return redirect("shop:cart")
+    try:
+        stripe_url = start_draft_checkout(draft)
+    except stripe.StripeError as exc:
+        log_view_exception(request, exc)
+        messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
+        return redirect("shop:payment_incomplete")
+    return redirect(stripe_url) if stripe_url else redirect("shop:payment_complete")
 
 
 def current_checkout_order(request):
@@ -641,10 +692,27 @@ def current_checkout_order(request):
 @never_cache
 @require_http_methods(["GET", "HEAD"])
 def payment_result(request, incomplete=False):
+    pending = request.stripe_checkout
+    if pending:
+        if pending.user_id != request.user.pk:
+            return redirect("shop:cart")
+        reconcile_draft_return(pending)
+        pending = sync_stripe_cart(request)
+        if pending:
+            return render(request, "shop/payment_result.html", {
+                "pending_checkout": True, "incomplete": incomplete, "retry": incomplete,
+            })
+    if getattr(request, "stripe_checkout_expired", False):
+        return render(request, "shop/payment_result.html", {
+            "pending_checkout": True, "incomplete": True, "closed": True,
+        })
     order = current_checkout_order(request)
     if order is None:
         return redirect("shop:checkout")
-    if order.status == Order.Status.RECEIVED and order.payment_method == "stripe" and not incomplete:
+    if (
+        order.status == Order.Status.RECEIVED and order.payment_method == "stripe"
+        and not order.payment_confirmed_at and not incomplete
+    ):
         reconcile_checkout_return(order)
         order.refresh_from_db()
 
@@ -680,6 +748,19 @@ def payment_result(request, incomplete=False):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def checkout_payment(request):
+    if request.stripe_checkout:
+        if request.method == "POST" and request.stripe_checkout.user_id == request.user.pk:
+            if request.POST.get("method") == "stripe":
+                return process_draft_payment(request, request.stripe_checkout)
+            if request.POST.get("method") == "cancel":
+                try:
+                    cancel_draft_checkout(request.stripe_checkout)
+                except stripe.StripeError as exc:
+                    log_view_exception(request, exc)
+                    messages.error(request, _("Stripe non è disponibile al momento. Riprova tra poco."))
+                if not sync_stripe_cart(request):
+                    return redirect("shop:payment_complete" if request.session.get("checkout_order") else "shop:cart")
+        return redirect("shop:payment_incomplete")
     order = current_checkout_order(request)
     if order is None:
         return redirect("shop:checkout")
@@ -703,7 +784,7 @@ def checkout_payment(request):
     return render(request, "shop/checkout_payment.html", {
         "order": order,
         "payment_choices": [(method, label) for method, label in PAYMENT_LABELS.items() if method in available],
-        "awaiting_review": not order.accepted_at,
+        "awaiting_review": not order.accepted_at and not bank_transfer_available,
         "packing_cost": packing_cost,
         "carrier_cost": order.shipping_cost - packing_cost,
     })
