@@ -104,6 +104,57 @@ sudo -u postgres pg_dump -Fc tenute_carnevale > "$HOME/tenute-db-$stamp.dump" &&
 Scarica i file via SCP o SFTP e conserva una copia fuori dal VPS. Il dump
 contiene dati di clienti e ordini. Tieni entrambi gli archivi fuori da Git.
 
+### Backup automatico con cron
+
+`run-backup.sh` usa la configurazione PostgreSQL di `.env` (oppure il file
+indicato da `TENUTE_ENV_FILE`) e salva gli archivi in `$HOME/backups`
+dell’utente che esegue lo script. Eseguilo dal crontab dell’utente che può
+leggere `.env` e `media/` e collegarsi a PostgreSQL. Servono i programmi
+`pg_dump`, `pg_restore` e `flock`. Il client PostgreSQL deve essere compatibile
+con la versione del server.
+
+Fai una prima esecuzione manuale e misura lo spazio realmente occupato:
+
+```bash
+/percorso/tenute-carnevale/run-backup.sh
+du -sh "$HOME/backups"
+df -h "$HOME"
+```
+
+Aggiungi al crontab con `crontab -e`, sostituendo il percorso assoluto:
+
+```cron
+15 3 * * * /percorso/tenute-carnevale/run-backup.sh
+```
+
+L’ora di avvio dipende dal fuso orario del VPS. I nomi degli archivi e i periodi
+di rotazione seguono `Europe/Rome` per impostazione predefinita. Puoi cambiare
+questo fuso con `TENUTE_BACKUP_TZ`. Ogni settimana ISO e ogni mese conservano
+la prima copia completata del periodo. Le tre fasce condividono lo stesso
+file tramite hard link quando si riferiscono allo stesso backup.
+
+I limiti predefiniti sono **7 giornalieri, 4 settimanali, 12 mensili**.
+Puoi ridurre i mensili locali a **3**, mantenendo i 12 fuori dal VPS,
+impostando `TENUTE_BACKUP_MONTHLY=3` nel crontab o in `.env`. Le altre
+variabili sono `TENUTE_BACKUP_DAILY` e `TENUTE_BACKUP_WEEKLY`. Usa `0` per
+disattivare la conservazione in una fascia. Se `media/` è altrove, imposta
+`TENUTE_BACKUP_MEDIA_DIR` al percorso assoluto.
+
+Dal tuo computer, scarica una singola copia usando il nome restituito da
+`ls -t ~/backups/daily` sul VPS:
+
+```bash
+scp 'UTENTE@IP_VPS:backups/daily/tenute-AAAA-MM-GG.tar' .
+```
+
+Ogni file contiene `database.dump` (formato personalizzato PostgreSQL) e
+`media.tar.gz` (contenuto di `MEDIA_ROOT`). Per ispezionarlo senza ripristinare
+la produzione:
+
+```bash
+tar -tf tenute-AAAA-MM-GG.tar
+```
+
 ## App
 
 - `accounts` contiene il modello utente basato su `AbstractUser`, amministrato
