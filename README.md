@@ -10,48 +10,99 @@ aggiorna le dipendenze, applica le migrazioni e avvia Django.
 Per usare una virtualenv esistente, imposta `TENUTE_VENV_DIR`.
 Puoi passare argomenti a Django, per esempio `./run-dev.sh 127.0.0.1:8001`.
 
-Per preparare anche gli articoli e un account amministratore la prima volta:
-
-```sh
-python -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-mkdir -p media/products
-cp -n shop/fixtures/media/products/*.webp media/products/
-python manage.py loaddata articoli_wordpress prodotti_woocommerce
-python manage.py createsuperuser
-python manage.py runserver
-```
-
 Apri `http://127.0.0.1:8000/`. Il pannello di amministrazione si trova su `/admin/`.
-Carica la fixture degli articoli una volta su un database appena creato, prima di
-modificarli dal pannello. Contiene il testo e le date dei sette articoli
-individuati nell’indice WordPress, con i relativi permalink. La fixture
-non include immagini degli articoli, che puoi aggiungere da Django Admin.
+Per creare il primo amministratore, esegui `python manage.py createsuperuser`
+in un altro terminale con lo stesso ambiente virtuale e le stesse variabili.
+Per popolare un database nuovo con i contenuti del sito, segui la procedura
+qui sotto.
 
-## Catalogo WooCommerce
+## Esportare e ripristinare catalogo e blog
 
-Per caricare il catalogo iniziale su un database appena migrato:
+Sul VPS, dalla cartella del progetto, attiva l’ambiente virtuale e carica le
+variabili del sito. Se usi un percorso diverso per il file di configurazione
+o per la virtualenv, adatta i primi due comandi.
 
-```sh
-mkdir -p media/products
-cp -n shop/fixtures/media/products/*.webp media/products/
-python manage.py loaddata prodotti_woocommerce
+```bash
+. .venv/bin/activate
+set -a
+. ./.env
+set +a
 ```
 
-`loaddata` importa i record e i percorsi delle immagini. I file si copiano
-separatamente in `MEDIA_ROOT`, che per impostazione predefinita è `media/`.
-Se hai già importato il catalogo, basta copiare i file. Sul VPS, verifica che
-Nginx serva quella directory alla rotta `/media/`.
+Nella stessa shell, esporta i prodotti, gli articoli e i modelli
+collegati. La fixture conserva traduzioni, fasce di prezzo, schede tecniche,
+immagini e relazioni tra prodotti e articoli. Il riferimento all’account autore
+viene svuotato per consentire l’importazione senza gli utenti di produzione.
+Puoi riassegnare gli autori dopo il caricamento.
 
-La fixture contiene nove prodotti, le miniature, le foto disponibili nella galleria, le caratteristiche
-tecniche e sei categorie. I correlati iniziali sono raggruppati tra vini e oli. Gli SKU assenti nel catalogo pubblico
-sono generati come `WC-<id WooCommerce>`. I prodotti esauriti restano visibili
-nelle relative schede prodotto come non disponibili. La fixture contiene uno
-snapshot dei prezzi e della disponibilità pubblici, senza quantità di magazzino.
-Caricala prima di modificare il catalogo dall’admin, poiché `loaddata`
-sovrascrive i record con le stesse chiavi primarie.
+```bash
+(
+  set -euo pipefail
+  temp=$(mktemp ./catalogo_blog.XXXXXX)
+  trap 'rm -f -- "$temp"' EXIT
+
+  python manage.py dumpdata \
+    shop.category shop.product shop.fasciaprezzo shop.paesefasciaprezzo \
+    shop.prezzoprodotto shop.immagineprodotto \
+    shop.caratteristicaprodotto shop.valorecaratteristicaprodotto \
+    blog.topic blog.post blog.postimage \
+    --all |
+  python -c '
+import json
+import sys
+
+records = json.load(sys.stdin)
+for record in records:
+    if record["model"] == "blog.post":
+        record["fields"]["author"] = None
+json.dump(records, sys.stdout, ensure_ascii=False, indent=2)
+print()
+' > "$temp"
+
+  mv -- "$temp" catalogo_blog.json
+)
+```
+
+I campi immagine contengono i percorsi dei file. Archivia a parte le directory
+del catalogo e del blog in `MEDIA_ROOT`, che per impostazione predefinita è
+`media/`. Se una delle due directory è assente, omettila dal comando.
+
+```bash
+tar -czf catalogo_blog_media.tar.gz -C media products blog
+```
+
+Copia i due file via SCP o SFTP nel nuovo ambiente. Con Django configurato
+per il **nuovo database vuoto**, dalla cartella del progetto esegui:
+
+```bash
+python manage.py migrate
+mkdir -p media
+tar -xzf catalogo_blog_media.tar.gz -C media
+python manage.py loaddata ./catalogo_blog.json
+python manage.py createsuperuser
+```
+
+Carica la fixture prima di iniziare a modificare i contenuti nel nuovo ambiente,
+perché `loaddata` può sovrascrivere record con le stesse chiavi primarie. Per
+rendere operativo il checkout, configura anche confezioni, spedizioni e
+pagamenti.
+
+## Backup completo del VPS
+
+Per conservare anche utenti, ordini e impostazioni, crea un dump PostgreSQL e
+un archivio di tutta la cartella `media/`. Sul VPS, dalla cartella del progetto,
+sostituisci `tenute_carnevale` con il nome del database se diverso.
+
+```bash
+umask 077
+stamp=$(date +%F-%H%M)
+sudo -u postgres pg_dump -Fc tenute_carnevale > "$HOME/tenute-db-$stamp.dump" &&
+  pg_restore -l "$HOME/tenute-db-$stamp.dump" > /dev/null &&
+  tar -czf "$HOME/tenute-media-$stamp.tar.gz" media/
+```
+
+Scarica i file via SCP o SFTP e conserva una copia fuori dal VPS. Il dump
+contiene dati di clienti e ordini. Tieni entrambi gli archivi fuori da Git.
 
 ## App
 
