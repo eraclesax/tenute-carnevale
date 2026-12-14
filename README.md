@@ -587,15 +587,25 @@ Un ordine Ecoparcel conserva la bozza selezionata. Un ordine con un altro
 corriere elimina tutte le sue bozze Ecoparcel. Un errore dell'API lascia
 la bozza in coda per un nuovo tentativo.
 
-Pianifica sul server `python manage.py cleanup_ecoparcel_drafts` ogni ora
-con cron o un timer systemd, usando lo stesso ambiente di Django. Il comando
-riprova le eliminazioni rimaste in coda e rimuove le bozze non associate a
-un ordine dopo 24 ore di inattività. La scadenza è indipendente dai cookie e
-dalle sessioni. Django conserva il codice remoto nel modello
-`shop.EcoparcelDraft` e collega le bozze al checkout con un UUID in sessione.
-Per una creazione con esito incerto per timeout, puoi cercare il riferimento
-`TC-WEB-…` nel portale. La pulizia delle sessioni scadute è separata e si
-può pianificare con `python manage.py clearsessions`.
+Sul VPS, pianifica `run-cleanup.sh` ogni ora nel crontab dell’utente che
+può leggere la configurazione del sito e accedere al database. Lo script usa
+`.env` e `.venv` come il deploy. Per percorsi diversi, imposta
+`TENUTE_ENV_FILE` e `TENUTE_VENV_DIR` nel crontab.
+
+```cron
+20 * * * * /percorso/tenute-carnevale/run-cleanup.sh
+```
+
+Sostituisci il percorso assoluto. Se avevi già pianificato separatamente
+`cleanup_ecoparcel_drafts` o `clearsessions`, usa questa sola riga.
+
+`cleanup_ecoparcel_drafts` riprova le eliminazioni rimaste in coda e rimuove
+le bozze non associate a un ordine dopo 24 ore di inattività. Django conserva
+il codice remoto nel modello `shop.EcoparcelDraft` e collega le bozze al
+checkout con un UUID in sessione. Per una creazione con esito incerto per
+timeout, puoi cercare il riferimento `TC-WEB-…` nel portale.
+`clearsessions` rimuove dal database le sessioni Django già scadute e viene
+eseguito anche se la pulizia Ecoparcel fallisce.
 
 Per confrontare il JSON del checkout con il benchmark, imposta temporaneamente
 `ECOPARCEL_LOG_ORDER_PAYLOAD=True` nel `.env` locale e riavvia Django.
