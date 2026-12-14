@@ -497,6 +497,40 @@ Aggiorna il file periodicamente, ad esempio con
 e riavvia i worker Gunicorn dopo la sostituzione. Ogni worker riutilizza il
 lettore locale e non invia gli indirizzi IP a un servizio esterno.
 
+### Aggiornare GeoLite2 Country con cron
+
+Installa `geoipupdate` e prepara `/etc/GeoIP.conf` con account, chiave MaxMind
+e `EditionIDs GeoLite2-Country`. Conserva la chiave nel file di configurazione
+leggibile da root. Lo script indica esplicitamente a `geoipupdate` di scrivere
+in `/var/lib/geoip`. Gunicorn deve poter leggere il file MMDB da quel percorso.
+
+Sul VPS, dalla cartella del progetto, installa lo script in una directory
+gestita da root e prova la prima esecuzione:
+
+```bash
+sudo install -o root -g root -m 0755 run-geoip-update.sh /usr/local/sbin/tenute-geoip-update
+sudo /usr/local/sbin/tenute-geoip-update
+```
+
+La prima esecuzione riuscita riavvia Gunicorn per caricare il database.
+In seguito lo script riavvia il servizio solo se i dati sono cambiati rispetto
+all’ultima versione caricata. Se il riavvio fallisce, lo ritenta alla prossima
+esecuzione. Dopo modifiche allo script nel repository, esegui di nuovo
+`sudo install` per aggiornare la copia usata da cron.
+
+Per eseguirlo ogni lunedì alle 04:30 nel fuso del VPS, aggiungi questa riga
+con `sudo crontab -e`:
+
+```cron
+30 4 * * 1 /usr/local/sbin/tenute-geoip-update
+```
+
+Verifica con `systemctl list-timers --all | grep -i geoip` se hai già un timer
+che aggiorna lo stesso file e mantieni una sola pianificazione. Per percorsi o
+servizi diversi puoi impostare `TENUTE_GEOIP_CONFIG`, `TENUTE_GEOIP_DIR` e
+`TENUTE_GUNICORN_SERVICE` nel crontab. Se cambi directory, allinea anche
+`DJANGO_GEOIP_PATH` nel servizio Django.
+
 ### CAP italiani
 
 Dopo le migrazioni, importa il CSV incluso nel repository con:
