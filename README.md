@@ -369,9 +369,23 @@ Per i pagamenti con carta Django riserva le scorte in una bozza per un’ora.
 Il webhook `checkout.session.completed` crea l’ordine quando Stripe conferma
 il pagamento. Il carrello viene aggiornato alla successiva richiesta del cliente.
 `checkout.session.expired` libera le scorte se il pagamento è rimasto incompleto.
-Pianifica anche `python manage.py reconcile_stripe_checkouts` ogni 15 minuti
-con cron o systemd per riconciliare le bozze scadute in caso di webhook mancanti
-o di timeout durante la creazione della sessione.
+Pianifica `run-stripe-reconcile.sh` con il crontab dell’utente che esegue il
+sito. Lo script usa `.env` e `.venv`. Per percorsi diversi, imposta
+`TENUTE_ENV_FILE` e `TENUTE_VENV_DIR` nel crontab. Eseguilo prima a mano
+dalla cartella del progetto con `./run-stripe-reconcile.sh`, poi aggiungi:
+
+```cron
+*/15 * * * * /percorso/tenute-carnevale/run-stripe-reconcile.sh
+```
+
+Sostituisci il percorso assoluto. La riconciliazione usa l’API di Stripe per
+recuperare l’esito di prenotazioni scadute se il webhook manca o se la
+creazione della sessione era terminata con un timeout.
+
+Prima di passare dalla sandbox alla modalità live sullo stesso database,
+lascia chiudere o annulla i checkout di prova e riconcilia quelli scaduti
+con le credenziali di test. Poi usa `STRIPE_SECRET_KEY` della modalità live e
+`STRIPE_WEBHOOK_SECRET` della destinazione webhook live.
 
 
 La sessione resta aperta per un'ora. Quando arriva un pagamento verificato,
