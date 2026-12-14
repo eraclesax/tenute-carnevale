@@ -140,6 +140,12 @@ variabili sono `TENUTE_BACKUP_DAILY` e `TENUTE_BACKUP_WEEKLY`. Usa `0` per
 disattivare la conservazione in una fascia. Se `media/` è altrove, imposta
 `TENUTE_BACKUP_MEDIA_DIR` al percorso assoluto.
 
+Puoi controllare i log del cron tramite
+
+```bash
+grep CRON /var/log/syslog
+```
+
 Dal tuo computer, scarica una singola copia usando il nome restituito da
 `ls -t ~/backups/daily` sul VPS:
 
