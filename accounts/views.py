@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordResetConfirmView
+from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import Http404, JsonResponse
@@ -21,6 +22,7 @@ from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, OrderRequestForm,
 from .italian_addresses import italian_localities
 from .models import SavedAddress
 from .notifications import notify_account, notify_password_updated
+from .order_linking import claim_guest_orders, email_token_is_valid, send_email_verification, verify_and_claim_orders
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -36,11 +38,7 @@ def register(request):
         if form.is_valid():
             with transaction.atomic():
                 user = form.save()
-                notify_account(
-                    user.email, _("Benvenuto su Tenute Carnevale"),
-                    _("Il tuo account è stato creato. Da qui puoi consultare i tuoi ordini e gestire i tuoi dati."),
-                    profile_link=True,
-                )
+                send_email_verification(user, welcome=True)
             login(request, user)
             messages.success(request, _("Registrazione completata."))
             return redirect("accounts:profile")
@@ -82,13 +80,19 @@ def profile(request):
     form = AccountProfileForm(request.POST if request.method == "POST" else None, instance=request.user)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
-            user = form.save()
-            if "email" in form.changed_data:
-                for email in dict.fromkeys((old_email, user.email)):
-                    notify_account(
-                        email, _("Indirizzo email aggiornato"),
-                        _("L’indirizzo email del tuo account è stato modificato. Se non hai effettuato tu la modifica, contattaci."),
-                    )
+            user = form.save(commit=False)
+            changed = set(form.changed_data).intersection(form._meta.fields)
+            if "email" in changed:
+                user.invalidate_email_verification()
+                changed.update(("verified_email", "email_verification_key"))
+            if changed:
+                user.save(update_fields=changed)
+            if "email" in changed:
+                notify_account(
+                    old_email, _("Indirizzo email aggiornato"),
+                    _("L’indirizzo email del tuo account è stato modificato. Se non hai effettuato tu la modifica, contattaci."),
+                )
+                send_email_verification(user)
             elif {"first_name", "last_name"}.intersection(form.changed_data):
                 notify_account(
                     user.email, _("Dati account aggiornati"),
@@ -98,6 +102,33 @@ def profile(request):
         messages.success(request, _("Informazioni account aggiornate."))
         return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"form": form})
+
+
+@login_required
+@require_POST
+def resend_email_verification(request):
+    if request.user.email and not request.user.has_verified_email:
+        if cache.add(f"account-email-verification:{request.user.pk}", True, timeout=60):
+            send_email_verification(request.user)
+            messages.success(request, _("Ti abbiamo inviato un link per verificare l’email."))
+    return redirect("accounts:profile")
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def verify_email(request, token):
+    if request.method == "POST":
+        if verify_and_claim_orders(request.user.pk, token):
+            messages.success(request, _("Email verificata. Gli ordini associati sono disponibili nel tuo account."))
+            return redirect("accounts:orders")
+        messages.error(request, _("Impossibile verificare l’email con questo link."))
+        return redirect("accounts:profile")
+    response = render(request, "accounts/verify_email.html", {
+        "valid_token": email_token_is_valid(request.user, token),
+    })
+    response["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @login_required
@@ -189,6 +220,8 @@ def address_action(request, pk=None):
 @login_required
 @never_cache
 def orders(request):
+    if request.user.has_verified_email:
+        claim_guest_orders(request.user.pk)
     page = Paginator(request.user.orders.all().order_by("-created_at", "-pk"), 20).get_page(request.GET.get("page"))
     return render(request, "accounts/orders.html", {"page_obj": page})
 

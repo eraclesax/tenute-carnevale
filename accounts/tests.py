@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -61,6 +61,38 @@ class AccountFlowTests(TestCase):
         self.assertIn("tenute-carnevale-email.png", mail.outbox[2].alternatives[0].content)
         self.assertTrue(self.client.login(username=user.username, password=new_password))
 
+
+    def test_registration_claims_matching_guest_orders_only_after_email_confirmation(self):
+        other = get_user_model().objects.create_user("altro")
+        guest_order = Order.objects.create(email="CLIENTE@example.com", subtotal=20, shipping_cost=7, guest_claimable=True)
+        owned_order = Order.objects.create(email="cliente@example.com", subtotal=10, shipping_cost=7, user=other)
+        detached_order = Order.objects.create(email="cliente@example.com", subtotal=10, shipping_cost=7)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("accounts:register"), {
+                "username": "cliente", "email": "cliente@example.com",
+                "password1": "Password-di-prova-637!", "password2": "Password-di-prova-637!",
+            })
+        user = get_user_model().objects.get(username="cliente")
+        verification_url = urlsplit(re.search(r"https?://\S+", mail.outbox[0].body).group()).path
+        self.assertContains(self.client.get(verification_url), "Conferma email")
+        guest_order.refresh_from_db()
+        self.assertIsNone(guest_order.user_id)
+
+        self.client.force_login(other)
+        self.client.post(verification_url)
+        guest_order.refresh_from_db()
+        self.assertIsNone(guest_order.user_id)
+
+        self.client.force_login(user)
+        self.assertRedirects(self.client.post(verification_url), reverse("accounts:orders"))
+        guest_order.refresh_from_db()
+        owned_order.refresh_from_db()
+        detached_order.refresh_from_db()
+        self.assertEqual(guest_order.user_id, user.pk)
+        self.assertFalse(guest_order.guest_claimable)
+        self.assertEqual(owned_order.user_id, other.pk)
+        self.assertIsNone(detached_order.user_id)
+        self.assertContains(self.client.get(reverse("accounts:orders")), guest_order.code)
 
     def test_login_accepts_email_case_insensitively_and_rejects_ambiguous_addresses(self):
         password = "Password-di-prova-637!"

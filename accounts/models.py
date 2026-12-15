@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django_countries.fields import CountryField
@@ -6,7 +8,18 @@ from django.contrib.auth.models import AbstractUser
 
 
 class User(AbstractUser):
-    pass
+    verified_email = models.EmailField(null=True, unique=True, editable=False)
+    email_verification_key = models.UUIDField(default=uuid.uuid4, editable=False)
+
+    @property
+    def has_verified_email(self):
+        """Indica se l’indirizzo corrente coincide con quello verificato."""
+        return bool(self.verified_email and self.verified_email == self.email.strip().lower())
+
+    def invalidate_email_verification(self):
+        """Revoca la verifica e i link di conferma già inviati."""
+        self.verified_email = None
+        self.email_verification_key = uuid.uuid4()
 
 
 class AddressDetails(models.Model):

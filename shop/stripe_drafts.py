@@ -5,6 +5,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 from accounts.address_book import save_order_address
+from accounts.order_linking import link_guest_order
 from product_packaging.models import Confezione
 from promotions.models import Coupon, CouponUse
 from promotions.services import choose_promotions
@@ -112,6 +113,7 @@ def finalize_paid_draft(draft, payment_intent):
         save_order_address(draft.user, order)
     draft.order = order
     order.refresh_from_db()
+    link_guest_order(order)
     notify_customer(order)
     notify_store(order)
 

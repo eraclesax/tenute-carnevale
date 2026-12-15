@@ -306,6 +306,9 @@ class CheckoutFormTests(TestCase):
                        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     @patch("shop.stripe_checkout.stripe.StripeClient")
     def test_card_creates_order_only_after_payment_and_review_follows(self, sdk):
+        owner = get_user_model().objects.create_user(
+            "titolare", email=self.address["email"], verified_email=self.address["email"],
+        )
         draft = self.start_card_checkout(sdk)
         self.assertContains(self.client.get(reverse("shop:cart")), "pagamento con carta in sospeso")
         self.client.post(self.item.get_absolute_url(), {"quantity": 1})
@@ -316,6 +319,7 @@ class CheckoutFormTests(TestCase):
             self.send_card_event(draft, paid=True)
             self.send_card_event(draft, paid=True)
         order = Order.objects.get()
+        self.assertEqual(order.user_id, owner.pk)
         self.assertEqual(order.status, Order.Status.RECEIVED)
         self.assertIsNone(order.accepted_at)
         self.assertIsNotNone(order.payment_confirmed_at)
@@ -974,6 +978,9 @@ class CheckoutFormTests(TestCase):
         self.assertEqual(list(EcoparcelDraft.objects.values_list("pk", flat=True)), [recent.pk])
 
     def test_fixed_shipping_rate_and_bank_transfer(self):
+        owner = get_user_model().objects.create_user(
+            "titolare", email=self.address["email"], verified_email=self.address["email"],
+        )
         OrderSettings.objects.create(
             bank_transfer_enabled=True, bank_transfer_iban="IT00TEST", bank_transfer_beneficiary="Azienda",
         )
@@ -997,6 +1004,7 @@ class CheckoutFormTests(TestCase):
         self.assertRedirects(self.client.get(self.payment), reverse("shop:payment_complete"))
         response = self.client.get(reverse("shop:payment_complete"))
         order = Order.objects.get()
+        self.assertEqual(order.user_id, owner.pk)
         self.assertContains(response, "verrà elaborato alla ricezione del bonifico")
         self.assertContains(response, "IT00TEST")
         self.assertNotContains(response, "Supplemento di pagamento")

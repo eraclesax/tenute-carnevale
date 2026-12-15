@@ -1779,3 +1779,33 @@ msgstr "Administrer betalingen"
 
 msgid "Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione."
 msgstr "Vi har modtaget betalingen for ordre %(reference)s. Du får besked, når vi har gennemgået den."
+
+msgid "Verifica il tuo indirizzo email"
+msgstr "Bekræft din e-mailadresse"
+
+msgid "Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."
+msgstr "Bekræft din e-mailadresse for at finde dine gæsteordrer på din konto."
+
+msgid "Verifica email"
+msgstr "Bekræft e-mail"
+
+msgid "Ti abbiamo inviato un link per verificare l’email."
+msgstr "Vi har sendt dig et link til at bekræfte din e-mailadresse."
+
+msgid "Email verificata. Gli ordini associati sono disponibili nel tuo account."
+msgstr "E-mail bekræftet. Dine tilknyttede ordrer er tilgængelige på din konto."
+
+msgid "Impossibile verificare l’email con questo link."
+msgstr "Din e-mailadresse kunne ikke bekræftes med dette link."
+
+msgid "Verifica l’email per vedere nel tuo account gli ordini effettuati come ospite."
+msgstr "Bekræft din e-mailadresse for at se dine gæsteordrer på din konto."
+
+msgid "Invia link di verifica"
+msgstr "Send bekræftelseslink"
+
+msgid "Conferma l’indirizzo email associato al tuo account."
+msgstr "Bekræft den e-mailadresse, der er knyttet til din konto."
+
+msgid "Conferma email"
+msgstr "Bekræft e-mailadresse"

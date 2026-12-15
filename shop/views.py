@@ -22,6 +22,7 @@ from django_countries.fields import Country
 
 from accounts.address_book import address_values, save_order_address
 from accounts.forms import BILLING_ADDRESS_FIELDS
+from accounts.order_linking import link_guest_order
 from config.reactions import reaction_visitor
 from logger.utils import log_view_exception
 from mail.notifications import notify_feedback
@@ -519,6 +520,7 @@ def checkout_shipping(request):
             order_values = {
                 **draft["details"],
                 "user": request.user if request.user.is_authenticated else None,
+                "guest_claimable": not request.user.is_authenticated,
                 "language": get_language(),
                 "accepted_at": timezone.now() if config.auto_accept_orders else None,
                 "shipping_method": shipping_labels[form.cleaned_data["method"]],
@@ -581,12 +583,17 @@ def checkout_shipping(request):
                             OrderLine.objects.bulk_create(OrderLine(order=order, **values) for values in line_values)
                             if draft.get("save_address") and request.user.is_authenticated:
                                 save_order_address(request.user, order)
+                            link_guest_order(order)
                             notify_customer(order)
                             notify_store(order)
                             transaction.on_commit(lambda: discard_alternative_drafts(order.reference), robust=True)
             except OrderStockChanged:
                 messages.warning(request, _("Prezzo o disponibilità aggiornati. Rivedi il carrello prima di continuare."))
                 return redirect("shop:cart")
+            if request.user.is_authenticated:
+                request.session.pop("guest_checkout_order", None)
+            else:
+                request.session["guest_checkout_order"] = draft["reference"]
             if pending:
                 request.session.pop("checkout_order", None)
                 request.session["stripe_checkout"] = str(pending.reference)
@@ -684,9 +691,10 @@ def current_checkout_order(request):
     reference = request.session.get("checkout_order")
     if not reference:
         return None
-    return get_object_or_404(
-        Order, reference=reference, user_id=request.user.pk if request.user.is_authenticated else None,
-    )
+    orders = Order.objects.all()
+    if request.session.get("guest_checkout_order") != reference:
+        orders = orders.filter(user_id=request.user.pk if request.user.is_authenticated else None)
+    return get_object_or_404(orders, reference=reference)
 
 
 @never_cache

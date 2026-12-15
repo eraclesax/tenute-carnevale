@@ -3,6 +3,11 @@
 {% block content %}
 <div class="wrap page order-detail">
   <h1>{% translate "Ordini" %}</h1>
+  {% if user.email and not user.has_verified_email %}
+    <p>{% translate "Verifica l’email per vedere nel tuo account gli ordini effettuati come ospite." %}
+      <a href="{% url 'accounts:profile' %}">{% translate "Informazioni account" %}</a>
+    </p>
+  {% endif %}
   {% if page_obj.object_list %}
     <ul class="order-list">
       {% for order in page_obj %}

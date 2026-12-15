@@ -29,7 +29,7 @@ def sync_stripe_cart(request):
         if not cart:
             request.session.pop("promotion_coupon", None)
         order = draft.order
-        if order.user_id == request.user.pk:
+        if order.user_id == request.user.pk or request.session.get("guest_checkout_order") == reference:
             request.session["checkout_order"] = reference
     return None
 

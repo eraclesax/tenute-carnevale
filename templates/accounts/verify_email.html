@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Verifica email" %} | Tenute Carnevale{% endblock %}
+{% block content %}
+<div class="wrap narrow page">
+  <h1>{% translate "Verifica email" %}</h1>
+  {% if valid_token %}
+    <p>{% translate "Conferma l’indirizzo email associato al tuo account." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <button>{% translate "Conferma email" %}</button>
+    </form>
+  {% else %}
+    <p>{% translate "Impossibile verificare l’email con questo link." %}</p>
+    <a class="button" href="{% url 'accounts:profile' %}">{% translate "Informazioni account" %}</a>
+  {% endif %}
+</div>
+{% endblock %}

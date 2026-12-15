@@ -220,6 +220,13 @@ Nel checkout si può usare un indirizzo della rubrica o salvare i dati
 inseriti al momento dell'invio dell'ordine. Lo storico mostra gli ordini
 associati all'account, con i dettagli conservati al momento dell'acquisto.
 
+Il link nell’email di benvenuto permette di verificare l’indirizzo e collegare
+gli ordini ospite precedenti. Gli utenti già registrati possono richiedere il
+link dalla pagina **Informazioni account**. I nuovi ordini ospite vengono
+associati all’account che ha verificato l’indirizzo utilizzato al checkout.
+Se l’email dell’account cambia, la verifica va ripetuta. Imposta `FULL_URL`
+sull’indirizzo pubblico del sito per generare link di verifica utilizzabili.
+
 ## Checkout e configurazione
 
 Il carrello conserva gli ID, le quantità e gli ultimi prezzi mostrati nella

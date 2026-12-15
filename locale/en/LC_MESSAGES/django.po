@@ -1782,3 +1782,33 @@ msgstr "Manage payment"
 
 msgid "Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione."
 msgstr "We’ve received payment for order %(reference)s. We’ll let you know once we’ve reviewed it."
+
+msgid "Verifica il tuo indirizzo email"
+msgstr "Verify your email address"
+
+msgid "Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."
+msgstr "Verify your email address to find your guest orders in your account."
+
+msgid "Verifica email"
+msgstr "Verify email"
+
+msgid "Ti abbiamo inviato un link per verificare l’email."
+msgstr "We’ve sent you a link to verify your email."
+
+msgid "Email verificata. Gli ordini associati sono disponibili nel tuo account."
+msgstr "Email verified. Your linked orders are available in your account."
+
+msgid "Impossibile verificare l’email con questo link."
+msgstr "This link could not verify your email."
+
+msgid "Verifica l’email per vedere nel tuo account gli ordini effettuati come ospite."
+msgstr "Verify your email to see your guest orders in your account."
+
+msgid "Invia link di verifica"
+msgstr "Send verification link"
+
+msgid "Conferma l’indirizzo email associato al tuo account."
+msgstr "Confirm the email address associated with your account."
+
+msgid "Conferma email"
+msgstr "Confirm email"

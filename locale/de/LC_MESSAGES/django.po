@@ -1821,3 +1821,33 @@ msgstr "Zahlung verwalten"
 
 msgid "Abbiamo ricevuto il pagamento per l’ordine %(reference)s. Ti comunicheremo l’esito della revisione."
 msgstr "Wir haben die Zahlung für die Bestellung %(reference)s erhalten. Nach der Prüfung geben wir dir Bescheid."
+
+msgid "Verifica il tuo indirizzo email"
+msgstr "Bestätige deine E-Mail-Adresse"
+
+msgid "Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."
+msgstr "Bestätige deine E-Mail-Adresse, um deine Gastbestellungen in deinem Konto zu sehen."
+
+msgid "Verifica email"
+msgstr "E-Mail bestätigen"
+
+msgid "Ti abbiamo inviato un link per verificare l’email."
+msgstr "Wir haben dir einen Link zur Bestätigung deiner E-Mail-Adresse gesendet."
+
+msgid "Email verificata. Gli ordini associati sono disponibili nel tuo account."
+msgstr "E-Mail bestätigt. Deine verknüpften Bestellungen sind in deinem Konto verfügbar."
+
+msgid "Impossibile verificare l’email con questo link."
+msgstr "Mit diesem Link konnte deine E-Mail-Adresse nicht bestätigt werden."
+
+msgid "Verifica l’email per vedere nel tuo account gli ordini effettuati come ospite."
+msgstr "Bestätige deine E-Mail-Adresse, um deine Gastbestellungen in deinem Konto zu sehen."
+
+msgid "Invia link di verifica"
+msgstr "Bestätigungslink senden"
+
+msgid "Conferma l’indirizzo email associato al tuo account."
+msgstr "Bestätige die E-Mail-Adresse deines Kontos."
+
+msgid "Conferma email"
+msgstr "E-Mail-Adresse bestätigen"
