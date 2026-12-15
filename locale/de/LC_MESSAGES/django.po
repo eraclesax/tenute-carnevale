@@ -1825,8 +1825,8 @@ msgstr "Wir haben die Zahlung für die Bestellung %(reference)s erhalten. Nach d
 msgid "Verifica il tuo indirizzo email"
 msgstr "Bestätige deine E-Mail-Adresse"
 
-msgid "Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."
-msgstr "Bestätige deine E-Mail-Adresse, um deine Gastbestellungen in deinem Konto zu sehen."
+msgid "Clicca sul tasto conferma per confermare l'indirizzo email"
+msgstr "Klicke auf „Bestätigen“, um deine E-Mail-Adresse zu bestätigen"
 
 msgid "Verifica email"
 msgstr "E-Mail bestätigen"
@@ -1851,3 +1851,6 @@ msgstr "Bestätige die E-Mail-Adresse deines Kontos."
 
 msgid "Conferma email"
 msgstr "E-Mail-Adresse bestätigen"
+
+msgid "Conferma"
+msgstr "Bestätigen"

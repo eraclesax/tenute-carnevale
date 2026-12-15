@@ -1,18 +1,18 @@
 {% extends "mail/base.html" %}{% load i18n %}
 {% block content %}
-  <h1 style="margin:0 0 16px;color:#5b2630;font:normal 28px/1.2 Georgia,serif;">{{ heading }}</h1>
+  <h1 class="mail-accent" style="margin:0 0 16px;color:#5b2630;font:normal 28px/1.2 Georgia,serif;">{{ heading }}</h1>
   {% if reference %}
-    <p style="margin:0 0 16px;padding:8px 12px;background:#f5f0e9;border-left:3px solid #b58142;">
+    <p class="mail-reference mail-copy" style="margin:0 0 16px;padding:8px 12px;color:#29221f;background:#f5f0e9;border-left:3px solid #b58142;">
       {% translate "Riferimento ordine" %} <strong>{{ reference }}</strong>
     </p>
   {% endif %}
-  <div>{{ message|linebreaksbr }}</div>
+  <div class="mail-copy" style="color:#29221f;">{{ message|linebreaksbr }}</div>
   {% if details %}
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;border-top:1px solid #e6dbcf;font-size:15px;">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" class="mail-rule" style="margin-top:16px;border-top:1px solid #e6dbcf;font-size:15px;">
       {% for label, value in details %}
         <tr>
-          <th scope="row" align="left" valign="top" style="padding:8px 8px 8px 0;border-bottom:1px solid #e6dbcf;color:#5b2630;">{{ label }}</th>
-          <td align="right" valign="top" style="padding:8px 0;border-bottom:1px solid #e6dbcf;">{{ value|linebreaksbr }}</td>
+          <th class="mail-accent mail-rule" scope="row" align="left" valign="top" style="padding:8px 8px 8px 0;border-bottom:1px solid #e6dbcf;color:#5b2630;">{{ label }}</th>
+          <td class="mail-copy mail-rule" align="right" valign="top" style="color:#29221f;padding:8px 0;border-bottom:1px solid #e6dbcf;">{{ value|linebreaksbr }}</td>
         </tr>
       {% endfor %}
     </table>
@@ -20,12 +20,12 @@
   {% if action_url %}
     {% include "mail/button.html" %}
   {% endif %}
-  {% if thanks %}<p style="margin:22px 0 0;text-align:center;">{{ thanks }}</p>{% endif %}
+  {% if thanks %}<p class="mail-copy" style="margin:22px 0 0;color:#29221f;text-align:center;">{{ thanks }}</p>{% endif %}
   {% if social_links %}
-    <p style="margin:8px 0 0;text-align:center;">
+    <p class="mail-copy" style="margin:8px 0 0;color:#29221f;text-align:center;">
       {{ social_intro }}<br>
       {% for name, url in social_links %}
-        <a href="{{ url }}" style="color:#5b2630;text-decoration:underline;">{{ name }}</a>{% if not forloop.last %} · {% endif %}
+        <a href="{{ url }}" class="mail-accent" style="color:#5b2630;text-decoration:underline;">{{ name }}</a>{% if not forloop.last %} · {% endif %}
       {% endfor %}
     </p>
   {% endif %}

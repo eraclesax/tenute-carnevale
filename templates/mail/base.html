@@ -4,26 +4,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    a[x-apple-data-detectors] { color: inherit !important; font: inherit !important; }
+    @media only screen and (max-width: 480px) {
+      .mail-inset { padding: 12px 8px !important; }
+      .mail-content { padding: 22px 16px !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .mail-shell { background-color: #171314 !important; }
+      .mail-card, .mail-content { background-color: #251f21 !important; border-color: #514147 !important; }
+      .mail-copy { color: #f5efed !important; }
+      .mail-accent { color: #f3b9c3 !important; }
+      .mail-reference { background-color: #392b30 !important; }
+      .mail-rule { border-color: #514147 !important; }
+      .mail-logo { background-color: #ffffff !important; }
+    }
+    [data-ogsc] .mail-shell { background-color: #171314 !important; }
+    [data-ogsc] .mail-card, [data-ogsc] .mail-content { background-color: #251f21 !important; border-color: #514147 !important; }
+    [data-ogsc] .mail-copy { color: #f5efed !important; }
+    [data-ogsc] .mail-accent { color: #f3b9c3 !important; }
+    [data-ogsc] .mail-reference { background-color: #392b30 !important; }
+    [data-ogsc] .mail-rule { border-color: #514147 !important; }
+    [data-ogsc] .mail-logo { background-color: #ffffff !important; }
+  </style>
   <title>{% block subject %}{{ heading }}{% endblock %}</title>
 </head>
-<body bgcolor="#f5f0e9" style="margin:0;padding:0;background:#f5f0e9;color:#29221f;font-family:Arial,Helvetica,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f0e9">
-  <tr><td align="center" style="padding:24px 12px;">
+<body class="mail-shell" bgcolor="#f5f0e9" style="margin:0;padding:0;background:#f5f0e9;color:#29221f;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="mail-shell" bgcolor="#f5f0e9">
+  <tr><td align="center" class="mail-inset" style="padding:24px 12px;">
     <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="mail-card" bgcolor="#ffffff"
            style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e6dbcf;">
-      <tr><td align="center" style="padding:24px;border-top:5px solid #5b2630;border-bottom:1px solid #e6dbcf;">
+      <tr><td align="center" class="mail-logo" bgcolor="#ffffff" style="padding:24px;background-color:#ffffff;border-top:5px solid #5b2630;border-bottom:1px solid #e6dbcf;">
         <a href="{{ brand.site }}" style="color:#5b2630;text-decoration:none;">
           <img src="{{ brand.logo }}" width="193" height="75" alt="Tenute Carnevale"
                style="display:block;width:193px;height:75px;border:0;color:#5b2630;font-size:18px;">
         </a>
       </td></tr>
-      <tr><td style="padding:28px 24px;color:#29221f;font:16px/1.6 Arial,Helvetica,sans-serif;">
+      <tr><td class="mail-content mail-copy" bgcolor="#ffffff" style="padding:28px 24px;background-color:#ffffff;color:#29221f;font:16px/1.6 Arial,Helvetica,sans-serif;">
         {% block content %}{% endblock %}
       </td></tr>
       <tr><td align="center" bgcolor="#5b2630" style="padding:22px 18px;background:#5b2630;color:#ffffff;font:14px/1.6 Arial,Helvetica,sans-serif;">
-        <strong>Tenute Carnevale</strong><br>
-        Vico Rondinelle, 2 · 85022 Barile (PZ)<br>
+        <strong style="color:#ffffff;">Tenute Carnevale</strong><br>
+        <span style="color:#ffffff;">Vico Rondinelle, 2 · 85022 Barile (PZ)</span><br>
         <a href="mailto:{{ brand.contact }}" style="color:#ffffff;text-decoration:underline;">{{ brand.contact }}</a>
       </td></tr>
     </table>

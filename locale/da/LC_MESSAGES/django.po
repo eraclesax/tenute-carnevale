@@ -1783,8 +1783,8 @@ msgstr "Vi har modtaget betalingen for ordre %(reference)s. Du får besked, når
 msgid "Verifica il tuo indirizzo email"
 msgstr "Bekræft din e-mailadresse"
 
-msgid "Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."
-msgstr "Bekræft din e-mailadresse for at finde dine gæsteordrer på din konto."
+msgid "Clicca sul tasto conferma per confermare l'indirizzo email"
+msgstr "Klik på Bekræft for at bekræfte din e-mailadresse"
 
 msgid "Verifica email"
 msgstr "Bekræft e-mail"
@@ -1809,3 +1809,6 @@ msgstr "Bekræft den e-mailadresse, der er knyttet til din konto."
 
 msgid "Conferma email"
 msgstr "Bekræft e-mailadresse"
+
+msgid "Conferma"
+msgstr "Bekræft"

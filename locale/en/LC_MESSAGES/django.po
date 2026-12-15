@@ -1786,8 +1786,8 @@ msgstr "We’ve received payment for order %(reference)s. We’ll let you know o
 msgid "Verifica il tuo indirizzo email"
 msgstr "Verify your email address"
 
-msgid "Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."
-msgstr "Verify your email address to find your guest orders in your account."
+msgid "Clicca sul tasto conferma per confermare l'indirizzo email"
+msgstr "Click the Confirm button to confirm your email address"
 
 msgid "Verifica email"
 msgstr "Verify email"
@@ -1812,3 +1812,6 @@ msgstr "Confirm the email address associated with your account."
 
 msgid "Conferma email"
 msgstr "Confirm email"
+
+msgid "Conferma"
+msgstr "Confirm"

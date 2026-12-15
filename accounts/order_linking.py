@@ -31,9 +31,9 @@ def send_email_verification(user, *, welcome=False):
     subject = _("Benvenuto su Tenute Carnevale") if welcome else _("Verifica il tuo indirizzo email")
     deliver_mail(
         f"{subject} · Tenute Carnevale",
-        _("Conferma il tuo indirizzo email per trovare nel tuo account gli ordini effettuati come ospite."),
+        _("Clicca sul tasto conferma per confermare l'indirizzo email"),
         [user.email], action_url=urljoin(settings.FULL_URL, path),
-        action_label=_("Verifica email"), after_commit=True,
+        action_label=_("Conferma"), after_commit=True,
     )
 
 
