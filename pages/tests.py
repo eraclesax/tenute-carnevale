@@ -20,6 +20,15 @@ from .models import Certificate, RobotsSettings
 
 @override_settings(FULL_URL="https://shop.example.com/")
 class IndexingTests(TestCase):
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=["www.tenute-carnevale.it"])
+    def test_google_verification_file_is_served_at_the_root(self):
+        response = self.client.get(
+            "/googled9718d6064345d5f.html", secure=True, HTTP_HOST="www.tenute-carnevale.it",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/html")
+        self.assertEqual(b"".join(response.streaming_content), b"google-site-verification: googled9718d6064345d5f.html\n")
+
     def test_sitemap_lists_public_objects_in_each_language(self):
         Product.objects.create(name="Vino", slug="vino", price=10, shipping_weight_kg=0, active=True)
         Product.objects.create(name="Olio", slug="olio", price=10, shipping_weight_kg=0, active=False)
