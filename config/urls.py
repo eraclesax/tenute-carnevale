@@ -5,10 +5,11 @@ from django.contrib import admin
 from django.urls import include, path
 
 from pages.seo import robots, sitemap
-from pages.views import switch_language
+from pages.views import GOOGLE_VERIFICATION_FILENAME, google_site_verification, switch_language
 from shop.stripe_checkout import stripe_webhook
 
 urlpatterns = [
+    path(GOOGLE_VERIFICATION_FILENAME, google_site_verification, name="google_site_verification"),
     path("robots.txt", robots, name="robots"),
     path("sitemap.xml", sitemap, name="sitemap"),
     path("admin/", admin.site.urls),

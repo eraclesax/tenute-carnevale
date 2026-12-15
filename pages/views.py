@@ -3,6 +3,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.staticfiles import finders
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -18,6 +19,18 @@ from mail.utils import deliver_mail
 
 from .forms import ContactForm
 from .models import Certificate
+
+
+GOOGLE_VERIFICATION_FILENAME = "googled9718d6064345d5f.html"
+
+
+@require_safe
+def google_site_verification(request):
+    """Serve il file pubblico di verifica di Search Console all’URL esatto."""
+    filename = finders.find(f"site/{GOOGLE_VERIFICATION_FILENAME}")
+    if filename is None:
+        raise Http404
+    return FileResponse(open(filename, "rb"), content_type="text/html")
 
 
 @require_safe

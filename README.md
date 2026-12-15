@@ -717,6 +717,15 @@ Il checkout non usa questo comando.
 
 ## Indicizzazione
 
+Il file pubblico di verifica Search Console è servito da Django all’URL
+`/googled9718d6064345d5f.html`. Per la proprietà con `www`, il virtual host HTTPS
+deve accettare `www.tenute-carnevale.it` e inoltrare questo percorso a Django.
+Includi il nome anche in `DJANGO_ALLOWED_HOSTS`. Se Nginx reindirizza tutto
+`www` al dominio senza `www`, puoi servire direttamente il solo file di
+verifica con una `location = /googled9718d6064345d5f.html` e un `alias` al file
+raccolto in `staticfiles/site/`, collocando il redirect generale in
+`location /`.
+
 In produzione, imposta `FULL_URL` sul dominio HTTPS pubblico. Django usa
 questo indirizzo per i canonical, gli URL `hreflang` e la sitemap. Dopo la
 pubblicazione, invia `/sitemap.xml` in Google Search Console. `/robots.txt`
