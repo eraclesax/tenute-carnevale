@@ -518,6 +518,67 @@ Aggiorna il file periodicamente, ad esempio con
 e riavvia i worker Gunicorn dopo la sostituzione. Ogni worker riutilizza il
 lettore locale e non invia gli indirizzi IP a un servizio esterno.
 
+#### Redirect da `www` al dominio canonico
+
+Nel blocco HTTPS che inoltra le richieste a Gunicorn, imposta
+`server_name tenute-carnevale.it;`. Mantieni le direttive per TLS, statici,
+media e proxy in quel blocco. Il blocco dedicato a `www` gestisce il redirect
+prima che la richiesta arrivi a Django. In questo schema,
+`DJANGO_ALLOWED_HOSTS` deve includere `tenute-carnevale.it`.
+
+Sostituisci il blocco HTTP e aggiungi un blocco HTTPS dedicato a `www`.
+Verifica con `sudo certbot certificates` che il certificato copra entrambi
+i nomi e adatta i percorsi se Certbot ne riporta altri.
+
+```nginx
+server {
+    listen 80;
+    server_name tenute-carnevale.it www.tenute-carnevale.it;
+
+    return 301 https://tenute-carnevale.it$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name www.tenute-carnevale.it;
+
+    ssl_certificate /etc/letsencrypt/live/tenute-carnevale.it/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/tenute-carnevale.it/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location / {
+        return 301 https://tenute-carnevale.it$request_uri;
+    }
+}
+```
+
+Se il VPS serve anche IPv6, aggiungi `listen [::]:80;` al blocco HTTP e
+`listen [::]:443 ssl;` al blocco HTTPS di `www`. Verifica e ricarica Nginx,
+poi controlla che entrambi gli URL restituiscano `301` verso
+`https://tenute-carnevale.it/blog/?prova=1`.
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+curl -I 'http://www.tenute-carnevale.it/blog/?prova=1'
+curl -I 'https://www.tenute-carnevale.it/blog/?prova=1'
+```
+
+Se per verificare una proprietà Search Console con `www` usi il file HTML,
+aggiungi questa eccezione nel blocco HTTPS di `www`, accanto a `location /`.
+Usa il percorso effettivo di `STATIC_ROOT` dopo aver eseguito `collectstatic`.
+
+```nginx
+location = /googled9718d6064345d5f.html {
+    alias /var/www/django-webapp/tenute-carnevale/staticfiles/site/googled9718d6064345d5f.html;
+    default_type text/html;
+}
+```
+
+Il file di verifica deve rispondere con HTTP `200` sul nome indicato nella
+proprietà. La regola di redirect generale va dentro `location /` per dare
+precedenza alla corrispondenza esatta del file.
+
 ### Aggiornare GeoLite2 Country con cron
 
 Installa `geoipupdate` e prepara `/etc/GeoIP.conf` con account, chiave MaxMind
@@ -715,22 +776,25 @@ pulizia fallita, segnala il riferimento `TC-BENCH-…` da cercare nel portale.
 Il checkout non usa questo comando.
 
 
-## Indicizzazione
+## SEO e indicizzazione
 
-Il file pubblico di verifica Search Console è servito da Django all’URL
-`/googled9718d6064345d5f.html`. Per la proprietà con `www`, il virtual host HTTPS
-deve accettare `www.tenute-carnevale.it` e inoltrare questo percorso a Django.
-Includi il nome anche in `DJANGO_ALLOWED_HOSTS`. Se Nginx reindirizza tutto
-`www` al dominio senza `www`, puoi servire direttamente il solo file di
-verifica con una `location = /googled9718d6064345d5f.html` e un `alias` al file
-raccolto in `staticfiles/site/`, collocando il redirect generale in
-`location /`.
+In produzione, imposta `FULL_URL=https://tenute-carnevale.it`. Django usa
+questo indirizzo per i canonical, gli URL `hreflang` e la sitemap.
+`/robots.txt` indica dove si trova la sitemap. Carrello, checkout, account
+e ricerca interna espongono `noindex` e restano fuori dalla sitemap.
 
-In produzione, imposta `FULL_URL` sul dominio HTTPS pubblico. Django usa
-questo indirizzo per i canonical, gli URL `hreflang` e la sitemap. Dopo la
-pubblicazione, invia `/sitemap.xml` in Google Search Console. `/robots.txt`
-indica dove si trova la sitemap. Carrello, checkout, account e ricerca
-interna espongono `noindex` e restano fuori dalla sitemap.
+1. Apri [Google Search Console](https://search.google.com/search-console/)
+   e seleziona la proprietà del sito. Se il dominio è rimasto lo stesso
+   durante il passaggio da WordPress a Django, puoi usare la proprietà
+   esistente.
+2. Per una nuova proprietà di tipo **Dominio**, indica `tenute-carnevale.it`
+   e aggiungi il record TXT fornito da Google alla zona DNS. La proprietà
+   copre anche `www`. Per una proprietà **Prefisso URL** puoi usare il
+   file HTML di verifica disponibile a `/googled9718d6064345d5f.html`.
+3. In **Sitemap**, invia `https://tenute-carnevale.it/sitemap.xml`.
+   Usa **Controllo URL** per verificare home, shop, un prodotto e un articolo.
+   Dopo una migrazione, controlla anche qualche vecchio URL per vedere quale
+   risposta riceve Google.
 
 ### Immagini nel testo del blog
 
