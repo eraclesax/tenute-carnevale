@@ -74,17 +74,21 @@ class AccountFlowTests(TestCase):
             })
         user = get_user_model().objects.get(username="cliente")
         verification_url = urlsplit(re.search(r"https?://\S+", mail.outbox[0].body).group()).path
-        self.assertContains(self.client.get(verification_url), "Conferma email")
+        self.client.logout()
+        self.assertRedirects(self.client.get(verification_url), reverse("accounts:login") + "?next=" + verification_url)
         guest_order.refresh_from_db()
         self.assertIsNone(guest_order.user_id)
 
         self.client.force_login(other)
-        self.client.post(verification_url)
+        self.assertRedirects(self.client.get(verification_url), reverse("accounts:profile"))
         guest_order.refresh_from_db()
         self.assertIsNone(guest_order.user_id)
 
-        self.client.force_login(user)
-        self.assertRedirects(self.client.post(verification_url), reverse("accounts:orders"))
+        self.client.logout()
+        self.assertRedirects(self.client.post(reverse("accounts:login"), {
+            "username": user.username, "password": "Password-di-prova-637!", "next": verification_url,
+        }), verification_url, fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(verification_url), reverse("accounts:profile"))
         guest_order.refresh_from_db()
         owned_order.refresh_from_db()
         detached_order.refresh_from_db()

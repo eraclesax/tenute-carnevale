@@ -10,7 +10,7 @@ from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.utils.translation import gettext as _
 
 from mail.notifications import store_notification_email
@@ -22,7 +22,7 @@ from .forms import BILLING_ADDRESS_FIELDS, AccountProfileForm, OrderRequestForm,
 from .italian_addresses import italian_localities
 from .models import SavedAddress
 from .notifications import notify_account, notify_password_updated
-from .order_linking import claim_guest_orders, email_token_is_valid, send_email_verification, verify_and_claim_orders
+from .order_linking import claim_guest_orders, send_email_verification, verify_and_claim_orders
 
 
 @require_http_methods(["GET", "HEAD"])
@@ -114,19 +114,15 @@ def resend_email_verification(request):
     return redirect("accounts:profile")
 
 
-@login_required
 @never_cache
-@require_http_methods(["GET", "POST"])
+@require_GET
+@login_required
 def verify_email(request, token):
-    if request.method == "POST":
-        if verify_and_claim_orders(request.user.pk, token):
-            messages.success(request, _("Email verificata. Gli ordini associati sono disponibili nel tuo account."))
-            return redirect("accounts:orders")
+    if verify_and_claim_orders(request.user.pk, token):
+        messages.success(request, _("Email verificata. Gli ordini associati sono disponibili nel tuo account."))
+    else:
         messages.error(request, _("Impossibile verificare l’email con questo link."))
-        return redirect("accounts:profile")
-    response = render(request, "accounts/verify_email.html", {
-        "valid_token": email_token_is_valid(request.user, token),
-    })
+    response = redirect("accounts:profile")
     response["Referrer-Policy"] = "no-referrer"
     return response
 
