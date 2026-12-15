@@ -74,6 +74,29 @@ class AccountFlowTests(TestCase):
         self.assertContains(self.client.post(url, credentials), "Accesso non riuscito")
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_admin_login_accepts_email_and_requires_active_staff(self):
+        password = "Password-di-prova-637!"
+        users = get_user_model().objects
+        staff = users.create_user("gestore", email="staff@example.com", password=password, is_staff=True)
+        users.create_user("cliente", email="cliente@example.com", password=password)
+        users.create_user("disattivato", email="disattivato@example.com", password=password,
+                          is_staff=True, is_active=False)
+        url = reverse("admin:login")
+
+        self.assertContains(self.client.get(url), "Nome utente o email")
+        for email in ("cliente@example.com", "disattivato@example.com"):
+            with self.subTest(email=email):
+                self.assertEqual(self.client.post(url, {"username": email, "password": password}).status_code, 200)
+                self.assertNotIn("_auth_user_id", self.client.session)
+
+        for identifier in ("STAFF@example.com", staff.username):
+            with self.subTest(identifier=identifier):
+                destination = reverse("admin:index")
+                response = self.client.post(url, {"username": identifier, "password": password, "next": destination})
+                self.assertRedirects(response, destination)
+                self.assertEqual(self.client.session["_auth_user_id"], str(staff.pk))
+                self.client.logout()
+
     def test_login_returns_to_previous_page_and_keeps_guest_cart(self):
         password = "Password-di-prova-637!"
         get_user_model().objects.create_user(username="cliente", password=password)

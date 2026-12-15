@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
@@ -22,6 +23,10 @@ class SignInForm(AuthenticationForm):
             if len(usernames) == 1:
                 self.cleaned_data["username"] = usernames[0]
         return super().clean()
+
+
+class AdminSignInForm(SignInForm, AdminAuthenticationForm):
+    """Accetta l’email e applica i requisiti di accesso dell’admin Django."""
 
 
 class RegistrationForm(UserCreationForm):
