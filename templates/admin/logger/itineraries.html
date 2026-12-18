@@ -1,0 +1,42 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> ›
+    <a href="{% url 'admin:logger_visitorrequest_changelist' %}">Attività dei visitatori</a> ›
+    {% if ip %}<a href="{% url 'admin:logger_visitorrequest_itineraries' %}">Itinerari per IP</a> › {{ ip }}{% else %}Itinerari per IP{% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+  {% if ip %}
+    <p>IP {{ ip }} · {{ page.paginator.count }} richieste registrate. Un IP può essere condiviso da più persone.</p>
+    <table>
+      <thead><tr><th>Data e ora</th><th>Metodo</th><th>Percorso</th><th>Stato HTTP</th><th>Utente</th></tr></thead>
+      <tbody>
+        {% for row in page %}
+          <tr><td>{{ row.time|date:"j M Y H:i:s" }}</td><td>{{ row.method }}</td><td>{{ row.path|default:"/" }}</td><td>{{ row.status_code }}</td><td>{{ row.user|default:"—" }}</td></tr>
+        {% empty %}
+          <tr><td colspan="5">Nessuna richiesta per questo IP.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Seleziona un IP per vedere le sue richieste in ordine cronologico.</p>
+    <table>
+      <thead><tr><th>Indirizzo IP</th><th>Richieste</th><th>Ultima richiesta</th></tr></thead>
+      <tbody>
+        {% for row in page %}
+          <tr><td><a href="?ip={{ row.remote_addr|urlencode }}">{{ row.remote_addr }}</a></td><td>{{ row.requests }}</td><td>{{ row.last_seen|date:"j M Y H:i:s" }}</td></tr>
+        {% empty %}
+          <tr><td colspan="3">Nessun indirizzo IP registrato.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  {% if page.has_other_pages %}
+    <p class="paginator">
+      {% if page.has_previous %}<a href="?{% if ip %}ip={{ ip|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">Precedente</a>{% endif %}
+      Pagina {{ page.number }} di {{ page.paginator.num_pages }}
+      {% if page.has_next %}<a href="?{% if ip %}ip={{ ip|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Successiva</a>{% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

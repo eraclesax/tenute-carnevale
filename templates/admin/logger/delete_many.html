@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load l10n %}
+{% block content %}
+  <p>Record selezionati per l’eliminazione: <strong>{{ count }}</strong>.</p>
+  {% if cascades_to_logs %}<p>Verranno eliminati anche i log collegati alle richieste selezionate.</p>{% endif %}
+  {% if count %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete_in_batches">
+      <input type="hidden" name="select_across" value="{{ select_across }}">
+      <input type="hidden" name="upper_pk" value="{{ upper_pk|unlocalize }}">
+      <input type="hidden" name="confirm_delete" value="1">
+      {% for id in selection %}<input type="hidden" name="_selected_action" value="{{ id }}">{% endfor %}
+      <input type="submit" value="Conferma eliminazione">
+    </form>
+  {% endif %}
+  <p><a href="{{ request.get_full_path }}">Torna all’elenco</a></p>
+{% endblock %}

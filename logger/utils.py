@@ -11,6 +11,10 @@ from config.geoip import parse_ip
 from .models import Logger, LoggerMessage, REV_LOGGER_LEVEL, WebRequest
 
 fallback_logger = logging.getLogger(__name__)
+PUBLIC_SLUG_ROUTES = {
+    "blog:detail", "blog:like", "blog:share", "shop:category", "shop:product",
+    "shop:add_catalog_product", "shop:like_product", "shop:share_product",
+}
 
 
 def add_log(level, message=None, user=None, custom_message=None, request=None, exception=None):
@@ -66,12 +70,15 @@ def log_view_exception(request, exception, *, level=4):
     )
 
 
-def save_request_metadata(request):
+def save_request_metadata(request, *, activity_status=None):
     """Estrae i metadati della richiesta HTTP e restituisce il record WebRequest salvato."""
     address = parse_ip(getattr(request, "client_ip", request.META.get("REMOTE_ADDR")))
     remote_addr = str(address) if address is not None else None
     match = getattr(request, "resolver_match", None)
     route = (match.route if match else "") or ""
+    if activity_status is not None and match.view_name in PUBLIC_SLUG_ROUTES:
+        route = route.replace("<slug:slug>", match.kwargs["slug"])
+
     user = getattr(request, "user", None)
     try:
         host = request.get_host()[:1000]
@@ -79,6 +86,8 @@ def save_request_metadata(request):
         host = ""
     return WebRequest.objects.create(
         host=host,
+        is_activity=activity_status is not None,
+        status_code=activity_status,
         path=route[:1000],
         method=request.method[:50],
         uri=route[:2000],

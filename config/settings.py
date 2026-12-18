@@ -65,6 +65,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'logger.middlewares.CurrentUserMiddleware',
     'logger.middlewares.ErrorMiddleware',
+    'logger.middlewares.VisitorActivityMiddleware',
     'django.middleware.security.SecurityMiddleware',
     "config.geoip.ClientGeoIPMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',

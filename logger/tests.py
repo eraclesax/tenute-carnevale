@@ -8,7 +8,7 @@ from django.urls import resolve, reverse
 from mail.models import NotificationSettings
 
 from .middlewares import CurrentUserMiddleware, ErrorMiddleware, get_current_user
-from .models import Logger
+from .models import Logger, WebRequest
 from .utils import add_log
 
 
@@ -76,3 +76,43 @@ class RequestLogTests(TestCase):
         self.assertEqual(mail.outbox[0].to, [preferences.error_email])
         self.assertIn(reverse("admin:logger_logger_change", args=[log.pk]), mail.outbox[0].body)
         self.assertNotIn("private-error", mail.outbox[0].body)
+
+
+
+class LogAdminTests(TestCase):
+    @override_settings(DATA_UPLOAD_MAX_NUMBER_FIELDS=30)
+    def test_bulk_confirmation_deletes_filtered_rows_without_posting_all_ids(self):
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        Logger.objects.bulk_create([Logger(level=3) for _ in range(12000)] + [Logger(level=4)])
+        url = reverse("admin:logger_logger_changelist") + "?level__exact=3"
+        first_id = Logger.objects.filter(level=3).first().pk
+        confirmation = self.client.post(url, {
+            "action": "delete_in_batches", "index": "0", "select_across": "1", "_selected_action": first_id,
+        })
+        self.assertContains(confirmation, "12000")
+        self.assertEqual(confirmation.content.count(b'name="_selected_action"'), 1)
+        new_log = Logger.objects.create(level=3)
+        result = self.client.post(url, {
+            "action": "delete_in_batches", "select_across": "1", "_selected_action": "0",
+            "confirm_delete": "1", "upper_pk": confirmation.context["upper_pk"],
+        })
+        self.assertRedirects(result, url)
+        self.assertEqual(list(Logger.objects.filter(level=3)), [new_log])
+        self.assertEqual(Logger.objects.filter(level=4).count(), 1)
+
+    def test_activity_and_itinerary_exclude_diagnostic_requests_and_known_bots(self):
+        visitor = {"REMOTE_ADDR": "203.0.113.10", "HTTP_USER_AGENT": "Mozilla/5.0"}
+        self.client.get(reverse("pages:home"), **visitor)
+        self.client.post(reverse("pages:search"), **visitor)
+        self.client.get(reverse("blog:list"), **{**visitor, "HTTP_USER_AGENT": "Mozilla/5.0 (Googlebot/2.1)"})
+        self.assertEqual(WebRequest.objects.filter(is_activity=True).count(), 2)
+        self.assertEqual(WebRequest.objects.filter(is_activity=False).count(), 1)
+
+        url = reverse("admin:logger_visitorrequest_itineraries")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(get_user_model().objects.create_superuser("admin"))
+        self.assertContains(self.client.get(url), "203.0.113.10")
+        timeline = self.client.get(url, {"ip": "203.0.113.10"})
+        self.assertEqual([row.method for row in timeline.context["page"]], ["GET", "POST"])
+        self.assertEqual([row.status_code for row in timeline.context["page"]], [200, 405])
+        self.assertContains(self.client.get(reverse("admin:logger_visitorrequest_changelist")), "Itinerari per IP")

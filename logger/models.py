@@ -58,6 +58,8 @@ class LoggerMessage(models.Model):
 class WebRequest(models.Model):
     id = models.AutoField(primary_key=True)
     time = models.DateTimeField(auto_now_add=True)
+    is_activity = models.BooleanField(default=False, editable=False)
+    status_code = models.PositiveSmallIntegerField(null=True, editable=False)
     host = models.CharField(max_length=1000)
     path = models.CharField(max_length=1000)
     method = models.CharField(max_length=50)
@@ -75,7 +77,19 @@ class WebRequest(models.Model):
 
     class Meta(object):
         verbose_name = 'Web request'
-        verbose_name_plural = 'Web requests'
+        verbose_name_plural = 'Richieste dei log'
+        indexes = [
+            models.Index(fields=["is_activity", "-time"], name="logger_req_kind_time_idx"),
+            models.Index(fields=["is_activity", "remote_addr", "-time"], name="logger_req_kind_ip_time_idx"),
+        ]
 
     def __str__(self):
         return str(self.id) + ' - ' + str(self.uri) + ' - ' + str(self.remote_addr) + ' - ' + str(self.user)
+
+
+
+class VisitorRequest(WebRequest):
+    class Meta:
+        proxy = True
+        verbose_name = "richiesta visitatore"
+        verbose_name_plural = "Attività dei visitatori"

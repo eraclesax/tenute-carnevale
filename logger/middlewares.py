@@ -1,12 +1,18 @@
+import re
 from contextvars import ContextVar
 from inspect import unwrap
 
 from django.core.exceptions import BadRequest, PermissionDenied, SuspiciousOperation
+from django.db import DatabaseError
 from django.http import Http404
 
 from django.utils.deprecation import MiddlewareMixin
 
 _current_request = ContextVar("logger_current_request", default=None)
+AUTOMATED_USER_AGENT = re.compile(
+    r"bot|crawl|spider|slurp|headless|preview|scanner|externalagent|facebookexternalhit",
+    re.IGNORECASE,
+)
 
 
 def get_current_user():
@@ -55,4 +61,33 @@ class ErrorMiddleware(MiddlewareMixin):
             request=request,
             custom_message=f"HTTP {response.status_code} in {name}",
         )
+        return response
+
+
+
+class VisitorActivityMiddleware(MiddlewareMixin):
+    def process_response(self, request, response):
+        """Registra richieste GET e POST del sito pubblico attribuibili a un browser."""
+        from .utils import fallback_logger, save_request_metadata
+
+        match = getattr(request, "resolver_match", None)
+        if (
+            request.method not in {"GET", "POST"} or match is None
+            or match.namespace not in {"accounts", "blog", "pages", "shop"}
+        ):
+            return response
+
+        user = getattr(request, "user", None)
+        agent = request.headers.get("User-Agent", "")
+        if AUTOMATED_USER_AGENT.search(agent):
+            return response
+        if not getattr(user, "is_authenticated", False) and not agent.startswith("Mozilla/"):
+            return response
+        if request.headers.get("Sec-Purpose", "").lower().startswith("prefetch"):
+            return response
+
+        try:
+            save_request_metadata(request, activity_status=response.status_code)
+        except DatabaseError:
+            fallback_logger.warning("Impossibile registrare l’attività del visitatore.")
         return response
