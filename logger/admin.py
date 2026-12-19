@@ -2,7 +2,8 @@ from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Count, Max
+from django.db.models import Count, F, Max, Window
+from django.db.models.functions import RowNumber
 from django.http import Http404
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -69,7 +70,7 @@ admin.site.register(LoggerMessage)
 
 
 class RequestAdmin(BulkLogAdmin):
-    list_display = ("time", "method", "path", "remote_addr", "user")
+    list_display = ("time", "method", "path", "remote_addr", "ip_country", "ip_region", "user")
     list_filter = ("method", "time")
     search_fields = ("path", "user__username")
     list_select_related = ("user",)
@@ -89,7 +90,7 @@ class WebRequestAdmin(RequestAdmin):
 
 @admin.register(VisitorRequest)
 class VisitorRequestAdmin(RequestAdmin):
-    list_display = ("time", "method", "path", "status_code", "ip_link", "user")
+    list_display = ("time", "method", "path", "status_code", "ip_link", "ip_country", "ip_region", "user")
     list_filter = ("method", "status_code", "time")
     change_list_template = "admin/logger/visitor_changelist.html"
 
@@ -122,9 +123,12 @@ class VisitorRequestAdmin(RequestAdmin):
             ip = str(address)
             entries = entries.filter(remote_addr=ip).order_by("time", "pk")
         else:
-            entries = entries.exclude(remote_addr=None).values("remote_addr").annotate(
-                requests=Count("pk"), last_seen=Max("time"),
-            ).order_by("-last_seen", "remote_addr")
+            entries = entries.exclude(remote_addr=None).annotate(
+                requests=Window(Count("pk"), partition_by="remote_addr"),
+                newest=Window(
+                    RowNumber(), partition_by="remote_addr", order_by=(F("time").desc(), F("pk").desc()),
+                ),
+            ).filter(newest=1).order_by("-time", "remote_addr")
 
         request.current_app = self.admin_site.name
         return TemplateResponse(request, "admin/logger/itineraries.html", {

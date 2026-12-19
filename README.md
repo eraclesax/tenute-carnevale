@@ -468,6 +468,12 @@ oppure `FORCED_LOCATION = "DE"` nella configurazione Django. Sono accettati
 codici paese ISO a due lettere. Con valore vuoto o `None`, Django usa GeoIP2.
 L'override modifica solo il paese stimato. L'IP rilevato rimane quello reale.
 
+Nell’admin dei log e negli itinerari, il paese e la regione provengono
+dall’IP rilevato. `GeoLite2-Country.mmdb` fornisce il paese. Per rilevare anche
+la regione, imposta `DJANGO_GEOIP_PATH` sul file `GeoLite2-City.mmdb` e
+riavvia Gunicorn. Configura l’aggiornamento dell’edizione City se la usi.
+`FORCED_LOCATION` continua a simulare il paese per il negozio.
+
 ### Gunicorn e Nginx sullo stesso server
 
 1. Installa le dipendenze con `pip install -r requirements.txt`. Scarica ed

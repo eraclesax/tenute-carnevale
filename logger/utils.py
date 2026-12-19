@@ -92,6 +92,8 @@ def save_request_metadata(request, *, activity_status=None):
         method=request.method[:50],
         uri=route[:2000],
         remote_addr=remote_addr,
+        ip_country=getattr(request, "client_ip_country_code", None) or "",
+        ip_region=(getattr(request, "client_ip_region", None) or "")[:150],
         meta="{}",
         is_secure=request.is_secure(),
         is_ajax=request.headers.get("x-requested-with") == "XMLHttpRequest",

@@ -16,6 +16,7 @@ class ClientGeoIPTests(SimpleTestCase):
 
     @patch("config.geoip.GeoIP2")
     def test_only_trusted_peers_can_forward_the_ip_and_reader_is_reused(self, reader):
+        reader.return_value.is_city = False
         lookup = reader.return_value.country_code
         lookup.side_effect = ["IT", "DK"]
         direct = self.middleware(self.factory.get("/", REMOTE_ADDR="8.8.8.8", HTTP_X_REAL_IP="1.1.1.1"))
@@ -40,6 +41,7 @@ class ClientGeoIPTests(SimpleTestCase):
 
     @patch("config.geoip.GeoIP2")
     def test_ip_missing_from_database_leaves_country_unknown(self, reader):
+        reader.return_value.is_city = False
         reader.return_value.country_code.side_effect = AddressNotFoundError("Unknown")
         request = self.middleware(self.factory.get("/", REMOTE_ADDR="1.1.1.1"))
         self.assertEqual(request.client_ip, "1.1.1.1")
@@ -47,9 +49,23 @@ class ClientGeoIPTests(SimpleTestCase):
 
     @override_settings(FORCED_LOCATION=" de ")
     @patch("config.geoip.GeoIP2")
-    def test_forced_location_only_overrides_the_country(self, reader):
+    def test_city_database_preserves_the_ip_location_when_pricing_is_forced(self, reader):
+        reader.return_value.is_city = True
+        reader.return_value.city.return_value = {
+            "country_code": "IT", "region_name": "Basilicata", "region_code": "77",
+        }
         middleware = ClientGeoIPMiddleware(lambda request: request)
         request = middleware(self.factory.get("/", REMOTE_ADDR="8.8.8.8"))
         self.assertEqual(request.client_ip, "8.8.8.8")
         self.assertEqual(request.client_country_code, "DE")
-        reader.assert_not_called()
+        self.assertEqual((request.client_ip_country_code, request.client_ip_region), ("IT", "Basilicata"))
+        reader.return_value.city.assert_called_once_with("8.8.8.8")
+
+    @patch("config.geoip.GeoIP2")
+    def test_unreadable_geoip_record_leaves_location_empty(self, reader):
+        reader.return_value.is_city = True
+        reader.return_value.city.side_effect = ValueError("Invalid MMDB record")
+        request = self.middleware(self.factory.get("/", REMOTE_ADDR="8.8.8.8"))
+        self.assertEqual(request.client_ip, "8.8.8.8")
+        self.assertIsNone(request.client_ip_country_code)
+        self.assertIsNone(request.client_ip_region)

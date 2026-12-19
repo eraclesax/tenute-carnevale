@@ -2,6 +2,7 @@ from builtins import str
 from builtins import object
 from django.db import models
 from django.conf import settings
+from django_countries.fields import CountryField
 from logger.middlewares import get_current_user
 
 LOGGER_LEVEL = (
@@ -60,6 +61,8 @@ class WebRequest(models.Model):
     time = models.DateTimeField(auto_now_add=True)
     is_activity = models.BooleanField(default=False, editable=False)
     status_code = models.PositiveSmallIntegerField(null=True, editable=False)
+    ip_country = CountryField("paese IP", blank=True, editable=False)
+    ip_region = models.CharField("regione IP", max_length=150, blank=True, editable=False)
     host = models.CharField(max_length=1000)
     path = models.CharField(max_length=1000)
     method = models.CharField(max_length=50)

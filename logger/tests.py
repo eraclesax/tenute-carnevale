@@ -100,7 +100,8 @@ class LogAdminTests(TestCase):
         self.assertEqual(list(Logger.objects.filter(level=3)), [new_log])
         self.assertEqual(Logger.objects.filter(level=4).count(), 1)
 
-    def test_activity_and_itinerary_exclude_diagnostic_requests_and_known_bots(self):
+    @patch("config.geoip.ip_location", return_value=("IT", "Basilicata"))
+    def test_activity_and_itinerary_exclude_diagnostic_requests_and_known_bots(self, location):
         visitor = {"REMOTE_ADDR": "203.0.113.10", "HTTP_USER_AGENT": "Mozilla/5.0"}
         self.client.get(reverse("pages:home"), **visitor)
         self.client.post(reverse("pages:search"), **visitor)
@@ -111,8 +112,21 @@ class LogAdminTests(TestCase):
         url = reverse("admin:logger_visitorrequest_itineraries")
         self.assertEqual(self.client.get(url).status_code, 302)
         self.client.force_login(get_user_model().objects.create_superuser("admin"))
-        self.assertContains(self.client.get(url), "203.0.113.10")
+        summary = self.client.get(url)
+        self.assertContains(summary, "203.0.113.10")
+        self.assertContains(summary, "Basilicata")
+        self.assertEqual(summary.context["page"][0].requests, 2)
         timeline = self.client.get(url, {"ip": "203.0.113.10"})
         self.assertEqual([row.method for row in timeline.context["page"]], ["GET", "POST"])
+        self.assertContains(timeline, "Basilicata", count=2)
+        diagnostic = WebRequest.objects.get(is_activity=False)
+        self.assertEqual((str(diagnostic.ip_country), diagnostic.ip_region), ("IT", "Basilicata"))
         self.assertEqual([row.status_code for row in timeline.context["page"]], [200, 405])
         self.assertContains(self.client.get(reverse("admin:logger_visitorrequest_changelist")), "Itinerari per IP")
+
+
+    @patch("logger.utils.save_request_metadata", side_effect=RuntimeError("Activity unavailable"))
+    def test_activity_failure_preserves_the_response(self, save_request):
+        with self.assertLogs("logger.utils", level="WARNING"):
+            response = self.client.get(reverse("pages:home"), HTTP_USER_AGENT="Mozilla/5.0")
+        self.assertEqual(response.status_code, 200)

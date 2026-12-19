@@ -36,22 +36,29 @@ def geoip_reader(path):
         return None
 
 
-def country_code(address):
-    """Cerca un indirizzo IP pubblico nel database locale e restituisce il codice ISO del paese, oppure None."""
+def ip_location(address):
+    """Restituisce il codice del paese e la regione dell’IP, se disponibili nel file MMDB."""
     path = settings.GEOIP_PATH
     if not path or address is None or not address.is_global or address.is_multicast:
-        return None
-    reader = geoip_reader(path)
-    if reader is None:
-        return None
+        return None, None
     try:
-        code = reader.country_code(str(address))
+        reader = geoip_reader(path)
+        if reader is None:
+            return None, None
+        if reader.is_city:
+            record = reader.city(str(address))
+            code = record["country_code"]
+            region = record["region_name"] or record["region_code"]
+        else:
+            code = reader.country_code(str(address))
+            region = None
+        code = code if isinstance(code, str) and code in countries else None
+        return code, region if isinstance(region, str) else None
     except AddressNotFoundError:
-        return None
-    except (GeoIP2Exception, InvalidDatabaseError, OSError, ValueError):
+        return None, None
+    except Exception:
         logger.warning("Impossibile leggere il database GeoIP locale.")
-        return None
-    return code if code in countries else None
+        return None, None
 
 
 class ClientGeoIPMiddleware:
@@ -72,5 +79,6 @@ class ClientGeoIPMiddleware:
         if address is not None and any(address in network for network in self.trusted_proxies):
             address = parse_ip(request.headers.get("X-Real-IP"))
         request.client_ip = str(address) if address is not None else None
-        request.client_country_code = self.forced_location or country_code(address)
+        request.client_ip_country_code, request.client_ip_region = ip_location(address)
+        request.client_country_code = self.forced_location or request.client_ip_country_code
         return self.get_response(request)

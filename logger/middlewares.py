@@ -3,7 +3,6 @@ from contextvars import ContextVar
 from inspect import unwrap
 
 from django.core.exceptions import BadRequest, PermissionDenied, SuspiciousOperation
-from django.db import DatabaseError
 from django.http import Http404
 
 from django.utils.deprecation import MiddlewareMixin
@@ -88,6 +87,6 @@ class VisitorActivityMiddleware(MiddlewareMixin):
 
         try:
             save_request_metadata(request, activity_status=response.status_code)
-        except DatabaseError:
+        except Exception:
             fallback_logger.warning("Impossibile registrare l’attività del visitatore.")
         return response
