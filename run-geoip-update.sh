@@ -4,7 +4,15 @@ set -euo pipefail
 config_file="${TENUTE_GEOIP_CONFIG:-/etc/GeoIP.conf}"
 database_dir="${TENUTE_GEOIP_DIR:-/var/lib/geoip}"
 gunicorn_service="${TENUTE_GUNICORN_SERVICE:-tenute-carnevale.service}"
-database_file="$database_dir/GeoLite2-Country.mmdb"
+edition="${TENUTE_GEOIP_EDITION:-GeoLite2-Country}"
+case "$edition" in
+    GeoLite2-Country|GeoLite2-City) ;;
+    *)
+        printf 'Edizione GeoIP non supportata: %s\n' "$edition" >&2
+        exit 1
+        ;;
+esac
+database_file="$database_dir/$edition.mmdb"
 loaded_hash="$database_dir/.tenute-geoip-loaded.sha256"
 
 mkdir -p -- "$database_dir"
@@ -19,7 +27,7 @@ flock -n -E 75 9 || {
 
 geoipupdate -v -f "$config_file" -d "$database_dir"
 if [[ ! -s "$database_file" ]]; then
-    printf 'Database GeoLite2 Country assente o vuoto: %s\n' "$database_file" >&2
+    printf 'Database GeoIP assente o vuoto: %s\n' "$database_file" >&2
     exit 1
 fi
 

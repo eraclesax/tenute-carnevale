@@ -585,7 +585,7 @@ Il file di verifica deve rispondere con HTTP `200` sul nome indicato nella
 proprietà. La regola di redirect generale va dentro `location /` per dare
 precedenza alla corrispondenza esatta del file.
 
-### Aggiornare GeoLite2 Country con cron
+### Aggiornare GeoLite2 con cron
 
 Installa `geoipupdate` e prepara `/etc/GeoIP.conf` con account, chiave MaxMind
 e `EditionIDs GeoLite2-Country`. Conserva la chiave nel file di configurazione
@@ -618,6 +618,29 @@ che aggiorna lo stesso file e mantieni una sola pianificazione. Per percorsi o
 servizi diversi puoi impostare `TENUTE_GEOIP_CONFIG`, `TENUTE_GEOIP_DIR` e
 `TENUTE_GUNICORN_SERVICE` nel crontab. Se cambi directory, allinea anche
 `DJANGO_GEOIP_PATH` nel servizio Django.
+
+Per usare anche la regione, imposta `EditionIDs GeoLite2-City` in
+`/etc/GeoIP.conf`. City fornisce anche il paese. Se vuoi mantenere aggiornati
+entrambi i file, usa `EditionIDs GeoLite2-Country GeoLite2-City`. Nel file
+di ambiente caricato da Gunicorn imposta:
+
+```dotenv
+DJANGO_GEOIP_PATH=/var/lib/geoip/GeoLite2-City.mmdb
+```
+
+Reinstalla lo script aggiornato e avvialo con l’edizione City. Il primo
+aggiornamento riuscito con City riavvia Gunicorn e carica il nuovo percorso.
+
+```bash
+sudo install -o root -g root -m 0755 run-geoip-update.sh /usr/local/sbin/tenute-geoip-update
+sudo TENUTE_GEOIP_EDITION=GeoLite2-City /usr/local/sbin/tenute-geoip-update
+```
+
+Sostituisci la riga cron esistente con:
+
+```cron
+30 4 * * 1 TENUTE_GEOIP_EDITION=GeoLite2-City /usr/local/sbin/tenute-geoip-update
+```
 
 ### CAP italiani
 
